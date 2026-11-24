@@ -131,11 +131,27 @@ collection code (`11250/2721983`).
 
 ------------------------------------------------------------------------
 
-### Oslomet — one missing year
+### Oslomet — three exports, 2024 without GLU
 
-One Oslomet thesis is missing a year in the metadata.
+Oslomet delivered three files. The two older ones
+(`Masteroppgaver_1-7_trinn`, `Masteroppgaver_GFU_5-10trinn`) come from
+the old repository (handles `10642/…`) and cover 2022–2023, plus 7
+stray theses from 2010–2014. The third (`Masteroppgaver_GFU_2024`)
+comes from the new Brage (handles `11250/…`) and has different column
+names. `process_oslomet_new()` locates columns by name prefix, so it
+handles both the 1-7 file and the 2024 file. (Before November 2026
+the 2024 file was not matched by the file pattern in
+`data-raw/masters.R` and was silently left out.)
 
-It remains: `year = NA`
+-   The 2024 file has 339 rows → 336 after deduplication.
+-   All 2024 theses sit in one collection (`11250/3161460`) that mixes
+    1-7 and 5-10, so `GLU = NA` for 2024.
+-   Every 2024 abstract ends with an empty `||`; there are no
+    alternative-language abstracts (`abstract_alt = NA`).
+-   `full_text_available` is derived from `dc.description`
+    ("Full text not available" → `"Nei"`, empty → `"Ja"`), as for INN.
+    85 of the 336 have no full text available.
+-   One Oslomet thesis is missing a year: `year = NA`.
 
 ------------------------------------------------------------------------
 
@@ -146,7 +162,7 @@ It remains: `year = NA`
 -   **INN:** 77 theses are not part of a GLU collection → `GLU = NA`.
 -   **Nord:** 3 malformed export rows dropped; abstracts not provided in source; small numbers of missing GLU/title/author within the kept 209 rows.
 -   **Hivolda:** 43 theses recovered from a corrupt export; 38 have `GLU = NA` because `dc.description.localcode` is empty in the source.
--   **Oslomet:** 1 missing year.
+-   **Oslomet:** 2024 theses (336) have `GLU = NA`; 1 missing year.
 -   The final dataset `masters.RDS` is complete. Missing values are kept as `NA` where metadata was absent in the source files.
 
 ------------------------------------------------------------------------

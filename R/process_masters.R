@@ -217,17 +217,33 @@ process_oslomet_new <- function(filename) {
     abstract_raw <- do.call(dplyr::coalesce, df[abstract_cols])
   }
   
-  abstract_vec     <- stringr::str_split_i(abstract_raw, "\\|\\||\\r\\n\\r\\n\\r\\n", 1)
-  abstract_alt_vec <- stringr::str_split_i(abstract_raw, "\\|\\||\\r\\n\\r\\n\\r\\n", 2)
-  
-  # full_text_available – Oslomet-new har ikke pålitelig felt → sett NA
-  full_text_vec <- rep(NA_character_, nrow(df))
-  
+  # The GFU_2024 export ends every abstract with an empty "||", which
+  # would otherwise leave abstract_alt as "" instead of NA.
+  abstract_vec     <- dplyr::na_if(stringr::str_trim(
+    stringr::str_split_i(abstract_raw, "\\|\\||\\r\\n\\r\\n\\r\\n", 1)), "")
+  abstract_alt_vec <- dplyr::na_if(stringr::str_trim(
+    stringr::str_split_i(abstract_raw, "\\|\\||\\r\\n\\r\\n\\r\\n", 2)), "")
+
+  # full_text_available – only the GFU_2024 export (new Brage) has a
+  # dc.description column ("Full text not available"); same logic as INN.
+  # The 1-7 export has no such field → NA.
+  if ("dc.description" %in% names(df)) {
+    full_text_vec <- dplyr::case_when(
+      stringr::str_detect(df$dc.description, "Full text not available") ~ "Nei",
+      is.na(df$dc.description) ~ "Ja",
+      TRUE ~ NA_character_
+    )
+  } else {
+    full_text_vec <- rep(NA_character_, nrow(df))
+  }
+
   df |>
     dplyr::mutate(
       id                = as.character(id),
       institution_short = "oslomet",
       collection        = collection,
+      # GFU_2024 (11250/3161460) mixes 1-7 and 5-10 in one collection
+      # with no other field to tell them apart → GLU = NA.
       GLU = dplyr::recode_values(
         collection,
         from = c("10642/6821", "10642/6822"),

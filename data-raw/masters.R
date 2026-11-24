@@ -32,7 +32,9 @@ validate_masters(inn)
 
 # OSLOMET – gamle og nye
 oslomet_old_files <- filenames[str_detect(filenames, "oslomet_.*5-10")]
-oslomet_new_files <- filenames[str_detect(filenames, "oslomet_.*1-7")]
+# process_oslomet_new() locates columns by name prefix, so it also handles
+# the GFU_2024 export (new Brage, different column names).
+oslomet_new_files <- filenames[str_detect(filenames, "oslomet_.*(1-7|GFU_2024)")]
 
 oslomet <- map(oslomet_old_files, process_oslomet_old) |> bind_rows()
 oslomet_new <- map(oslomet_new_files, process_oslomet_new) |> bind_rows()
