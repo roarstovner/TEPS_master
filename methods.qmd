@@ -39,9 +39,9 @@ may be added later.
   harvested through NVA's public API.
 - **DBH (HKDIR).** Table 208 (courses, with study programme and a
   master's thesis flag), table 347 (study programmes, with studiumkode)
-  and table 104 (graduates by studiumkode). Tables 208 and 347 are
-  snapshots dated 2026-11-08, taken from the TEPS_course_content_harvest
-  project. Table 104 is fetched with `rdbhapi`.
+  and table 104 (graduates by studiumkode), fetched with `rdbhapi` on
+  2026-12-09 and stored in `data/dbh/2026-12-09/`. Tables 208 and 347
+  are fetched per institution code and year (2015–26).
 
 ## Identifying the theses in NVA
 
@@ -111,8 +111,8 @@ title are merged: authors are joined (a name written "First Last" or
 fields come from the first record (teacher education first, then the
 oldest). Placeholder titles ("Masteroppgave kliniske kasus", "Klinisk
 masteroppgave i odontologi", no title) are never merged. Merging removed
-3 131 of 76 719 records from 2022 on, 253 of them teacher education
-(7 238 to 6 985).
+3 131 of 76 719 records from 2022 on, about 250 of them teacher
+education.
 
 **Output.** `data/nva_masters.RDS`: `id` (NVA identifier), `institution`,
 `year`, `programme`, `title`, `title_alt`, `abstract`, `abstract_alt`,
@@ -151,9 +151,14 @@ considered and the consequences for the data.
 
 The goal is that every institution and year is harvested the same way.
 The alternative was to keep the Brage exports for 2022–24 and use NVA
-only for other institutions and years. NVA may give lower coverage. The
-decision will be revisited once theses identified in NVA can be compared
-with the Brage exports for 2022–24.
+only for other institutions and years. NVA may give lower coverage.
+
+Outcome after the comparison (same day): every record now comes from NVA,
+but the Brage exports are still needed as evidence. Without them the
+pipeline finds only 44 % of the 2022–24 Brage theses: 99 % at HVL, which
+has course codes, and 0 % at HiOF, INN and Nord, which have none before
+2025. They are therefore kept as a handle → programme table (see the
+entry on retiring `masters.RDS`).
 
 ### 2026-12-09 — The period starts in 2022
 
@@ -240,8 +245,11 @@ unknown) or the collection (UiA 1-7) now outweighs the exam group (5-10).
   115 / 592, UiB 1 / 303, UiS 41 / 484.
 - **UiB lektor students** write in ordinary master's thesis courses, so
   the course code cannot identify them, even after 2025.
-- **2025 is a transition year.** Records imported from Brage in spring
-  2025 lack course codes.
+- **2025 is a transition year.** The 2025 theses that came into NVA with
+  the Brage migration (records created August–October 2025 and February
+  2026) lack course codes. They are mostly exams where no record has a
+  code, so the exam signal cannot help, and the Brage exports (March
+  2025) do not include them.
 - **NMBU 2026.** Eight lektor theses carry the course `M30-LUN`. In 2022–25
   DBH has it under the five-year `M-LUN`, but in 2026 only under the
   two-year `M-PPU`, so the code alone cannot say which programme they
