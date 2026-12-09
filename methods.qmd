@@ -109,13 +109,16 @@ Changes in `data/masters.RDS` (commit 54710cb):
 - USN: 535 theses changed level.
 - INN: 72 theses changed from `NA` to MGLU 1-7.
 
-### Pending — where the NVA harvest is stored
+### 2026-12-09 — Storage of harvests and the finished data
 
-Proposal:
-
-- The finished dataset goes in `data/`.
-- The dated harvest goes in `data/nva/` and is not tracked in git. It is
-  archived together with the published dataset.
+The finished dataset (`data/nva_masters.RDS`) and the coverage table
+(`data/nva_coverage.csv`) are kept in `data/` and tracked in git. The raw
+NVA harvest is stored per harvest date in `data/nva/<date>/`, and the DBH
+extracts in `data/dbh/<date>/`. These are not tracked in git: the full
+NVA harvest from 2021 is about 60 MB compressed, and it changes with each
+harvest. They are archived together with the published dataset, so the
+data can be rebuilt from the same snapshot. NVA is harvested from 2021,
+one year before the period starts.
 
 ## Known limitations (as of 2026-12-09)
 

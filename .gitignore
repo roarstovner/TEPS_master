@@ -3,3 +3,7 @@
 .Renviron
 .Rbuildignore
 reports/
+
+# NVA harvests and DBH extracts (archived with the published data, see methods.qmd)
+data/nva/
+data/dbh/
