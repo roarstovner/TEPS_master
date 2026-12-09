@@ -65,18 +65,27 @@ This is a **metadata export problem in UiT’s Brage system**, not a problem wit
 
 ------------------------------------------------------------------------
 
-### INN — 77 theses without GLU cathegory
+### INN — third collection is 1-7 samlingsbasert
 
-INN provided three files:
+INN provided three files, one per collection:
 
--   two proper GLU collections\
--   one additional collection containing theses **not registered as GLU**
+-   `11250/2980782` → MGLU 1-7\
+-   `11250/2980784` → MGLU 5-10\
+-   `11250/3055796` → MGLU 1-7: the collection is "Master i
+    grunnskolelærerutdanning for trinn 1-7 samlingsbasert heltid MGL217S"
+    (`.local/investigating_nva/library.xlsm`). Until December 2026 these
+    72 theses had `GLU = NA`.
 
-The third file has no `collection` code, and GLU cannot be inferred from title or subject.
+------------------------------------------------------------------------
 
-Result:
+### USN — 1-7 and 5-10 were swapped (fixed December 2026)
 
-`GLU = NA` for 77 theses\
+`11250/2732886` is the 1-7 collection ("Master i grunnskolelærerutdanning
+1-7 [245]") and `11250/2732887` the 5-10 one ("… 5-10 [292]"). Until
+December 2026 `process_usn()` coded them the other way round, so all 535
+USN theses had the wrong level. Confirmed by the collection names, by the
+course codes the same theses carry in NVA (MG1\* vs MG2\*), and by the
+grade levels named in titles and abstracts.
 
 ------------------------------------------------------------------------
 
@@ -159,7 +168,8 @@ the 2024 file was not matched by the file pattern in
 
 -   **All missing values come from the source data.**
 -   **UiT:** 207 theses have missing authors *and* year in the original CSV export.
--   **INN:** 77 theses are not part of a GLU collection → `GLU = NA`.
+-   **INN:** the 72 theses in collection `11250/3055796` are MGLU 1-7 (samlingsbasert).
+-   **USN:** 1-7 and 5-10 were swapped until December 2026; fixed in `process_usn()`.
 -   **Nord:** 3 malformed export rows dropped; abstracts not provided in source; small numbers of missing GLU/title/author within the kept 209 rows.
 -   **Hivolda:** 43 theses recovered from a corrupt export; 38 have `GLU = NA` because `dc.description.localcode` is empty in the source.
 -   **Oslomet:** 2024 theses (336) have `GLU = NA`; 1 missing year.

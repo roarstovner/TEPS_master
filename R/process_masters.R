@@ -121,10 +121,12 @@ process_inn <- function(filename) {
       id                = as.character(id),
       institution_short = "inn",
       collection        = collection,   # ← NY
+      # 3055796: "Master i grunnskolelærerutdanning for trinn 1-7
+      # samlingsbasert heltid MGL217S" (library.xlsm)
       GLU = dplyr::recode_values(
         collection,
-        from = c("11250/2980782", "11250/2980784"),
-        to   = c("MGLU 1-7",      "MGLU 5-10")
+        from = c("11250/2980782", "11250/2980784", "11250/3055796"),
+        to   = c("MGLU 1-7",      "MGLU 5-10",     "MGLU 1-7")
       ),
       year      = safe_year(dc.date.issued),
       authors   = dc.contributor.author,
@@ -328,9 +330,11 @@ process_usn <- function(filename) {
       id                = as.character(id),
       institution_short = "usn",
       collection        = collection,
+      # 2732886 is the 1-7 collection and 2732887 the 5-10 one (collection
+      # names in library.xlsm; course codes MG1*/MG2* in NVA).
       GLU = dplyr::recode_values(
         collection,
-        from = c("11250/2732887", "11250/2732886", "11250/2732885"),
+        from = c("11250/2732886", "11250/2732887", "11250/2732885"),
         to   = c("MGLU 1-7",      "MGLU 5-10",     "MGLU 1-7")
       ),
       year      = safe_year(dc.date.issued),
