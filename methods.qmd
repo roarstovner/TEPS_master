@@ -28,9 +28,11 @@ may be added later.
 - **Brage exports (March 2025).** Librarians at nine institutions (HiOF,
   HVL, Volda, INN, Nord, OsloMet, UiA, UiT, USN) exported the
   teacher-education collections of their Brage archives
-  (`data-raw/2025-03_*`). `data-raw/masters.R` cleans them into
-  `data/masters.RDS`. The collections used are listed in `library.xlsm`,
-  which is not yet in the repository.
+  (`data-raw/2025-03_*`). They are the source of one thing only: which
+  handle belongs to which programme. `data-raw/brage_programmes.R` reads
+  them, with the collections listed in `data-raw/brage_collections.csv`,
+  into `data/brage_programmes.csv`. Titles, abstracts and authors come
+  from NVA.
 - **NVA (Nasjonalt vitenarkiv, <https://nva.sikt.no>).** The Brage
   archives were closed in 2026 and their records moved to NVA, but the
   collections were not carried over. Records of type `DegreeMaster` are
@@ -80,9 +82,9 @@ institution that published them, otherwise to the first one in
   "grunnskolelærer(utdanning) 1-7" or "5-10", "lektorutdanning" or
   "masteroppgave i lektor…" (Lektor 8-13).
 - **Brage handle (`brage`).** For 2022–24 at the nine Brage institutions,
-  98 % of the exported theses are found in NVA by their handle (an NVA
+  98 % of the exported theses (3 333 of 3 394) are found in NVA by their handle (an NVA
   record can have several), so the Brage collection gives the programme
-  ("MGLU 8-13" in `masters.RDS` becomes Lektor 8-13). A Brage collection
+  (`data/brage_programmes.csv`). A Brage collection
   without level means teacher education, level unknown. Handles are joined
   without matching missing values.
 - **Exam (`exam`).** Records handed in in the same Wiseflow or Inspera
@@ -130,13 +132,13 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-6 985 theses with 8 298 authors, against 13 621 graduates (coverage
+6 986 theses with 8 299 authors, against 13 621 graduates (coverage
 0.51 in 2022, 0.53 in 2023, 0.54 in 2024, 0.66 in 2025 and 0.84 in 2026).
 The low early years are mostly the institutions without Brage exports
 (NTNU, UiO, UiB, UiS; see below). In 2026 coverage is 0.85–1.1 at 10 of the 13
 institutions with theses. Without using the Brage signal, the
-pipeline finds 1 228 of the 2 968 Brage theses of 2022–24 that are in NVA
-(41 %), 1 179 of them with the same level (40 %). The share is 99 % at
+pipeline finds 1 454 of the 3 333 Brage theses of 2022–24 that are in NVA
+(44 %), 1 382 of them with the same level (41 %). The share is 99 % at
 HVL but 0 % at HiOF, INN and Nord, which have no codes before 2025; the
 Brage exports are still needed for 2022–24 there.
 
@@ -206,7 +208,30 @@ Their titles read like bachelor theses, and counting them would put UiA
 2023 coverage at 1.21. So the UiA Brage lektor collection also held
 lektor students' bachelor theses, and NVA's degree type is right. The
 dataset therefore uses only `DegreeMaster`. The same bachelor theses
-are in the old `data/masters.RDS` (UiA, `MGLU 8-13`, 2023).
+were in the old `data/masters.RDS` (UiA, `MGLU 8-13`, 2023), which has
+since been retired.
+
+### 2026-12-09 — The Brage dataset `masters.RDS` is retired
+
+The cleaned dataset of the Brage exports (`data/masters.RDS`, built by
+`data-raw/masters.R` and `R/process_masters.R`, one function per
+institution) is removed. NVA now gives every thesis with title, abstract,
+authors and language, so cleaning those fields from nine different
+exports was no longer needed. The pipeline used the Brage data for one
+thing, the handle → programme link, which is now a small table,
+`data/brage_programmes.csv`, built by `data-raw/brage_programmes.R` from
+the exports and `data-raw/brage_collections.csv`. The special cases that
+decide a programme are kept (Nord, HVL and Volda by field, OsloMet 2024
+unknown); the rest of the code was dropped. The alternative was to keep
+`masters.RDS` as a by-product. It had no other users and duplicated NVA.
+
+The old dataset was deduplicated by title, which dropped some Brage
+handles; the new table keeps all 3 812 records (199 more). The 2022–24 lookup is
+therefore more complete: rerunning the pipeline gave one more thesis
+(6 986; OsloMet 2022, found only by a handle the old dataset had dropped),
+added Brage evidence to 13 theses, and changed the level of 3, where a
+thesis stood in two collections of different levels (OsloMet: one now
+unknown) or the collection (UiA 1-7) now outweighs the exam group (5-10).
 
 ## Known limitations (as of 2026-12-09)
 

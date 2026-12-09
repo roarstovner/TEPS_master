@@ -276,18 +276,12 @@ nva_prepare <- function(nva, institutions) {
 }
 
 
-# The label of a masters.RDS level: lektor is "MGLU 8-13" there; no level
-# means teacher education, level unknown.
-brage_level <- function(GLU) {
-  case_when(GLU == "MGLU 8-13" ~ "Lektor 8-13", is.na(GLU) ~ glu_unknown, .default = GLU)
-}
-
-# Brage: the handle of the NVA record is in data/masters.RDS (the Brage
-# exports). A Brage record with no level is teacher education, level unknown.
-glu_brage <- function(nva, masters) {
-  brage <- masters |>
-    transmute(handle_id = str_extract(url, "\\d+/\\d+$"), glu = brage_level(GLU)) |>
-    filter(!is.na(handle_id))
+# Brage: the handle of the NVA record is in data/brage_programmes.csv (from
+# the Brage exports, see data-raw/brage_programmes.R). A Brage record with no
+# programme is teacher education, level unknown.
+glu_brage <- function(nva, brage) {
+  brage <- brage |>
+    transmute(handle_id = handle, glu = coalesce(programme, glu_unknown))
 
   # Some records have several handles. NA must never match NA: that gave
   # false hits before.
@@ -410,11 +404,11 @@ glu_exam <- function(nva, direct, course_other) {
 # glu_files, glu_tags, glu_exam, teacher_ed (any signal), programme (one
 # concrete level, NA = teacher ed with unknown level) and evidence (the
 # signals that hit, joined with "+"). nva comes from nva_prepare().
-classify_nva <- function(nva, keys, aliases, masters) {
+classify_nva <- function(nva, keys, aliases, brage) {
   course <- glu_course(nva, keys, aliases)
   course_other <- course %in% "" # a known code of another programme
   nva$glu_course <- na_if(course, "")
-  nva$glu_brage <- glu_brage(nva, masters)
+  nva$glu_brage <- glu_brage(nva, brage)
   nva$glu_files <- glu_files(nva, keys)
   nva$glu_tags <- glu_tags(nva, keys)
   direct <- coalesce(nva$glu_course, nva$glu_brage, nva$glu_files, nva$glu_tags)
@@ -572,12 +566,12 @@ nva_coverage <- function(nva_masters, dbh104, institutions, years = 2022:2026) {
 }
 
 # How well the pipeline finds the Brage theses without using Brage. nva_no_brage
-# is classify_nva() run with an empty masters table, before deduplication;
-# masters is data/masters.RDS. Per institution and year (of the Brage thesis):
-# brage = theses in masters, in_nva = with a handle in NVA, found = of those,
+# is classify_nva() run with an empty Brage table, before deduplication;
+# brage is data/brage_programmes.csv. Per institution and year (of the Brage
+# thesis): brage = theses in it, in_nva = with a handle in NVA, found = of those,
 # classified as teacher education, same_level = of those, with the same level
 # (a Brage thesis without level fits any level).
-nva_brage_agreement <- function(nva_no_brage, masters, years = 2022:2024) {
+nva_brage_agreement <- function(nva_no_brage, brage, years = 2022:2024) {
   in_nva <- tibble::tibble(
     handle_id = str_extract_all(nva_no_brage$handle, "\\d+/\\d+"),
     teacher_ed = nva_no_brage$teacher_ed,
@@ -586,9 +580,9 @@ nva_brage_agreement <- function(nva_no_brage, masters, years = 2022:2024) {
     tidyr::unnest_longer(handle_id) |>
     distinct(handle_id, .keep_all = TRUE)
 
-  masters |>
+  brage |>
     filter(year %in% years) |>
-    transmute(institution = institution_short, year, handle_id = str_extract(url, "\\d+/\\d+$"), level = brage_level(GLU)) |>
+    transmute(institution, year, handle_id = handle, level = coalesce(programme, glu_unknown)) |>
     left_join(in_nva, by = "handle_id", na_matches = "never") |>
     summarise(
       brage = n(),

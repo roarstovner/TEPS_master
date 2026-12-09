@@ -60,7 +60,6 @@ ui <- page_navbar(
           value = c(1, n_authors_max), step = 1
         ),
         checkboxInput("has_abstract", "Only with abstract", value = FALSE),
-        checkboxInput("has_subject", "Only with subject keywords", value = FALSE),
         actionButton("clear", "Clear filters", class = "btn-sm btn-outline-secondary")
       ),
 
@@ -125,7 +124,6 @@ server <- function(input, output, session) {
     updateSelectizeInput(session, "lang", selected = character(0))
     updateSliderInput(session, "n_authors", value = c(1, n_authors_max))
     updateCheckboxInput(session, "has_abstract", value = FALSE)
-    updateCheckboxInput(session, "has_subject", value = FALSE)
   })
 
   filtered <- reactive({
@@ -149,9 +147,6 @@ server <- function(input, output, session) {
 
     if (input$has_abstract)
       df <- df[!is.na(df$abstract) & nchar(df$abstract) > 0, ]
-
-    if (input$has_subject)
-      df <- df[!is.na(df$subject) & nchar(df$subject) > 0, ]
 
     df <- df[matches_query(df, input$search), ]
     df
@@ -252,11 +247,9 @@ server <- function(input, output, session) {
       list("Authors", ifelse(is.na(sel$authors), "—", sel$authors)),
       list("# authors", as.character(sel$n_authors)),
       list("Language", ifelse(is.na(sel$language), "—", sel$language)),
-      list("Subject", ifelse(is.na(sel$subject), "—", sel$subject)),
-      list("Full text", ifelse(is.na(sel$full_text_available), "—",
-                                sel$full_text_available)),
-      list("Collection", ifelse(is.na(sel$collection), "—", sel$collection)),
-      list("Handle", if (is.na(sel$url)) "—" else
+      list("Course", ifelse(is.na(sel$course), "—", sel$course)),
+      list("Evidence", sel$evidence),
+      list("URL", if (is.na(sel$url)) "—" else
         sprintf('<a href="%s" target="_blank">%s</a>',
                 htmltools::htmlEscape(sel$url),
                 htmltools::htmlEscape(sel$url))),
@@ -295,7 +288,6 @@ server <- function(input, output, session) {
       summarise(
         N            = n(),
         `Abstract %` = round(100 * mean(!is.na(abstract) & nchar(abstract) > 0)),
-        `Subject %`  = round(100 * mean(!is.na(subject)  & nchar(subject)  > 0)),
         `Language %` = round(100 * mean(!is.na(language))),
         `Title alt %`    = round(100 * mean(!is.na(title_alt))),
         `Abstract alt %` = round(100 * mean(!is.na(abstract_alt))),

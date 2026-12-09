@@ -47,10 +47,10 @@ dbh_keys <- institutions |>
 # Classification --------------------------------------------------------------
 
 aliases <- read_csv("data-raw/nva_course_aliases.csv", col_types = cols(.default = "c"))
-masters <- readRDS("data/masters.RDS") # the Brage exports
+brage <- read_csv("data/brage_programmes.csv", col_types = cols(.default = "c", year = "i")) # from data-raw/brage_programmes.R
 
 nva <- nva_prepare(nva, institutions)
-classified <- classify_nva(nva, dbh_keys, aliases, masters)
+classified <- classify_nva(nva, dbh_keys, aliases, brage)
 
 # Deduplication ---------------------------------------------------------------
 
@@ -70,8 +70,8 @@ saveRDS(nva_masters, "data/nva_masters.RDS")
 # 2022-24 the pipeline finds without the Brage signal.
 coverage <- nva_coverage(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions)
 agreement <- nva |>
-  classify_nva(dbh_keys, aliases, masters[0, ]) |>
-  nva_brage_agreement(masters)
+  classify_nva(dbh_keys, aliases, brage[0, ]) |>
+  nva_brage_agreement(brage)
 
 coverage |>
   left_join(agreement, by = c("institution", "year")) |>

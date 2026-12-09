@@ -12,9 +12,16 @@ institution_labels <- c(
   hivolda = "Hivolda",
   hvl     = "HVL",
   inn     = "INN",
+  mf      = "MF",
+  nla     = "NLA",
+  nmbu    = "NMBU",
   nord    = "Nord",
+  ntnu    = "NTNU",
   oslomet = "OsloMet",
   uia     = "UiA",
+  uib     = "UiB",
+  uio     = "UiO",
+  uis     = "UiS",
   uit     = "UiT",
   usn     = "USN"
 )
@@ -28,11 +35,13 @@ language_labels <- c(
   "N/A" = "N/A"
 )
 
-#' Load masters thesis data
+#' Load masters thesis data (data/nva_masters.RDS).
+#' The app uses the column names institution_short and GLU for institution
+#' and programme.
 load_masters <- function(data_dir = "../../data") {
-  path <- file.path(data_dir, "masters.RDS")
+  path <- file.path(data_dir, "nva_masters.RDS")
   if (!file.exists(path)) stop("Data file not found: ", path)
-  readRDS(path)
+  dplyr::rename(readRDS(path), institution_short = institution, GLU = programme)
 }
 
 #' Highlight search tokens in plain text by wrapping them in <mark>.
