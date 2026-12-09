@@ -53,4 +53,10 @@ nva <- nva |>
   nva_prepare(institutions) |>
   classify_nva(dbh_keys, aliases, masters)
 
-# TODO (#9, #10): deduplicate and write data/nva_masters.RDS.
+# Deduplication ---------------------------------------------------------------
+
+cat("Records from 2022:", sum(nva$year >= 2022), " teacher education:", sum(nva$year >= 2022 & nva$teacher_ed), "\n")
+nva <- nva |> filter(year >= 2022) |> nva_deduplicate()
+cat("After deduplication:", nrow(nva), " teacher education:", sum(nva$teacher_ed), "\n")
+
+# TODO (#10): write data/nva_masters.RDS.
