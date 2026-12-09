@@ -49,18 +49,39 @@ dbh_keys <- institutions |>
 aliases <- read_csv("data-raw/nva_course_aliases.csv", col_types = cols(.default = "c"))
 masters <- readRDS("data/masters.RDS") # the Brage exports
 
-nva <- nva |>
-  nva_prepare(institutions) |>
-  classify_nva(dbh_keys, aliases, masters)
+nva <- nva_prepare(nva, institutions)
+classified <- classify_nva(nva, dbh_keys, aliases, masters)
 
 # Deduplication ---------------------------------------------------------------
 
-cat("Records from 2022:", sum(nva$year >= 2022), " teacher education:", sum(nva$year >= 2022 & nva$teacher_ed), "\n")
-nva <- nva |> filter(year >= 2022) |> nva_deduplicate()
-cat("After deduplication:", nrow(nva), " teacher education:", sum(nva$teacher_ed), "\n")
+cat("Records from 2022:", sum(classified$year >= 2022), " teacher education:", sum(classified$year >= 2022 & classified$teacher_ed), "\n")
+deduplicated <- classified |> filter(year >= 2022) |> nva_deduplicate()
+cat("After deduplication:", nrow(deduplicated), " teacher education:", sum(deduplicated$teacher_ed), "\n")
 
 # Output -----------------------------------------------------------------------
 
-nva_masters <- nva_masters_table(nva)
+nva_masters <- nva_masters_table(deduplicated)
 validate_nva_masters(nva_masters)
 saveRDS(nva_masters, "data/nva_masters.RDS")
+
+# Coverage ----------------------------------------------------------------------
+
+# Authors per graduate (DBH table 104), and how many of the Brage theses of
+# 2022-24 the pipeline finds without the Brage signal.
+coverage <- nva_coverage(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions)
+agreement <- nva |>
+  classify_nva(dbh_keys, aliases, masters[0, ]) |>
+  nva_brage_agreement(masters)
+
+coverage |>
+  left_join(agreement, by = c("institution", "year")) |>
+  write_csv("data/nva_coverage.csv")
+
+cat("\nCoverage (authors / DBH graduates):\n")
+coverage |>
+  select(institution, year, coverage) |>
+  tidyr::pivot_wider(names_from = year, values_from = coverage) |>
+  print(n = Inf)
+
+cat("\nBrage theses found without the Brage signal (share of those in NVA):\n")
+print(agreement, n = Inf)
