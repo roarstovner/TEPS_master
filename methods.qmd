@@ -58,12 +58,17 @@ institution that published them, otherwise to the first one in
   institution's DBH courses and study programmes (tables 208 and 347, for
   all DBH institution codes of the institution). Exact code first, then
   without a version suffix (`-1` to `-99`, or `-A` to `-Z`); never by
-  prefix or part of a code. A course counts as teacher education if every
-  study programme it belongs to has a teacher-education studiumkode
-  (`IMALU1-7`, `IMALU5-10`, `INTMASTER`, `LUPE`), counting only
-  courses given from 2022. A code that DBH knows but that is not teacher
-  education is recorded as "other programme" and blocks the exam signal
-  below. Codes NVA gives that are not DBH codes are listed in
+  prefix or part of a code. The lookup is year-specific: a code is judged
+  by the programmes it belongs to in DBH in the year of the thesis, because
+  courses move between programmes (UiT's `LER-3901` sat under a two-year
+  master until 2021; UiA's `PED532` was MGLU 5-10 in 2022 and MGLU 1-7 from
+  2023). A year without rows for the institution in both tables gets the
+  nearest year that has them (none of the 20 institutions lacks a year
+  2021–26 today). A course counts as teacher education if every study
+  programme it belongs to that year has a teacher-education studiumkode
+  (`IMALU1-7`, `IMALU5-10`, `INTMASTER`, `LUPE`). A code that DBH knows but
+  that is not teacher education is recorded as "other programme" and blocks
+  the exam signal below. Codes NVA gives that are not DBH codes are listed in
   `data-raw/nva_course_aliases.csv` (nla "GLU", Volda "MAGLU", Nord
   "SPD5001/SPD5002"; all level unknown).
 - **File names (`files`).** Words in the names of the files are looked
@@ -194,6 +199,10 @@ one year before the period starts.
   the course code cannot identify them, even after 2025.
 - **2025 is a transition year.** Records imported from Brage in spring
   2025 lack course codes.
+- **NMBU 2026.** Eight lektor theses carry the course `M30-LUN`. In 2022–25
+  DBH has it under the five-year `M-LUN`, but in 2026 only under the
+  two-year `M-PPU`, so the code alone cannot say which programme they
+  belong to and they are not identified.
 - **Misregistered degree type.** Some master's theses are registered as
   `DegreeBachelor` in NVA (for example 95 UiA lektor theses from 2023).
 - **Unpublished theses.** Not all theses are published. Volda, for

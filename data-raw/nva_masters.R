@@ -42,7 +42,7 @@ dbh_programmes <- readRDS(file.path(dbh_dir, "dbh_347.rds"))
 
 dbh_keys <- institutions |>
   split(~institution_short) |>
-  map(\(i) dbh_teacher_ed_codes(str_split_1(i$dbh_codes, ";"), dbh_courses, dbh_programmes))
+  map(\(i) dbh_teacher_ed_codes(str_split_1(i$dbh_codes, ";"), dbh_courses, dbh_programmes, years = 2021:2026))
 
 # Classification --------------------------------------------------------------
 
