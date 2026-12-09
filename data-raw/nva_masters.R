@@ -59,4 +59,8 @@ cat("Records from 2022:", sum(nva$year >= 2022), " teacher education:", sum(nva$
 nva <- nva |> filter(year >= 2022) |> nva_deduplicate()
 cat("After deduplication:", nrow(nva), " teacher education:", sum(nva$teacher_ed), "\n")
 
-# TODO (#10): write data/nva_masters.RDS.
+# Output -----------------------------------------------------------------------
+
+nva_masters <- nva_masters_table(nva)
+validate_nva_masters(nva_masters)
+saveRDS(nva_masters, "data/nva_masters.RDS")
