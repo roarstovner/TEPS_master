@@ -1,7 +1,7 @@
 # Find five-year teacher-education master's theses in NVA.
 #
-# Steps so far: read the institution table, read (or harvest) each
-# institution's DegreeMaster records, build the DBH code lookup per institution.
+# Steps: read the institution table, read (or harvest) each institution's
+# DegreeMaster records, build the DBH code lookup per institution, classify.
 # Harvests and DBH extracts are cached in data/nva/<date>/ and data/dbh/<date>/
 # (git-ignored); set the dates below to the extracts to use.
 
@@ -44,5 +44,13 @@ dbh_keys <- institutions |>
   split(~institution_short) |>
   map(\(i) dbh_teacher_ed_codes(str_split_1(i$dbh_codes, ";"), dbh_courses, dbh_programmes))
 
-# TODO (#8): classify nva with dbh_keys (glu_from_code on `course`) and the
-# other signals, deduplicate, and write data/nva_masters.RDS.
+# Classification --------------------------------------------------------------
+
+aliases <- read_csv("data-raw/nva_course_aliases.csv", col_types = cols(.default = "c"))
+masters <- readRDS("data/masters.RDS") # the Brage exports
+
+nva <- nva |>
+  nva_prepare(institutions) |>
+  classify_nva(dbh_keys, aliases, masters)
+
+# TODO (#9, #10): deduplicate and write data/nva_masters.RDS.
