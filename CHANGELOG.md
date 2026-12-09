@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Dokumenter metode og beslutninger for forskningsdataene i methods.qmd (#26)
 - Erstatt process_masters.R med en liten leser: Brage-eksport → handle + program (#27)
 - UiT: skill toårig M-FAGDID fra femårig GLU (LER-3912 m.fl.) (#21)
 - Mastere feilregistrert som DegreeBachelor i NVA (#18)
