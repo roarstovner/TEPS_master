@@ -10,6 +10,8 @@ The cleaning script `data-raw/masters.R` runs all institution-specific processin
 
 The output structure is validated with `validate_masters()`.
 
+How the dataset is defined and produced, and the decisions behind it, are documented in `methods.qmd`.
+
 ------------------------------------------------------------------------
 
 ## How the processing works

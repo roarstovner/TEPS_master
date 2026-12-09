@@ -1,0 +1,135 @@
+---
+title: "Master's theses from five-year teacher education: method and decisions"
+date-modified: 2026-12-09
+---
+
+This document describes how the dataset is produced and records the
+decisions behind it. It is meant to accompany the data when they are
+published. Update it whenever a decision changes the data. `README.md`
+covers how to run the pipeline.
+
+## Purpose and scope
+
+The dataset lists master's theses written in Norway's five-year teacher
+education programmes. DBH studiumkode in brackets:
+
+- MGLU 1-7 (`IMALU1-7`)
+- MGLU 5-10 (`IMALU5-10`)
+- Lektor 8-13 (`INTMASTER`)
+- LUPE (`LUPE`)
+
+The period starts in 2022: that year the first students in the five-year
+primary teacher education (admitted 2017) wrote their master's theses.
+Two-year master's degrees for practising teachers are not included. They
+may be added later.
+
+## Sources
+
+- **Brage exports (March 2025).** Librarians at nine institutions (HiOF,
+  HVL, Volda, INN, Nord, OsloMet, UiA, UiT, USN) exported the
+  teacher-education collections of their Brage archives
+  (`data-raw/2025-03_*`). `data-raw/masters.R` cleans them into
+  `data/masters.RDS`. The collections used are listed in `library.xlsm`,
+  which is not yet in the repository.
+- **NVA (Nasjonalt vitenarkiv, <https://nva.sikt.no>).** The Brage
+  archives were closed in 2026 and their records moved to NVA, but the
+  collections were not carried over. Records of type `DegreeMaster` are
+  harvested through NVA's public API.
+- **DBH (HKDIR).** Table 208 (courses, with study programme and a
+  master's thesis flag), table 347 (study programmes, with studiumkode)
+  and table 104 (graduates by studiumkode). Tables 208 and 347 are
+  snapshots dated 2026-11-08, taken from the TEPS_course_content_harvest
+  project. Table 104 is fetched with `rdbhapi`.
+
+## Identifying the theses in NVA (under development)
+
+NVA does not say which programme a thesis belongs to, so the programme
+must be inferred. The following signals have been found to work. The full
+rules will be written here when the pipeline is implemented.
+
+- **Brage handle.** For 2022–24 at the nine Brage institutions, 97–99 %
+  of the exported theses are found in NVA by their handle, so the Brage
+  collection gives the programme.
+- **Course or programme code → DBH.** From 2025 the student-thesis
+  integration records the course code; from 2026 nearly every record has
+  one. A thesis course counts as teacher education if every study
+  programme it belongs to in DBH has a teacher-education studiumkode.
+- **Codes or programme names in file names and keywords.** For example,
+  most UiT records carry the course code as a keyword.
+- **Exam ID (Wiseflow/Inspera).** Theses submitted in the same exam as
+  identified theses get the same programme. This applies only when most
+  identified theses in that exam are teacher education and the thesis's
+  own code does not point to another programme.
+
+## Coverage
+
+Coverage is the number of authors of identified theses divided by the
+number of graduates with a teacher-education studiumkode in DBH table
+104, per institution and year. It can exceed 1, for example when a
+student graduates in a later year than the thesis or when a thesis is
+misclassified. It falls below 1 when theses are not published or not
+identified.
+
+## Decision log
+
+Newest last. Each entry gives the decision, the reason, the alternatives
+considered and the consequences for the data.
+
+### 2026-12-09 — NVA replaces the Brage exports as source
+
+The goal is that every institution and year is harvested the same way.
+The alternative was to keep the Brage exports for 2022–24 and use NVA
+only for other institutions and years. NVA may give lower coverage. The
+decision will be revisited once theses identified in NVA can be compared
+with the Brage exports for 2022–24.
+
+### 2026-12-09 — The period starts in 2022
+
+This is the first year with master's theses from the five-year primary
+teacher education. Lektor programmes were five-year before 2022, but
+earlier lektor theses are not a goal.
+
+### 2026-12-09 — Thesis PDFs are not downloaded
+
+Theses are identified from metadata in NVA, DBH and the Brage exports.
+Reading the front page of the thesis PDF identified about 92 % of known
+MGLU theses (tested on 60 theses from HiOF, INN and Nord, 2022–24) and
+could fill some gaps. But downloading thousands of PDFs is out of scope
+for now. Links to the PDFs may be included in the data.
+
+### 2026-12-09 — USN levels and an INN collection corrected
+
+`process_usn()` had swapped MGLU 1-7 and 5-10: collection `11250/2732886`
+is 1-7 and `11250/2732887` is 5-10. This is confirmed by the collection
+names, by the course codes the same theses carry in NVA, and by the grade
+levels named in titles and abstracts. INN collection `11250/3055796`
+("… trinn 1-7 samlingsbasert") was coded `GLU = NA` and is now MGLU 1-7.
+Changes in `data/masters.RDS` (commit 54710cb):
+
+- USN: 535 theses changed level.
+- INN: 72 theses changed from `NA` to MGLU 1-7.
+
+### Pending — where the NVA harvest is stored
+
+Proposal:
+
+- The finished dataset goes in `data/`.
+- The dated harvest goes in `data/nva/` and is not tracked in git. It is
+  archived together with the published dataset.
+
+## Known limitations (as of 2026-12-09)
+
+- **NTNU, UiO, UiB and UiS, 2022–24.** There are no Brage exports and no
+  codes in NVA. Identified theses / graduates: NTNU 11 / 1 492, UiO
+  115 / 592, UiB 18 / 303, UiS 41 / 484.
+- **UiB lektor students** write in ordinary master's thesis courses, so
+  the course code cannot identify them, even after 2025.
+- **2025 is a transition year.** Records imported from Brage in spring
+  2025 lack course codes.
+- **Misregistered degree type.** Some master's theses are registered as
+  `DegreeBachelor` in NVA (for example 95 UiA lektor theses from 2023).
+- **Unpublished theses.** Not all theses are published. Volda, for
+  example, appears to publish only some, so low coverage can reflect
+  unpublished theses.
+- **Mixed UiT collection.** UiT's Brage collection `10037/8170` mixes
+  five-year MGLU with the two-year master's in subject didactics.
