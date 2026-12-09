@@ -1,8 +1,7 @@
 # Find five-year teacher-education master's theses in NVA.
 #
 # Steps: read the institution table, read (or harvest) each institution's
-# DegreeMaster and DegreeBachelor records, build the DBH code lookup per
-# institution, classify.
+# DegreeMaster records, build the DBH code lookup per institution, classify.
 # Harvests and DBH extracts are cached in data/nva/<date>/ and data/dbh/<date>/
 # (git-ignored); set the dates below to the extracts to use.
 
@@ -23,19 +22,16 @@ institutions <- read_csv("data-raw/nva_institutions.csv", col_types = cols(.defa
 nva_dir <- file.path("data/nva", nva_date)
 dir.create(nva_dir, recursive = TRUE, showWarnings = FALSE)
 
-# Delete a file in data/nva/<date>/ to harvest that institution again. Master's
-# theses are in <inst>.rds. Some master's theses are registered as
-# DegreeBachelor in NVA, those are in bachelor_<inst>.rds.
-read_or_harvest <- function(inst_row, instance_type) {
-  prefix <- if (instance_type == "DegreeBachelor") "bachelor_" else ""
-  file <- file.path(nva_dir, paste0(prefix, inst_row$institution_short, ".rds"))
-  if (!file.exists(file)) saveRDS(nva_harvest(inst_row, instance_type = instance_type), file)
+# Delete a file in data/nva/<date>/ to harvest that institution again.
+read_or_harvest <- function(inst_row) {
+  file <- file.path(nva_dir, paste0(inst_row$institution_short, ".rds"))
+  if (!file.exists(file)) saveRDS(nva_harvest(inst_row), file)
   readRDS(file) |> mutate(institution_short = inst_row$institution_short, .before = 1)
 }
 
-nva <- c("DegreeMaster", "DegreeBachelor") |>
-  map(\(type) institutions |> split(~institution_short) |> map(read_or_harvest, instance_type = type)) |>
-  list_flatten() |>
+nva <- institutions |>
+  split(~institution_short) |>
+  map(read_or_harvest) |>
   list_rbind()
 
 # DBH codes -----------------------------------------------------------------

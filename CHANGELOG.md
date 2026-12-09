@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Implementer NVA-pipeline: mastere fra femårig lærerutdanning 2022→ (#4)
 - Rapport: dekning mot DBH 104 og enighet med Brage 2022–24 (#11)
 - Output i masters.RDS-format med pdf_url (#10)
 - Dedup: én post per student for gruppeoppgaver (#9)

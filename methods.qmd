@@ -34,8 +34,7 @@ may be added later.
 - **NVA (Nasjonalt vitenarkiv, <https://nva.sikt.no>).** The Brage
   archives were closed in 2026 and their records moved to NVA, but the
   collections were not carried over. Records of type `DegreeMaster` are
-  harvested through NVA's public API, and so are records of type
-  `DegreeBachelor` (some master's theses are registered as such; see below).
+  harvested through NVA's public API.
 - **DBH (HKDIR).** Table 208 (courses, with study programme and a
   master's thesis flag), table 347 (study programmes, with studiumkode)
   and table 104 (graduates by studiumkode). Tables 208 and 347 are
@@ -93,18 +92,6 @@ institution that published them, otherwise to the first one in
   records outnumber the records whose course code is another programme,
   and never to a record whose own course code is another programme.
 
-**Records registered as DegreeBachelor.** Some master's theses are
-registered as `DegreeBachelor` in NVA, but the bachelor records also hold
-the third-year bachelor theses of the same five-year programmes. A
-`DegreeBachelor` record therefore counts only on strong evidence: the Brage
-signal, or a course code that is a master's thesis course in a
-teacher-education programme that year (DBH table 208 flag
-`Oppgave (ny fra h2012)` = 2; the third-year thesis has 1, and the level
-column cannot separate them, because every course of years 4 and 5 has the
-level "higher degree"). File names, keywords and the exam flow are not used
-for these records, and they neither give nor receive the exam-flow
-programme. `nva_type` in the output says which type NVA has.
-
 A thesis is teacher education if any signal hits. Its `programme` is the
 first concrete level in the order course, files, keywords, Brage, exam. A
 concrete level beats "level unknown"; several levels in one signal count
@@ -121,14 +108,14 @@ title are merged: authors are joined (a name written "First Last" or
 "Last, First" counts once), `n_authors` is recomputed, and the other
 fields come from the first record (teacher education first, then the
 oldest). Placeholder titles ("Masteroppgave kliniske kasus", "Klinisk
-masteroppgave i odontologi", no title) are never merged. Records of
-different instance types never merge. Merging removed 3 579 of 97 796
-records from 2022 on, 253 of them teacher education (7 282 to 7 029).
+masteroppgave i odontologi", no title) are never merged. Merging removed
+3 131 of 76 719 records from 2022 on, 253 of them teacher education
+(7 238 to 6 985).
 
 **Output.** `data/nva_masters.RDS`: `id` (NVA identifier), `institution`,
 `year`, `programme`, `title`, `title_alt`, `abstract`, `abstract_alt`,
 `language`, `authors` ("A||B"), `n_authors`, `url` (NVA landing page,
-`https://nva.sikt.no/registration/<id>`), `handle`, `course`, `evidence`, `nva_type` (`DegreeMaster` or `DegreeBachelor`).
+`https://nva.sikt.no/registration/<id>`), `handle`, `course`, `evidence`.
 There is no link to the PDF: NVA gives file links only as signed
 addresses that expire within minutes, and the harvest does not keep file
 identifiers.
@@ -143,13 +130,13 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-7 029 theses with 8 344 authors, against 13 621 graduates (coverage
-0.51 in 2022, 0.54 in 2023, 0.54 in 2024, 0.66 in 2025 and 0.84 in 2026).
+6 985 theses with 8 298 authors, against 13 621 graduates (coverage
+0.51 in 2022, 0.53 in 2023, 0.54 in 2024, 0.66 in 2025 and 0.84 in 2026).
 The low early years are mostly the institutions without Brage exports
 (NTNU, UiO, UiB, UiS; see below). In 2026 coverage is 0.85–1.1 at 10 of the 13
 institutions with theses. Without using the Brage signal, the
-pipeline finds 1 228 of the 3 012 Brage theses of 2022–24 that are in NVA
-(41 %), 1 190 of them with the same level (40 %). The share is 99 % at
+pipeline finds 1 228 of the 2 968 Brage theses of 2022–24 that are in NVA
+(41 %), 1 179 of them with the same level (40 %). The share is 99 % at
 HVL but 0 % at HiOF, INN and Nord, which have no codes before 2025; the
 Brage exports are still needed for 2022–24 there.
 
@@ -203,22 +190,23 @@ harvest. They are archived together with the published dataset, so the
 data can be rebuilt from the same snapshot. NVA is harvested from 2021,
 one year before the period starts.
 
-### 2026-12-09 — DegreeBachelor records count as master's theses with Brage or thesis-code evidence
+### 2026-12-09 — Only `DegreeMaster` records are used
 
-Some master's theses are registered as `DegreeBachelor` in NVA, so
-harvesting only `DegreeMaster` misses them (issue #18). All
-`DegreeBachelor` records from 2021 were harvested for the 20 institutions
-(24 702 records), and a record counts as a master's thesis if its handle is
-in a Brage teacher-education collection, or its course code is a master's
-thesis course in a five-year teacher-education programme in DBH 208
-(`Oppgave (ny fra h2012)` = 2). The alternative was to count every bachelor
-record with a teacher-education signal, but five-year programmes contain
-third-year bachelor theses with course codes too (NTNU `ENG2900`, UiS
-`HIS292`, UiA `NO-217`), and file names, keywords and exam flows cannot
-separate them. Result: 44 theses added (UiA 2023: 42; NTNU 2022: 2), all
-through Brage, none through a course code. The Brage collection may itself
-hold bachelor theses (see the limitations), so this decision should be
-revisited if UiA 2023 proves to be overcounted.
+Records registered in NVA as `DegreeBachelor` were checked. The question
+was whether some are master's theses with the wrong degree type. 24 702
+bachelor records from 2021 were harvested, at all 20 institutions. None
+carries the code of a master's thesis course in a five-year programme.
+Every teacher-education code among them is a third-year course, such as
+a bachelor thesis inside the five-year programme.
+
+Only Brage linked some of them to teacher education: 42 UiA records from
+2023 in the lektor collection `11250/2990558`, and 2 NTNU records. The
+UiA records lack authors and abstracts in the Brage export as well.
+Their titles read like bachelor theses, and counting them would put UiA
+2023 coverage at 1.21. So the UiA Brage lektor collection also held
+lektor students' bachelor theses, and NVA's degree type is right. The
+dataset therefore uses only `DegreeMaster`. The same bachelor theses
+are in the old `data/masters.RDS` (UiA, `MGLU 8-13`, 2023).
 
 ## Known limitations (as of 2026-12-09)
 
@@ -233,15 +221,6 @@ revisited if UiA 2023 proves to be overcounted.
   DBH has it under the five-year `M-LUN`, but in 2026 only under the
   two-year `M-PPU`, so the code alone cannot say which programme they
   belong to and they are not identified.
-- **Misregistered degree type.** Master's theses registered as
-  `DegreeBachelor` are counted only with Brage or thesis-code evidence
-  (44 theses, 42 of them UiA 2023 and 2 NTNU 2022, all by Brage). Those
-  42 UiA records have no authors, language or course, and several titles
-  read like bachelor theses ("Bachelor hi- 221"). UiA's Brage lektor
-  collection may hold bachelor theses of the lektor students, so UiA 2023
-  may be overcounted (coverage 1.21). No bachelor record has a
-  master's-thesis course code: the codes NVA gives them are third-year
-  bachelor courses.
 - **Unpublished theses.** Not all theses are published. Volda, for
   example, appears to publish only some, so low coverage can reflect
   unpublished theses.

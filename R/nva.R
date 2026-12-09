@@ -33,14 +33,10 @@ nearest_year <- function(year, available) {
   vapply(year, \(y) if (is.na(y)) NA_integer_ else available[which.min(abs(available - y))], 1L)
 }
 
-# Course and programme codes of one DBH year: tibble(key, GLU, thesis), GLU
-# being a teacher-ed label (several joined with "|") or "" for a known code
-# that is not teacher education. thesis is TRUE for a master's thesis course
-# in a teacher-ed programme: table 208 flags it with `Oppgave (ny fra h2012)`
-# == 2 (the third-year bachelor thesis has 1; the level column cannot tell
-# them apart, since all courses of years 4 and 5 are "higher degree").
-# courses is DBH table 208, programmes table 347, both already limited to the
-# year and the institution.
+# Course and programme codes of one DBH year: tibble(key, GLU), GLU being a
+# teacher-ed label (several joined with "|") or "" for a known code that is
+# not teacher education. courses is DBH table 208, programmes table 347,
+# both already limited to the year and the institution.
 dbh_keys_one_year <- function(courses, programmes) {
   prog_types <- programmes |>
     mutate(type = unname(teacher_ed_studium[Studiumkode])) |>
@@ -51,29 +47,28 @@ dbh_keys_one_year <- function(courses, programmes) {
   # to (in this year) is. Programmes missing from table 347 count as not
   # teacher education.
   course_types <- courses |>
-    distinct(course = Emnekode, prog_code = Studieprogramkode, thesis = `Oppgave (ny fra h2012)` == 2) |>
+    distinct(course = Emnekode, prog_code = Studieprogramkode) |>
     left_join(prog_types, by = "prog_code") |>
-    mutate(GLU = coalesce(GLU, ""), thesis = thesis & GLU != "") |>
+    mutate(GLU = coalesce(GLU, "")) |>
     # Drop the trailing version (-1, -2, or a letter as in NTNU's MGLU5204-A)
     # so that all versions share a key.
     mutate(key = norm_code(str_remove(course, "(-\\d{1,2}|-[A-Z]| \\d{3})$"))) |>
     group_by(key) |>
     summarise(
       GLU = if (all(GLU != "")) collapse_types(GLU) else "",
-      thesis = any(thesis) && all(GLU != ""),
       .groups = "drop"
     )
 
   bind_rows(
     course_types,
-    prog_types |> transmute(key = norm_code(prog_code), GLU, thesis = FALSE)
+    prog_types |> transmute(key = norm_code(prog_code), GLU)
   ) |>
     distinct(key, .keep_all = TRUE) # a course key wins over a programme key
 }
 
 # Lookup of course and programme codes for one institution's DBH codes
 # (several for merged institutions), one set of keys per year in `years`:
-# tibble(key, year, GLU, thesis). A code is judged by the programmes it belongs to in
+# tibble(key, year, GLU). A code is judged by the programmes it belongs to in
 # that year, because a course can move between programmes (UiT's LER-3901
 # sat under a two-year master until 2021; NMBU's M30-LUN under the five-year
 # lektor programme until 2025, then under the two-year M-PPU too). A year
@@ -92,7 +87,7 @@ dbh_teacher_ed_codes <- function(dbh_codes, courses, programmes, years) {
   if (nrow(keys) == 0) return(no_keys)
   tibble::tibble(year = years, source_year) |>
     inner_join(keys, by = "source_year", relationship = "many-to-many") |>
-    select(key, year, GLU, thesis)
+    select(key, year, GLU)
 }
 
 
@@ -148,7 +143,7 @@ nva_slim_record <- function(r) {
   arts <- r$associatedArtifacts %||% list()
 
   tibble::tibble(
-    nva_id = r$identifier %||% NA_character_,
+    nva_id = r$identifier,
     instance = pi$type %||% NA_character_,
     owner = nva_get(r, "resourceOwner", "owner") %||% NA_character_,
     handle = nva_collapse(id_vals[id_type == "HandleIdentifier"]),
@@ -183,32 +178,31 @@ nva_slim_record <- function(r) {
 nva_slim <- function(x) bind_rows(lapply(x$raw, nva_slim_record))
 
 
-# One search for an instance type (DegreeMaster or DegreeBachelor), split by
-# publication year when it is too large (NVA caps a search at 10 000 hits).
-# ... are filters for nva::nva_publication_search(). Returns NULL if there are
-# no hits.
-nva_search <- function(instance_type, ..., since = 2021, max_hits = 9000) {
+# One DegreeMaster search, split by publication year when it is too large
+# (NVA caps a search at 10 000 hits). ... are filters for
+# nva::nva_publication_search(). Returns NULL if there are no hits.
+nva_search_masters <- function(..., since = 2021, max_hits = 9000) {
   total <- attr(
-    nva::nva_publication_search(instance_type = instance_type, ..., publication_year_since = since, limit = 1),
+    nva::nva_publication_search(instance_type = "DegreeMaster", ..., publication_year_since = since, limit = 1),
     "total"
   )
   if (is.null(total) || total == 0) return(NULL)
 
   if (total <= max_hits) {
     x <- nva::nva_publication_search(
-      instance_type = instance_type, ..., publication_year_since = since,
+      instance_type = "DegreeMaster", ..., publication_year_since = since,
       sort = "created_date", limit = Inf, raw = TRUE
     )
     return(nva_slim(x))
   }
 
   years <- since:(as.integer(format(Sys.Date(), "%Y")) + 1)
-  lapply(years, \(y) nva_search_year(instance_type, ..., year = y)) |> bind_rows()
+  lapply(years, \(y) nva_search_masters_year(..., year = y)) |> bind_rows()
 }
 
-nva_search_year <- function(instance_type, ..., year) {
+nva_search_masters_year <- function(..., year) {
   x <- nva::nva_publication_search(
-    instance_type = instance_type, ..., publication_year = year,
+    instance_type = "DegreeMaster", ..., publication_year = year,
     sort = "created_date", limit = Inf, raw = TRUE
   )
   out <- nva_slim(x)
@@ -218,21 +212,19 @@ nva_search_year <- function(instance_type, ..., year) {
 }
 
 
-# Harvest all records of one instance type ("DegreeMaster" or
-# "DegreeBachelor") published from `since` for one row of
+# Harvest all DegreeMaster records published from `since` for one row of
 # data-raw/nva_institutions.csv. A record is included if its publisher is one
 # of the institution's publishers OR a contributor is affiliated with the
 # institution (topLevelOrganization). Publisher matters because imported
 # records (e.g. HVL) have no affiliation. Records found both ways are kept once.
-nva_harvest <- function(inst_row, since = 2021, instance_type = "DegreeMaster") {
+nva_harvest <- function(inst_row, since = 2021) {
   publishers <- strsplit(inst_row$publisher_ids, ";")[[1]]
   publishers <- publishers[!is.na(publishers) & publishers != ""]
 
-  by_publisher <- lapply(publishers, \(p) nva_search(instance_type, publisher = p, since = since))
-  by_org <- nva_search(instance_type, top_level_organization = inst_row$cristin_org, since = since)
+  by_publisher <- lapply(publishers, \(p) nva_search_masters(publisher = p, since = since))
+  by_org <- nva_search_masters(top_level_organization = inst_row$cristin_org, since = since)
 
-  # The empty first element keeps the columns when there are no hits.
-  bind_rows(c(list(nva_slim_record(list())[0, ]), by_publisher, list(by_org))) |>
+  bind_rows(c(by_publisher, list(by_org))) |>
     distinct(nva_id, .keep_all = TRUE)
 }
 
@@ -245,7 +237,7 @@ nva_harvest <- function(inst_row, since = 2021, instance_type = "DegreeMaster") 
 
 teacher_ed_levels <- unname(teacher_ed_studium)
 
-no_keys <- tibble::tibble(key = character(), year = integer(), GLU = character(), thesis = logical())
+no_keys <- tibble::tibble(key = character(), year = integer(), GLU = character())
 
 # Apply f(x, year, keys) within each institution; one value per element of x.
 # keys is the list of DBH key tables by institution_short.
@@ -418,29 +410,15 @@ glu_exam <- function(nva, direct, course_other) {
 # glu_files, glu_tags, glu_exam, teacher_ed (any signal), programme (one
 # concrete level, NA = teacher ed with unknown level) and evidence (the
 # signals that hit, joined with "+"). nva comes from nva_prepare().
-#
-# Some master's theses are registered as DegreeBachelor in NVA, but the
-# bachelor records also hold the third-year bachelor theses of the same
-# programmes. A bachelor record therefore counts only on strong evidence: the
-# Brage signal, or a course code that is a master's thesis course in a
-# teacher-ed programme that year. File names, keywords and the exam flow
-# are not used for it.
 classify_nva <- function(nva, keys, aliases, masters) {
-  bachelor <- nva$instance %in% "DegreeBachelor"
   course <- glu_course(nva, keys, aliases)
-  thesis_keys <- map(keys, \(k) filter(k, thesis))
-  thesis_course <- glu_course(nva, thesis_keys, aliases[0, ])
-  course_other <- course %in% "" & !bachelor # a known code of another programme
-  nva$glu_course <- na_if(if_else(bachelor, thesis_course, course), "")
+  course_other <- course %in% "" # a known code of another programme
+  nva$glu_course <- na_if(course, "")
   nva$glu_brage <- glu_brage(nva, masters)
-  nva$glu_files <- if_else(bachelor, NA_character_, glu_files(nva, keys))
-  nva$glu_tags <- if_else(bachelor, NA_character_, glu_tags(nva, keys))
+  nva$glu_files <- glu_files(nva, keys)
+  nva$glu_tags <- glu_tags(nva, keys)
   direct <- coalesce(nva$glu_course, nva$glu_brage, nva$glu_files, nva$glu_tags)
-  # Bachelor records neither feed nor receive the exam flow: a flow is mostly
-  # bachelor or master's theses of one course, and the few bachelor records
-  # that pass could lift whole flows of master's theses.
-  nva$glu_exam <- glu_exam(nva, if_else(bachelor, NA_character_, direct), course_other)
-  nva$glu_exam[bachelor] <- NA_character_
+  nva$glu_exam <- glu_exam(nva, direct, course_other)
 
   # The order is the priority of the signals for the level. A code in the
   # record beats the Brage collection, which can mix levels (UiT's 10037/8170
@@ -484,8 +462,7 @@ union_authors <- function(authors) {
 
 # The student-thesis integration makes one NVA record per student for a group
 # thesis, all with the same title. Merge records with the same institution,
-# year, instance type and normalised title into one (a bachelor thesis must
-# not add its authors to a master's thesis with the same title): all authors, n_authors recomputed, and
+# year and normalised title into one: all authors, n_authors recomputed, and
 # the other fields from the first record (teacher-ed records first, then the
 # oldest). Placeholder titles never merge.
 nva_deduplicate <- function(nva) {
@@ -494,7 +471,7 @@ nva_deduplicate <- function(nva) {
       title_key = normalise_title(title),
       group = if_else(
         is_placeholder_title(title_key), nva_id,
-        paste(institution_short, year, instance, title_key)
+        paste(institution_short, year, title_key)
       )
     ) |>
     arrange(!teacher_ed, created)
@@ -521,14 +498,11 @@ nva_masters_columns <- c(
   programme = "character", title = "character", title_alt = "character",
   abstract = "character", abstract_alt = "character", language = "character",
   authors = "character", n_authors = "integer", url = "character",
-  handle = "character", course = "character", evidence = "character",
-  nva_type = "character"
+  handle = "character", course = "character", evidence = "character"
 )
 
 # The teacher-ed theses of a classified, deduplicated nva, in the columns of
-# nva_masters_columns. programme is NA when the level is not known. nva_type
-# is the instance type in NVA: DegreeMaster, or DegreeBachelor for a master's
-# thesis registered as a bachelor's.
+# nva_masters_columns. programme is NA when the level is not known.
 # handle is "11250/3155233" (several joined with "||"); url is NVA's landing page.
 nva_masters_table <- function(nva) {
   nva |>
@@ -548,8 +522,7 @@ nva_masters_table <- function(nva) {
       url = paste0("https://nva.sikt.no/registration/", nva_id),
       handle = map_chr(str_extract_all(handle, "\\d+/\\d+"), \(h) if (length(h)) paste(h, collapse = "||") else NA_character_),
       course,
-      evidence,
-      nva_type = instance
+      evidence
     ) |>
     arrange(institution, year, id)
 }
@@ -566,10 +539,6 @@ validate_nva_masters <- function(x) {
   }
   if (!all(x$programme %in% c(teacher_ed_levels, NA))) stop("Unknown programme")
   if (anyNA(x$evidence)) stop("A record without evidence is not teacher education")
-  if (!all(x$nva_type %in% c("DegreeMaster", "DegreeBachelor"))) stop("Unknown nva_type")
-  # a bachelor record needs the Brage signal or a thesis course code
-  weak <- x$nva_type == "DegreeBachelor" & !str_detect(x$evidence, "^(course|brage|course\\+brage)$")
-  if (any(weak)) stop("DegreeBachelor records with evidence other than course or Brage")
   invisible(x)
 }
 
