@@ -47,7 +47,7 @@ validate_nva_masters <- function(x) {
   if (anyNA(x$id) || anyNA(x$institution) || anyNA(x$year) || anyNA(x$title)) {
     stop("Missing id, institution, year or title")
   }
-  if (!all(x$programme %in% c(teacher_ed_levels, NA))) stop("Unknown programme")
+  if (!all(x$programme %in% c(programme_labels, NA))) stop("Unknown programme")
   if (anyNA(x$evidence)) stop("A record without evidence is not teacher education")
   invisible(x)
 }

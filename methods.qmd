@@ -49,8 +49,8 @@ NVA does not say which programme a thesis belongs to, so the programme is
 inferred from five kinds of evidence (`R/signals.R` and `R/classify.R`, run by
 `data-raw/nva_masters.R`). Each gives a teacher-education label
 (MGLU 1-7, MGLU 5-10, Lektor 8-13, LUPE), several levels, or "level
-unknown", or nothing. The code is `glu_course()`, `glu_files()`,
-`glu_tags()`, `glu_brage()` and `glu_exam()`.
+unknown", or nothing. The code is `signal_course()`, `signal_files()`,
+`signal_tags()`, `signal_brage()` and `signal_exam()`.
 
 Records found under several institutions (co-affiliation) belong to the
 institution that published them, otherwise to the first one in
@@ -90,7 +90,8 @@ institution that published them, otherwise to the first one in
 - **Exam (`exam`).** Records handed in in the same Wiseflow or Inspera
   exam (from `exam_id` or the file names) are one group per institution.
   The most common type among the records identified by the signals above
-  is given to the whole group, but only if the identified teacher-education
+  is given to the whole group (on a tie, a concrete level before "level
+  unknown", then alphabetical order), but only if the identified teacher-education
   records outnumber the records whose course code is another programme,
   and never to a record whose own course code is another programme.
 

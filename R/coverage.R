@@ -12,7 +12,7 @@ nva_coverage <- function(nva_masters, dbh104, institutions, years = 2022:2026) {
     distinct(Institusjonskode = dbh_codes, institution = institution_short)
 
   graduates <- dbh104 |>
-    filter(Studiumkode %in% names(teacher_ed_studium), Årstall %in% years) |>
+    filter(Studiumkode %in% names(programme_of_studium), Årstall %in% years) |>
     inner_join(institution_of_code, by = "Institusjonskode") |>
     mutate(year = Årstall) |>
     summarise(graduates = sum(`Antall totalt`), .by = c(institution, year))
@@ -45,13 +45,13 @@ nva_brage_agreement <- function(nva_no_brage, brage, years = 2022:2024) {
 
   brage |>
     filter(year %in% years) |>
-    transmute(institution, year, handle_id = handle, level = coalesce(programme, glu_unknown)) |>
+    transmute(institution, year, handle_id = handle, level = coalesce(programme, unknown_programme)) |>
     left_join(in_nva, by = "handle_id", na_matches = "never") |>
     summarise(
       brage = n(),
       in_nva = sum(!is.na(teacher_ed)),
       found = sum(teacher_ed, na.rm = TRUE),
-      same_level = sum(teacher_ed & (level == glu_unknown | coalesce(level == programme, FALSE)), na.rm = TRUE),
+      same_level = sum(teacher_ed & (level == unknown_programme | coalesce(level == programme, FALSE)), na.rm = TRUE),
       .by = c(institution, year)
     ) |>
     mutate(share_found = round(found / in_nva, 2), share_same_level = round(same_level / in_nva, 2)) |>
