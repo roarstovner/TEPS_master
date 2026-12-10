@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Skript for DBH-uttrekket (tabell 104, 208, 347) (#33)
+- Ett ordforråd: programme / unknown / other i stedet for GLU (#32)
+- Del R/nva.R i én fil per trinn, i pipeline-rekkefølge (#31)
 - Dokumenter MF, NIH (LUPE), NLA og Steiner i methods.qmd (#29)
 - Dokumenter metode og beslutninger for forskningsdataene i methods.qmd (#26)
 - Erstatt process_masters.R med en liten leser: Brage-eksport → handle + program (#27)

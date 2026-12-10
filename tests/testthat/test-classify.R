@@ -1,0 +1,30 @@
+test_that("nva_prepare() gives a co-affiliated record to its publisher and finds the exam flow", {
+  institutions <- tibble::tibble(institution_short = c("a", "b"), publisher_ids = c("PUB-A", "PUB-B;PUB-B2"))
+  nva <- tibble::tibble(
+    institution_short = c("a", "b", "b"),
+    nva_id = c("r1", "r1", "r2"), # r1 was found under both a and b
+    publisher_id = c("PUB-B2", "PUB-B2", NA),
+    exam_id = c(NA, NA, "no.x:wiseflow:7111458:59124710"),
+    files = c(rep("dublin_core.xml <HiddenFile>||Masteroppgave GLU.pdf <OpenFile>", 2), NA)
+  )
+  out <- nva_prepare(nva, institutions)
+  expect_equal(out$institution_short, c("b", "b"))
+  expect_equal(out$flow, c(NA, "7111458"))
+  expect_equal(out$file_names, c("Masteroppgave GLU.pdf ", NA))
+})
+
+test_that("classify_nva() combines the signals: any hit is teacher education, the course decides first", {
+  keys <- list(x = tibble::tibble(key = c("MGLU4100", "MPED4000"), year = 2024L, programme = c("MGLU 1-7", "other")))
+  aliases <- tibble::tibble(institution_short = character(), code = character(), programme = character())
+  brage <- tibble::tibble(handle = c("11250/1", "11250/2"), programme = c("MGLU 5-10", NA))
+  nva <- tibble::tibble(
+    nva_id = paste0("r", 1:4), institution_short = "x", year = 2024L,
+    course = c("MGLU4100", NA, NA, "MPED4000"),
+    handle = c("11250/1", "11250/2", NA, NA),
+    file_names = NA_character_, tags = NA_character_, flow = NA_character_
+  )
+  out <- classify_nva(nva, keys, aliases, brage)
+  expect_equal(out$teacher_ed, c(TRUE, TRUE, FALSE, FALSE))
+  expect_equal(out$programme, c("MGLU 1-7", NA, NA, NA)) # r2: teacher education, programme unknown
+  expect_equal(out$evidence, c("course+brage", "brage", NA, NA))
+})

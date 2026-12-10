@@ -1,0 +1,91 @@
+# Made-up keys for an institution "x" (as dbh_keys() returns them) and
+# records in the columns the signals read (as nva_prepare() returns them).
+keys <- list(x = tibble::tribble(
+  ~key, ~year, ~programme,
+  "UTLED4090", 2024L, "Lektor 8-13",
+  "SDID4009", 2024L, "MGLU 5-10",
+  "GEO3900", 2024L, "Lektor 8-13",
+  "MPED4000", 2024L, "other"
+))
+
+records <- function(...) {
+  tibble::tibble(nva_id = NA_character_, institution_short = "x", year = 2024L, ...) |>
+    mutate(nva_id = paste0("r", row_number()))
+}
+
+
+test_that("signal_course() looks the code up in DBH, then in the alias table", {
+  aliases <- tibble::tibble(institution_short = "x", code = "GLU", programme = "unknown")
+  nva <- records(course = c("SDID4009", "MPED4000", "GLU", "NOPE123", NA))
+  expect_equal(signal_course(nva, keys, aliases), c("MGLU 5-10", "other", "unknown", NA, NA))
+})
+
+test_that("signal_brage() gives the programme of the record's handle; NA never matches NA", {
+  brage <- tibble::tibble(
+    handle = c("11250/1", "11250/2", NA),
+    programme = c("MGLU 1-7", NA, "MGLU 5-10")
+  )
+  nva <- records(handle = c(
+    "https://hdl.handle.net/11250/1",
+    "https://hdl.handle.net/11250/9||https://hdl.handle.net/11250/2", # several handles
+    NA
+  ))
+  expect_equal(signal_brage(nva, brage), c("MGLU 1-7", "unknown", NA))
+})
+
+test_that("programme_from_codes_in_text() finds course codes among the words", {
+  text <- c(
+    "UTLED4090-25V Masteroppgave.pdf", # a code with a semester
+    "SDID4009-Masteroppgave.pdf", # a code at the start of a word
+    "MPED4000.pdf", # a code of another programme counts as nothing
+    "Bilde 2024.jpg",
+    NA
+  )
+  expect_equal(
+    programme_from_codes_in_text(text, rep(2024L, 5), keys$x),
+    c("Lektor 8-13", "MGLU 5-10", NA, NA, NA)
+  )
+})
+
+test_that("signal_files() reads codes, else programme words, in the file names", {
+  nva <- records(file_names = c(
+    "SDID4009 Masteroppgave lektor.pdf", # the code beats the word
+    "Masteroppgave MGLU 1-7.pdf",
+    "Masteroppgave_GLU.pdf",
+    "lektor_master.pdf",
+    "GLUTEN.pdf"
+  ))
+  expect_equal(signal_files(nva, keys), c("MGLU 5-10", "MGLU 1-7", "unknown", "Lektor 8-13", NA))
+})
+
+test_that("signal_tags() reads codes, else programme names, in the tags", {
+  nva <- records(tags = c(
+    "GEO 3900||geografi",
+    "Lektorutdanning i realfag for trinn 8-13",
+    "Grunnskolelærerutdanning 1.-7. trinn",
+    "matematikk"
+  ))
+  expect_equal(signal_tags(nva, keys), c("Lektor 8-13", "Lektor 8-13", "MGLU 1-7", NA))
+})
+
+test_that("signal_exam() gives an exam flow the most common answer of the other signals", {
+  nva <- records(flow = c("1", "1", "1", "2", "2", "2", "3", "3", NA))
+  direct <- c(
+    "MGLU 1-7", "MGLU 1-7", NA, # flow 1: the third record gets MGLU 1-7
+    "MGLU 1-7", NA, NA, # flow 2: two records have codes of other programmes
+    "unknown", "MGLU 5-10", # flow 3: a tie, the known programme wins
+    "MGLU 1-7" # no flow
+  )
+  course_other <- c(FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE)
+  expect_equal(
+    signal_exam(nva, direct, course_other),
+    c("MGLU 1-7", "MGLU 1-7", "MGLU 1-7", NA, NA, NA, "MGLU 5-10", "MGLU 5-10", NA)
+  )
+})
+
+test_that("signal_exam() never overrides a record's own code of another programme", {
+  nva <- records(flow = c("1", "1", "1", "1"))
+  direct <- c("MGLU 1-7", "MGLU 1-7", "MGLU 1-7", NA)
+  course_other <- c(FALSE, FALSE, FALSE, TRUE)
+  expect_equal(signal_exam(nva, direct, course_other), c(rep("MGLU 1-7", 3), NA))
+})
