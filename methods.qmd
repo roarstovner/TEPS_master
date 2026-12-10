@@ -1,6 +1,6 @@
 ---
 title: "Master's theses from five-year teacher education: method and decisions"
-date-modified: 2026-12-09
+date-modified: 2026-12-10
 ---
 
 This document describes how the dataset is produced and records the
@@ -238,7 +238,7 @@ added Brage evidence to 13 theses, and changed the level of 3, where a
 thesis stood in two collections of different levels (OsloMet: one now
 unknown) or the collection (UiA 1-7) now outweighs the exam group (5-10).
 
-## Known limitations (as of 2026-12-09)
+## Known limitations (as of 2026-12-10)
 
 - **NTNU, UiO, UiB and UiS, 2022–24.** There are no Brage exports and no
   codes in NVA. Identified theses / graduates: NTNU 11 / 1 492, UiO
@@ -254,6 +254,34 @@ unknown) or the collection (UiA 1-7) now outweighs the exam group (5-10).
   DBH has it under the five-year `M-LUN`, but in 2026 only under the
   two-year `M-PPU`, so the code alone cannot say which programme they
   belong to and they are not identified.
+- **MF.** The lektor programme (`LAP`) has its own thesis course,
+  `AVH5055` (45 ECTS, in DBH only under `LAP`), so a thesis that carries
+  it is identified. In 2022–24 none of MF's master's theses in NVA has a
+  course code, and MF has no Brage export: 0 theses identified against 55
+  graduates. In 2025 and 2026 most records have codes, but only 2 and 7
+  carry `AVH5055`, against 19 and 16 graduates. The other codes are
+  thesis courses of MF's two-year masters. The rest of the lektor theses
+  are either unpublished or not in NVA with this code.
+- **NIH (LUPE).** The first LUPE students graduated in 2026 (42 in table
+  104). Their thesis course in DBH is `LKI520` ("Masterprosjekt", 45 ECTS,
+  under `LUPE` from 2024), but no NIH record in NVA carries it. The codes
+  NIH records do carry (`MA500`–`MA550`, `MAS590`) are thesis courses of
+  NIH's two-year masters, so they are rightly not teacher education. 32 of
+  NIH's 125 records from 2026 have no course code. All were registered by
+  the same NVA user, and nearly all are about physical education or
+  outdoor education in school. They may be the LUPE theses, but nothing in
+  the records says so, and they are not identified.
+- **NLA, 2022 and 2026.** In 2022 NLA's records have no
+  teacher-education code, and NLA has no Brage export. In 2026 NVA has
+  only 18 master's theses from NLA, none with the code `GLU`, most from
+  theology and other programmes, against 69 graduates. As of the harvest
+  (2026-12-09) NLA's 2026 teacher-education theses appear not to be in
+  NVA yet.
+- **Steiner has no graduates to miss.** Steinerhøyskolen's MGLU 1-7
+  (`MALU`) is in table 347 from 2019, but table 104 has no graduates from
+  it (only from `ALU`, `BLU` and `UVFAG`), and table 208 lists no thesis
+  course under `MALU`. NVA holds a single master's thesis from Steiner,
+  about kindergartens. Steiner therefore has no rows in the coverage table.
 - **Unpublished theses.** Not all theses are published. Volda, for
   example, appears to publish only some, so low coverage can reflect
   unpublished theses.
