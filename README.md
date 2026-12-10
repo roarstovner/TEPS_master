@@ -8,32 +8,95 @@ identified, and the decisions behind it, are in `methods.qmd`.
 ## Run
 
 ```
-Rscript data-raw/nva_masters.R
+Rscript data-raw/nva_masters.R                       # the pipeline
+Rscript -e 'testthat::test_dir("tests/testthat")'    # the tests
 ```
 
-`data-raw/dbh_extracts.R` fetches the DBH tables into
-`data/dbh/<today>/` first (about 1 100 requests).
+The pipeline takes about a minute when the NVA harvest and the DBH
+extracts are cached (`data/nva/<date>/` and `data/dbh/<date>/`, both
+git-ignored). Set `nva_date` and `dbh_date` at the top of the script. A
+new date harvests NVA again (about an hour); to harvest one institution
+again, delete its file in `data/nva/<date>/`.
 
-The script harvests `DegreeMaster` records from NVA (cached in
-`data/nva/<date>/`, git-ignored), looks up course codes in the DBH
-extracts in `data/dbh/<date>/` (git-ignored), classifies and deduplicates
-the records, and writes the outputs. Set `nva_date` and `dbh_date` at the
-top of the script. The functions are in `R/`, one file per step.
+Two scripts are run only now and then:
 
-`data-raw/brage_programmes.R` rebuilds `data/brage_programmes.csv` from the
-Brage exports. It needs to be run only if the exports or
-`data-raw/brage_collections.csv` change. It needs the `openxlsx2` package
-(Nord's export is `.xlsx`).
+- `data-raw/dbh_extracts.R` fetches the DBH tables into
+  `data/dbh/<today>/` (about 1 100 requests).
+- `data-raw/brage_programmes.R` rebuilds `data/brage_programmes.csv` from
+  the Brage exports, if the exports or `data-raw/brage_collections.csv`
+  change. It needs the `openxlsx2` package (Nord's export is `.xlsx`).
+
+`app/browser` is a Shiny app for browsing the theses:
+`shiny::runApp("app/browser")`.
+
+## How the code is organised
+
+`data-raw/nva_masters.R` runs the steps in order. Each step is one file
+in `R/`, and each file starts with a comment saying what it does and
+which section of `methods.qmd` describes it.
+
+```
+inputs                               step (file in R/)                      output
+──────                               ─────────────────                      ──────
+NVA API                         ──▶  1 nva_harvest.R  harvest the records
+DBH tables 208, 347             ──▶  2 dbh_codes.R    which course codes
+                                                      are teacher education
+course aliases, Brage table     ──▶  3 signals.R      five kinds of evidence
+                                     4 classify.R     combine the evidence
+                                     5 deduplicate.R  merge group theses
+                                     6 output.R       final table, checks  ──▶  data/nva_masters.RDS
+DBH table 104                   ──▶  7 coverage.R     theses vs graduates  ──▶  data/nva_coverage.csv
+```
+
+| File | What it does | Main functions |
+|---|---|---|
+| `programmes.R` | The four programmes and the words the code uses for them | `combine_programmes()` |
+| `nva_harvest.R` | Harvests `DegreeMaster` records from NVA, one row per record | `nva_harvest()`, `nva_slim_record()` |
+| `dbh_codes.R` | Which course and programme codes are teacher education, per year | `dbh_keys()`, `programme_from_code()` |
+| `signals.R` | One function per kind of evidence | `signal_course()`, `signal_files()`, `signal_tags()`, `signal_brage()`, `signal_exam()` |
+| `classify.R` | Gives each record to one institution, runs the signals, combines them | `nva_prepare()`, `classify_nva()` |
+| `deduplicate.R` | Merges the one-record-per-student copies of a group thesis | `nva_deduplicate()` |
+| `output.R` | The columns of the finished table and its checks | `nva_masters_table()`, `validate_nva_masters()` |
+| `coverage.R` | Theses found against DBH graduates; Brage theses found without Brage | `nva_coverage()`, `nva_brage_agreement()` |
+
+`tests/testthat/` has one test file per file in `R/`. The tests use small
+made-up records, so they double as examples of what each rule does.
+
+### Words
+
+- **programme**: one of `"MGLU 1-7"`, `"MGLU 5-10"`, `"Lektor 8-13"`,
+  `"LUPE"`.
+- **signal**: one kind of evidence that a record is a teacher-education
+  thesis. A signal answers with a programme, several joined with `"|"`,
+  `"unknown"` (teacher education, but the programme is not known), or
+  `NA` (no evidence).
+- **other**: the DBH lookup's answer for a code it knows that belongs to
+  another programme. Such a code stops the exam signal.
+- **key**: a course or programme code from DBH, without spaces and
+  version suffix, used for the lookup.
+
+### Where to change what
+
+- A rule for finding theses: its function in `R/signals.R`. Add an example
+  to `tests/testthat/test-signals.R`, rerun the pipeline, and record the
+  decision in the log in `methods.qmd`.
+- A new institution: a row in `data-raw/nva_institutions.csv`.
+- A course code NVA gives that DBH does not know:
+  `data-raw/nva_course_aliases.csv`.
+- A Brage collection: `data-raw/brage_collections.csv`, then
+  `data-raw/brage_programmes.R`.
 
 ## Inputs
 
-- `data-raw/nva_institutions.csv`: institutions with display name, Cristin organisation,
-  NVA publisher ids and DBH institution codes.
+- `data-raw/nva_institutions.csv`: institutions with display name,
+  Cristin organisation, NVA publisher ids and DBH institution codes.
 - `data-raw/nva_course_aliases.csv`: course codes that are not DBH codes.
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
   They are used only to tell which handle belongs to which programme.
 - `data-raw/brage_collections.csv`: the Brage collections and their
   programmes (hand-maintained).
+- `data-raw/library_requests.R`: the script that e-mailed the libraries
+  for the Brage exports (Windows only; not part of the pipeline).
 
 ## Outputs
 
@@ -41,7 +104,8 @@ Brage exports. It needs to be run only if the exports or
   theses). Columns: id, institution, year, programme, title, title_alt,
   abstract, abstract_alt, language, authors, n_authors, url, handle,
   course, evidence. `programme` is NA when the thesis is teacher education
-  but the level is unknown; `evidence` lists the signals that identified it.
+  but the programme is unknown; `evidence` lists the signals that
+  identified it.
 - `data/nva_coverage.csv`: authors against DBH graduates per institution
   and year, and how many of the Brage theses of 2022-24 are found without
   using Brage.

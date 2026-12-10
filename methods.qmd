@@ -40,8 +40,8 @@ may be added later.
 - **DBH (HKDIR).** Table 208 (courses, with study programme and a
   master's thesis flag), table 347 (study programmes, with studiumkode)
   and table 104 (graduates by studiumkode), fetched with `rdbhapi` on
-  2026-12-09 by `data-raw/dbh_extracts.R` and stored in
-  `data/dbh/2026-12-09/`. Tables 208 and 347
+  2026-12-09 and stored in `data/dbh/2026-12-09/`
+  (`data-raw/dbh_extracts.R` fetches them the same way). Tables 208 and 347
   are fetched per institution code and year (2015–26).
 
 ## Identifying the theses in NVA
@@ -239,6 +239,15 @@ therefore more complete: rerunning the pipeline gave one more thesis
 added Brage evidence to 13 theses, and changed the level of 3, where a
 thesis stood in two collections of different levels (OsloMet: one now
 unknown) or the collection (UiA 1-7) now outweighs the exam group (5-10).
+
+### 2026-12-10 — Ties in the exam signal
+
+When the identified records of an exam group are split evenly between a
+concrete level and "level unknown", the group gets the concrete level.
+Before, the tie went to the label that sorted first, which was "level
+unknown" (coded "GLU"); the change came with renaming that code. The rule
+follows the general one that a concrete level beats "level unknown". No
+exam group has such a tie in the current data, so the data did not change.
 
 ## Known limitations (as of 2026-12-10)
 

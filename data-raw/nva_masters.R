@@ -1,7 +1,9 @@
 # Find five-year teacher-education master's theses in NVA.
 #
-# Steps: read the institution table, read (or harvest) each institution's
-# DegreeMaster records, build the DBH code lookup per institution, classify.
+# Steps, each a section below and a file in R/ (see README): harvest the NVA
+# records (nva_harvest.R), build the DBH code lookup (dbh_codes.R), classify
+# (signals.R, classify.R), merge group theses (deduplicate.R), write the table
+# (output.R) and the coverage checks (coverage.R).
 # Harvests and DBH extracts are cached in data/nva/<date>/ and data/dbh/<date>/
 # (git-ignored); set the dates below to the extracts to use.
 
@@ -10,8 +12,6 @@ library(purrr)
 library(readr)
 library(stringr)
 
-# The functions, one file per step: programmes.R, dbh_codes.R, nva_harvest.R,
-# signals.R, classify.R, deduplicate.R, output.R, coverage.R (see README).
 for (file in list.files("R", full.names = TRUE)) source(file)
 
 nva_date <- "2026-12-09"
