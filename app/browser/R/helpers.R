@@ -1,30 +1,10 @@
 # helpers.R — Data loading and utilities for Masters Browser
 
-# TODO(shared-labels): institution_labels and language_labels are duplicated
-# between this app and ../../../TEPS_course_content_harvest/app/course_browser/R/helpers.R.
-# When the institution list drifts (new institution added, short code renamed,
-# display label changed), both copies must be updated in lockstep. Long-term
-# fix: extract into a small shared package (e.g. `tepsmeta`) or a CSV both
-# projects read at load time. Until then, grep for `institution_labels <- c(`
-# across the TEPS_* repos before editing.
-institution_labels <- c(
-  hiof    = "HiOF",
-  hivolda = "Hivolda",
-  hvl     = "HVL",
-  inn     = "INN",
-  mf      = "MF",
-  nla     = "NLA",
-  nmbu    = "NMBU",
-  nord    = "Nord",
-  ntnu    = "NTNU",
-  oslomet = "OsloMet",
-  uia     = "UiA",
-  uib     = "UiB",
-  uio     = "UiO",
-  uis     = "UiS",
-  uit     = "UiT",
-  usn     = "USN"
-)
+# Display names of the institutions, from the pipeline's institution table.
+institution_labels <- local({
+  institutions <- read.csv("../../data-raw/nva_institutions.csv", colClasses = "character")
+  setNames(institutions$label, institutions$institution_short)
+})
 
 language_labels <- c(
   nob   = "Norwegian (bokmål)",
@@ -36,12 +16,10 @@ language_labels <- c(
 )
 
 #' Load masters thesis data (data/nva_masters.RDS).
-#' The app uses the column names institution_short and GLU for institution
-#' and programme.
 load_masters <- function(data_dir = "../../data") {
   path <- file.path(data_dir, "nva_masters.RDS")
   if (!file.exists(path)) stop("Data file not found: ", path)
-  dplyr::rename(readRDS(path), institution_short = institution, GLU = programme)
+  readRDS(path)
 }
 
 #' Highlight search tokens in plain text by wrapping them in <mark>.

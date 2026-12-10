@@ -8,10 +8,10 @@ library(tidyr)
 
 masters <- load_masters()
 
-inst_choices <- sort(unique(masters$institution_short))
+inst_choices <- sort(unique(masters$institution))
 names(inst_choices) <- institution_labels[inst_choices]
 
-glu_choices <- sort(unique(masters$GLU[!is.na(masters$GLU)]))
+programme_choices <- sort(unique(masters$programme[!is.na(masters$programme)]))
 
 lang_choices <- sort(unique(masters$language[!is.na(masters$language)]))
 names(lang_choices) <- ifelse(
@@ -47,8 +47,8 @@ ui <- page_navbar(
           min = year_range[1], max = year_range[2],
           value = year_range, step = 1, sep = ""
         ),
-        selectizeInput("glu", "GLU program",
-          choices = glu_choices, multiple = TRUE,
+        selectizeInput("programme", "Programme",
+          choices = programme_choices, multiple = TRUE,
           options = list(placeholder = "All programs")
         ),
         selectizeInput("lang", "Language",
@@ -100,8 +100,8 @@ ui <- page_navbar(
       ),
       tags$div(
         class = "stats-section",
-        tags$h4("GLU program × institution"),
-        DTOutput("stats_glu")
+        tags$h4("Programme × institution"),
+        DTOutput("stats_programme")
       ),
       tags$div(
         class = "stats-section",
@@ -120,7 +120,7 @@ server <- function(input, output, session) {
     updateTextInput(session, "search", value = "")
     updateSelectizeInput(session, "inst", selected = character(0))
     updateSliderInput(session, "year", value = year_range)
-    updateSelectizeInput(session, "glu", selected = character(0))
+    updateSelectizeInput(session, "programme", selected = character(0))
     updateSelectizeInput(session, "lang", selected = character(0))
     updateSliderInput(session, "n_authors", value = c(1, n_authors_max))
     updateCheckboxInput(session, "has_abstract", value = FALSE)
@@ -130,13 +130,13 @@ server <- function(input, output, session) {
     df <- masters
 
     if (length(input$inst) > 0)
-      df <- df[df$institution_short %in% input$inst, ]
+      df <- df[df$institution %in% input$inst, ]
 
     df <- df[!is.na(df$year) &
              df$year >= input$year[1] & df$year <= input$year[2], ]
 
-    if (length(input$glu) > 0)
-      df <- df[!is.na(df$GLU) & df$GLU %in% input$glu, ]
+    if (length(input$programme) > 0)
+      df <- df[!is.na(df$programme) & df$programme %in% input$programme, ]
 
     if (length(input$lang) > 0)
       df <- df[!is.na(df$language) & df$language %in% input$lang, ]
@@ -155,9 +155,9 @@ server <- function(input, output, session) {
   output$table <- renderDT({
     df <- filtered()
     display <- data.frame(
-      Institution = institution_labels[df$institution_short],
+      Institution = institution_labels[df$institution],
       Year        = df$year,
-      GLU         = ifelse(is.na(df$GLU), "", df$GLU),
+      Programme   = ifelse(is.na(df$programme), "", df$programme),
       Authors     = ifelse(is.na(df$authors), "", df$authors),
       Title       = ifelse(is.na(df$title), "", df$title),
       Lang        = ifelse(is.na(df$language), "", df$language),
@@ -241,9 +241,9 @@ server <- function(input, output, session) {
 
     # Metadata view
     rows <- list(
-      list("Institution", institution_labels[sel$institution_short]),
+      list("Institution", institution_labels[sel$institution]),
       list("Year", as.character(sel$year)),
-      list("GLU", ifelse(is.na(sel$GLU), "—", sel$GLU)),
+      list("Programme", ifelse(is.na(sel$programme), "unknown", sel$programme)),
       list("Authors", ifelse(is.na(sel$authors), "—", sel$authors)),
       list("# authors", as.character(sel$n_authors)),
       list("Language", ifelse(is.na(sel$language), "—", sel$language)),
@@ -268,11 +268,11 @@ server <- function(input, output, session) {
   output$stats_inst_year <- renderDT({
     tab <- masters |>
       filter(!is.na(year)) |>
-      count(institution_short, year) |>
+      count(institution, year) |>
       pivot_wider(names_from = year, values_from = n, values_fill = 0) |>
-      arrange(institution_short) |>
-      mutate(institution_short = institution_labels[institution_short]) |>
-      rename(Institution = institution_short)
+      arrange(institution) |>
+      mutate(institution = institution_labels[institution]) |>
+      rename(Institution = institution)
     year_cols <- setdiff(names(tab), "Institution")
     year_cols <- year_cols[order(as.integer(year_cols))]
     tab <- tab[, c("Institution", year_cols), drop = FALSE]
@@ -284,7 +284,7 @@ server <- function(input, output, session) {
 
   output$stats_coverage <- renderDT({
     tab <- masters |>
-      group_by(institution_short) |>
+      group_by(institution) |>
       summarise(
         N            = n(),
         `Abstract %` = round(100 * mean(!is.na(abstract) & nchar(abstract) > 0)),
@@ -293,19 +293,19 @@ server <- function(input, output, session) {
         `Abstract alt %` = round(100 * mean(!is.na(abstract_alt))),
         .groups = "drop"
       ) |>
-      mutate(Institution = institution_labels[institution_short], .before = 1) |>
-      select(-institution_short)
+      mutate(Institution = institution_labels[institution], .before = 1) |>
+      select(-institution)
     datatable(tab, rownames = FALSE,
       options = list(dom = "t", paging = FALSE, ordering = TRUE))
   })
 
-  output$stats_glu <- renderDT({
+  output$stats_programme <- renderDT({
     tab <- masters |>
-      mutate(GLU = ifelse(is.na(GLU), "(missing)", GLU)) |>
-      count(institution_short, GLU) |>
-      pivot_wider(names_from = GLU, values_from = n, values_fill = 0) |>
-      mutate(Institution = institution_labels[institution_short], .before = 1) |>
-      select(-institution_short)
+      mutate(programme = ifelse(is.na(programme), "(unknown)", programme)) |>
+      count(institution, programme) |>
+      pivot_wider(names_from = programme, values_from = n, values_fill = 0) |>
+      mutate(Institution = institution_labels[institution], .before = 1) |>
+      select(-institution)
     datatable(tab, rownames = FALSE,
       options = list(dom = "t", paging = FALSE, ordering = TRUE))
   })
@@ -313,10 +313,10 @@ server <- function(input, output, session) {
   output$stats_lang <- renderDT({
     tab <- masters |>
       mutate(language = ifelse(is.na(language), "(missing)", language)) |>
-      count(institution_short, language) |>
+      count(institution, language) |>
       pivot_wider(names_from = language, values_from = n, values_fill = 0) |>
-      mutate(Institution = institution_labels[institution_short], .before = 1) |>
-      select(-institution_short)
+      mutate(Institution = institution_labels[institution], .before = 1) |>
+      select(-institution)
     datatable(tab, rownames = FALSE,
       options = list(dom = "t", paging = FALSE, ordering = TRUE))
   })

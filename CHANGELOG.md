@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Tester som viser reglene med eksempler (#34)
 - Skript for DBH-uttrekket (tabell 104, 208, 347) (#33)
 - Ett ordforråd: programme / unknown / other i stedet for GLU (#32)
 - Del R/nva.R i én fil per trinn, i pipeline-rekkefølge (#31)

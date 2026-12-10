@@ -1,3 +1,10 @@
+# E-mail the libraries a request to export their Brage collections (used in
+# March 2025; the exports are data-raw/2025-03_*). Sends through Outlook with
+# RDCOMClient, so it runs only on Windows. Its inputs, data-raw/library.xlsm
+# (libraries and collections) and data-raw/epost (the e-mail text), are not
+# in the repository. Kept for a new request to the libraries. Not part of
+# the pipeline.
+
 library(RDCOMClient)
 library(tidyverse)
 library(openxlsx2)

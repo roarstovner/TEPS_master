@@ -27,7 +27,7 @@ Brage exports. It needs to be run only if the exports or
 
 ## Inputs
 
-- `data-raw/nva_institutions.csv`: institutions with Cristin organisation,
+- `data-raw/nva_institutions.csv`: institutions with display name, Cristin organisation,
   NVA publisher ids and DBH institution codes.
 - `data-raw/nva_course_aliases.csv`: course codes that are not DBH codes.
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
