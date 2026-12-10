@@ -11,6 +11,9 @@ identified, and the decisions behind it, are in `methods.qmd`.
 Rscript data-raw/nva_masters.R
 ```
 
+`data-raw/dbh_extracts.R` fetches the DBH tables into
+`data/dbh/<today>/` first (about 1 100 requests).
+
 The script harvests `DegreeMaster` records from NVA (cached in
 `data/nva/<date>/`, git-ignored), looks up course codes in the DBH
 extracts in `data/dbh/<date>/` (git-ignored), classifies and deduplicates

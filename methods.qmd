@@ -40,7 +40,8 @@ may be added later.
 - **DBH (HKDIR).** Table 208 (courses, with study programme and a
   master's thesis flag), table 347 (study programmes, with studiumkode)
   and table 104 (graduates by studiumkode), fetched with `rdbhapi` on
-  2026-12-09 and stored in `data/dbh/2026-12-09/`. Tables 208 and 347
+  2026-12-09 by `data-raw/dbh_extracts.R` and stored in
+  `data/dbh/2026-12-09/`. Tables 208 and 347
   are fetched per institution code and year (2015–26).
 
 ## Identifying the theses in NVA
