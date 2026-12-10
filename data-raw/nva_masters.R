@@ -10,7 +10,9 @@ library(purrr)
 library(readr)
 library(stringr)
 
-source("R/nva.R")
+# The functions, one file per step: programmes.R, dbh_codes.R, nva_harvest.R,
+# signals.R, classify.R, deduplicate.R, output.R, coverage.R (see README).
+for (file in list.files("R", full.names = TRUE)) source(file)
 
 nva_date <- "2026-12-09"
 dbh_date <- "2026-12-09"

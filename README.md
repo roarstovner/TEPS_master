@@ -15,7 +15,7 @@ The script harvests `DegreeMaster` records from NVA (cached in
 `data/nva/<date>/`, git-ignored), looks up course codes in the DBH
 extracts in `data/dbh/<date>/` (git-ignored), classifies and deduplicates
 the records, and writes the outputs. Set `nva_date` and `dbh_date` at the
-top of the script. The functions are in `R/nva.R`.
+top of the script. The functions are in `R/`, one file per step.
 
 `data-raw/brage_programmes.R` rebuilds `data/brage_programmes.csv` from the
 Brage exports. It needs to be run only if the exports or

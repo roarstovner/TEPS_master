@@ -1,0 +1,143 @@
+# The five signals that a record is a teacher-education thesis: course code,
+# file names, tags, Brage handle and exam flow. methods.qmd, "Identifying the
+# theses in NVA". R/classify.R runs them and combines their answers.
+#
+# Each glu_*() function looks at one kind of evidence and returns one value per
+# record: a teacher-ed label ("MGLU 1-7", "MGLU 5-10", "Lektor 8-13", "LUPE"),
+# several joined with "|", "GLU" (teacher education, level unknown), or NA
+# (no evidence).
+
+# Apply f(x, year, keys) within each institution; one value per element of x.
+# keys is the list of DBH key tables by institution_short.
+per_institution <- function(x, institution, year, keys, f) {
+  out <- rep(NA_character_, length(x))
+  for (i in unique(institution)) {
+    rows <- which(institution == i)
+    out[rows] <- f(x[rows], year[rows], keys[[i]] %||% no_keys)
+  }
+  out
+}
+
+
+# Brage: the handle of the NVA record is in data/brage_programmes.csv (from
+# the Brage exports, see data-raw/brage_programmes.R). A Brage record with no
+# programme is teacher education, level unknown.
+glu_brage <- function(nva, brage) {
+  brage <- brage |>
+    transmute(handle_id = handle, glu = coalesce(programme, glu_unknown))
+
+  # Some records have several handles. NA must never match NA: that gave
+  # false hits before.
+  found <- tibble::tibble(
+    nva_id = nva$nva_id,
+    handle_id = str_extract_all(nva$handle, "\\d+/\\d+")
+  ) |>
+    tidyr::unnest_longer(handle_id) |>
+    inner_join(brage, by = "handle_id", na_matches = "never", relationship = "many-to-many") |>
+    summarise(glu = collapse_types(glu), .by = nva_id)
+
+  found$glu[match(nva$nva_id, found$nva_id)]
+}
+
+
+# Course code NVA gives for the thesis, looked up in DBH, then in the alias
+# table (codes that are not DBH codes). Returns "" for a known code that is not
+# teacher education, NA for an unknown code or none.
+glu_course <- function(nva, keys, aliases) {
+  from_dbh <- per_institution(nva$course, nva$institution_short, nva$year, keys, glu_from_code)
+  alias <- aliases$programme[match(
+    paste(nva$institution_short, norm_code(nva$course)),
+    paste(aliases$institution_short, norm_code(aliases$code))
+  )]
+  coalesce(alias, from_dbh)
+}
+
+
+# Programme names or keywords in a text. patterns: regex named by the label it
+# stands for. Several labels are joined with "|".
+glu_from_keywords <- function(text, patterns) {
+  hits <- imap(patterns, \(pattern, label) if_else(str_detect(text, pattern), label, NA_character_))
+  found <- pmap_chr(hits, \(...) collapse_types(c(...)))
+  na_if(found, "")
+}
+
+# Codes in a text (file names, tags): split into tokens that look like course
+# codes (letters and digits) and look them up like a course code. Several
+# types are joined with "|"; codes that are not teacher education are ignored.
+glu_from_codes_in_text <- function(text, year, keys, min_len = 4) {
+  tokens <- str_split(text, "[\\s_,;()<>|]+|\\.(?=pdf|PDF|docx?)")
+  tokens <- tibble::tibble(row = rep(seq_along(text), lengths(tokens)), token = unlist(tokens)) |>
+    filter(
+      str_length(token) >= min_len, str_detect(token, "[A-Za-z]"), str_detect(token, "\\d"),
+      !str_detect(token, "(?i)^(no\\.|dublin|wiseflow|inspera)")
+    )
+  # Also the code at the start of a token: "UTLED4090-25V", "SDID4009-Masteroppgave"
+  lead <- tokens |>
+    mutate(token = str_extract(token, "^[A-Za-zÆØÅæøå]{2,}-?\\d{2,}[A-Za-z]?(?=$|[-])")) |>
+    filter(!is.na(token))
+
+  found <- bind_rows(tokens, lead) |>
+    mutate(glu = coalesce(
+      glu_from_code(token, year[row], keys),
+      # semester in the code: "UTLED4090-25V"
+      glu_from_code(str_remove(token, "(?i)-\\d\\d[VH]$"), year[row], keys)
+    )) |>
+    filter(!is.na(glu), glu != "") |>
+    summarise(glu = collapse_types(glu), .by = row)
+
+  found$glu[match(seq_along(text), found$row)]
+}
+
+# File names: course codes, else words such as "MGLU 1-7", "GLU" or "lektor".
+glu_files <- function(nva, keys) {
+  from_code <- per_institution(nva$file_names, nva$institution_short, nva$year, keys, glu_from_codes_in_text)
+  from_words <- glu_from_keywords(nva$file_names, c(
+    "MGLU 1-7" = "(?i)\\bM?GLU\\s?1-7",
+    "MGLU 5-10" = "(?i)\\bM?GLU\\s?5-10",
+    "Lektor 8-13" = "(?i)lektor",
+    "GLU" = "(?<![A-Za-z])M?GLU(?![A-Za-z])"
+  ))
+  coalesce(from_code, from_words)
+}
+
+# Tags: course codes (NTNU and UiT tag theses with them), else programme names
+# ("Lektorutdanning i realfag for trinn 8-13, ...").
+glu_tags <- function(nva, keys) {
+  # "GEO 3900" is written as "GEO3900" in the keys
+  tags <- str_remove_all(str_replace_all(nva$tags, "\\|\\|", " "), " (?=\\d)")
+  from_code <- per_institution(tags, nva$institution_short, nva$year, keys, \(x, y, k) glu_from_codes_in_text(x, y, k, min_len = 3))
+  from_words <- glu_from_keywords(nva$tags, c(
+    "MGLU 1-7" = "(?i)grunnskolel(æ|ae)rer\\w*\\s*(utdanning)?\\D{0,15}1\\.?\\s*[-–]\\s*7",
+    "MGLU 5-10" = "(?i)grunnskolel(æ|ae)rer\\w*\\s*(utdanning)?\\D{0,15}5\\.?\\s*[-–]\\s*10",
+    "Lektor 8-13" = "(?i)lektor\\s*(utdanning|program)|masteroppg\\w+ i lektor"
+  ))
+  coalesce(from_code, from_words)
+}
+
+
+# Exam flow: records that were handed in in the same Wiseflow/Inspera flow
+# belong to the same programme. The flow gets the most common type found for
+# its records by `direct` (the other signals combined). It is applied only if
+# the identified teacher-ed records outnumber the records with a known
+# non-teacher-ed course code (the flow then is mostly teacher education), and
+# never to a record whose own course code is not teacher education.
+glu_exam <- function(nva, direct, course_other) {
+  most_common <- function(x) {
+    x <- x[!is.na(x)]
+    if (length(x)) names(sort(table(x), decreasing = TRUE))[1] else NA_character_
+  }
+  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, course_other) |>
+    filter(!is.na(flow)) |>
+    summarise(
+      n_teacher_ed = sum(!is.na(direct)), n_other = sum(course_other),
+      glu = most_common(direct),
+      .by = c(institution_short, flow)
+    ) |>
+    filter(n_teacher_ed > n_other)
+
+  glu <- flows$glu[match(
+    paste(nva$institution_short, nva$flow),
+    paste(flows$institution_short, flows$flow)
+  )]
+  if_else(course_other, NA_character_, glu)
+}

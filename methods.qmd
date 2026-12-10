@@ -46,7 +46,7 @@ may be added later.
 ## Identifying the theses in NVA
 
 NVA does not say which programme a thesis belongs to, so the programme is
-inferred from five kinds of evidence (`R/nva.R`, run by
+inferred from five kinds of evidence (`R/signals.R` and `R/classify.R`, run by
 `data-raw/nva_masters.R`). Each gives a teacher-education label
 (MGLU 1-7, MGLU 5-10, Lektor 8-13, LUPE), several levels, or "level
 unknown", or nothing. The code is `glu_course()`, `glu_files()`,
