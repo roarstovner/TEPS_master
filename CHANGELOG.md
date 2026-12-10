@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Gjør kodebasen lettere å forstå (#30)
+- Dokumentasjon: kart over koden i README, CLAUDE.md, funksjonsnavn i methods.qmd (#36)
 - Rydd: library_requests.R ut av R/, appen leser institusjonsnavn fra CSV (#35)
 - Tester som viser reglene med eksempler (#34)
 - Skript for DBH-uttrekket (tabell 104, 208, 347) (#33)
