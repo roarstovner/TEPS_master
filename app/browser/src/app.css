@@ -201,3 +201,47 @@ dialog.sheet .primary { position: sticky; bottom: 0; width: 100%; margin-top: 12
 .cite summary { cursor: pointer; color: var(--accent); width: max-content; }
 .citation { background: var(--bg-2); padding: 8px 12px; border-radius: 4px; overflow-wrap: anywhere; }
 .backlink { text-decoration: none; }
+
+/* About (#47): sections, signals, coverage table, fill table */
+.about { margin: 0 0 28px; }
+.about h3 { margin-bottom: 6px; }
+.scroll { overflow-x: auto; }
+dl.signals { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+dl.signals dd, dl.signals dt { margin: 0; }
+table.covtable, table.filltable, table.trendtable { border-collapse: collapse; font-size: 14px; }
+.covtable th, .covtable td, .filltable th, .filltable td, .trendtable th, .trendtable td { padding: 4px 10px; border: 1px solid var(--line); text-align: left; font-weight: normal; }
+.covtable thead th, .filltable thead th, .trendtable thead th, .covtable tfoot th { font-weight: 600; background: var(--bg-2); }
+.covtable tbody th, .filltable tbody th, .trendtable tbody th { font-weight: 600; }
+.covtable td.num, .filltable td.num, .trendtable td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.covtable td a { color: var(--fg); display: block; text-decoration: underline; }
+.covtable td.none { color: var(--fg-2); }
+.covtable td.tot, .covtable tfoot td { font-weight: 600; }
+.filltable td.low { color: var(--warn); font-weight: 600; }
+.filltable caption { text-align: left; color: var(--fg-2); padding: 4px 0; }
+blockquote.cite { margin: 6px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--bg-2); }
+button.copy, button.toggle, .trend-controls button { padding: 3px 10px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; }
+
+/* Trends (#48) */
+.trend-controls { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.seg button[aria-pressed='true'], button.toggle[aria-pressed='true'] { background: var(--accent-bg); border-color: var(--accent); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 8px 0; font-size: 14px; }
+.legend i, .tip i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.chart { position: relative; }
+.chart svg { display: block; max-width: 100%; }
+.chart .grid { stroke: var(--line); }
+.chart .axis { fill: var(--fg-2); font-size: 12px; }
+.chart .axis.small { font-size: 10px; }
+.chart .cross { stroke: var(--ctl); stroke-dasharray: 2 3; }
+.chart .band { fill: transparent; cursor: pointer; }
+.chart .line { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.chart .line.dashed { stroke-dasharray: 5 4; }
+.chart .dot { stroke-width: 2.5; cursor: pointer; }
+.chart .track { fill: var(--bg-2); stroke: var(--line); }
+.chart .cov { fill: var(--cell-plan); }
+.chart .cov.dashed { fill: var(--bg); stroke: var(--cell-plan); stroke-width: 2; stroke-dasharray: 4 3; }
+.tip { position: absolute; top: 8px; z-index: 5; background: var(--bg); border: 1px solid var(--ctl); border-radius: 6px; padding: 8px 10px; font-size: 13px; max-width: 22rem; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.15); }
+.tip table { border-collapse: collapse; }
+.tip td { padding: 1px 8px 1px 0; vertical-align: top; }
+.tip td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.trendtable td.num button { white-space: nowrap; }

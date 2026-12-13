@@ -134,3 +134,21 @@ a stray OR is ignored, each with a warning under the box.
 - **Speed** (`realdata.test.js` on the real data): typical queries take
   0.1–4 ms in the worker; the target is under 100 ms per keystroke.
 
+
+## About and Trends
+
+- **Coverage** (`coverage.parquet`, one row per institution and year) is
+  loaded lazily: a lens calls `ensureCoverage()` (`data.svelte.js`) and reads
+  `data.coverage` (`null` until loaded; rows `{ institution, year, theses,
+  authors, graduates }`). Coverage = authors found / DBH graduates; it can
+  exceed 100 %.
+- **`data/stats.js`** (pure, tested): `trend({ hits, universe, years, split,
+  programmeCodes, instCodes })` gives per year `{ n, d, share, small }` (hits,
+  denominator, share, `d < SMALL_N` = 30), `pickInstitutions` (the 8 lines),
+  `coverageByYear`, `coverageTable`, `signalCounts`, `fillRates`,
+  `unknownProgramme`.
+- **URL:** `split=prog|inst` and `measure=count` (only written on the Trends
+  lens; `app.split`, `app.measure`). Without a search Trends always shows
+  counts. Clicking a point calls `showList(patch, keep)` (`state.svelte.js`),
+  which shows the List with a year (and the line's institution or programme)
+  added to the filters; `listState` is the same as a link target.

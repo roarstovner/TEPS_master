@@ -5,6 +5,7 @@
 //
 //   app.lens                'front' | 'list' | 'trends' | ...
 //   app.id                  the open thesis (NVA id) or null
+//   app.split, app.measure  Trends: 'all'|'prog'|'inst', 'share'|'count'
 //   app.selection.q         the search text
 //   app.selection.filters   { key: [values] }, any keys (see url.js)
 //   app.selection.off       { term: [unticked word forms] }
@@ -37,6 +38,8 @@ export const ui = $state({ shown: PAGE, key: '', scroll: 0 })
 function applyState(s) {
   app.lens = s.lens
   app.id = s.id
+  app.split = s.split
+  app.measure = s.measure
   app.selection = s.selection
 }
 
@@ -92,6 +95,19 @@ export function filterSupervisor(name) {
   app.selection.filters = { ...app.selection.filters, sup: [name] }
   app.id = null
   app.lens = 'list'
+}
+
+/** The state that shows the List with `patch` added to the filters (a Trends
+ *  point, a coverage cell). `keep`: keep the search and the other filters;
+ *  otherwise start from an empty selection. Used for links and clicks. */
+export function listState(patch, keep) {
+  const sel = keep ? $state.snapshot(app.selection) : emptyState().selection
+  return { ...emptyState(), lens: 'list', selection: { ...sel, filters: { ...sel.filters, ...patch } } }
+}
+
+/** Show the List as `listState` says. */
+export function showList(patch, keep) {
+  applyState(listState(patch, keep))
 }
 
 export function resetSelection() {

@@ -7,6 +7,8 @@
 //   q=<text>         the search
 //   sort=year|title  (default: relevance)
 //   off=<term>:<form>  an unticked word form, repeated
+//   split=prog|inst  Trends: one line per programme or institution (default: one line)
+//   measure=count    Trends: counts instead of shares (default: share)
 //   <anything else>=<value>, repeated   a filter: `inst=ntnu&inst=hvl`
 // A filter is any key not named above; its value is a list of strings. So
 // filters (#45) need no change here: add a key to `state.filters` and it
@@ -15,12 +17,16 @@
 
 export const LENSES = ['front', 'list', 'trends', 'map', 'compare', 'screening', 'about']
 export const SORTS = ['relevance', 'year', 'title']
-const RESERVED = ['lens', 'id', 'q', 'sort', 'off']
+export const SPLITS = ['all', 'prog', 'inst']
+export const MEASURES = ['share', 'count']
+const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure']
 
 /** The state of a bare URL: Front, empty selection. */
 export const emptyState = () => ({
   lens: 'front',
   id: null,
+  split: 'all', // Trends: one line, or one per programme / institution
+  measure: 'share', // Trends: share of the theses, or counts
   selection: { q: '', filters: {}, off: {}, sort: 'relevance' },
 })
 
@@ -29,6 +35,10 @@ export function encodeState(s) {
   const p = new URLSearchParams()
   if (s.lens !== 'front') p.set('lens', s.lens)
   if (s.id) p.set('id', s.id)
+  if (s.lens === 'trends') {
+    if (s.split !== 'all') p.set('split', s.split)
+    if (s.measure !== 'share') p.set('measure', s.measure)
+  }
   const { q, filters, off, sort } = s.selection
   if (q) p.set('q', q)
   if (sort !== 'relevance') p.set('sort', sort)
@@ -45,6 +55,8 @@ export function decodeState(search) {
   const lens = p.get('lens')
   if (LENSES.includes(lens)) s.lens = lens
   s.id = p.get('id') || null
+  if (SPLITS.includes(p.get('split'))) s.split = p.get('split')
+  if (MEASURES.includes(p.get('measure'))) s.measure = p.get('measure')
   s.selection.q = p.get('q') ?? ''
   const sort = p.get('sort')
   if (SORTS.includes(sort)) s.selection.sort = sort

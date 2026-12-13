@@ -49,3 +49,16 @@ describe('url state', () => {
     expect(decodeState('?q=a&lens=list').selection.filters).toEqual({})
   })
 })
+
+describe('trends options', () => {
+  it('writes split and measure only on the Trends lens, and reads them back', () => {
+    const s = emptyState()
+    s.lens = 'trends'
+    s.split = 'inst'
+    s.measure = 'count'
+    expect(encodeState(s)).toBe('lens=trends&split=inst&measure=count')
+    expect(decodeState('lens=trends&split=inst&measure=count')).toEqual(s)
+    expect(decodeState('split=banana').split).toBe('all')
+    expect(decodeState('lens=trends&split=inst').selection.filters).toEqual({})
+  })
+})

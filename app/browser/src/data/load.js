@@ -80,3 +80,18 @@ export async function loadTexts(version) {
   const rows = await parquetReadObjects({ file: buf, compressors })
   return new Map(rows.map((r) => [r.id, { abstract: r.abstract ?? '', abstract_alt: r.abstract_alt ?? '' }]))
 }
+
+/** Coverage: one row per institution and year (authors found, DBH
+ *  graduates, coverage = authors / graduates). Brage columns are null from
+ *  2025, so only the numbers the pages use are kept. */
+export async function loadCoverage(version) {
+  const buf = await fetchCached('coverage.parquet', version)
+  const rows = await parquetReadObjects({ file: buf, compressors })
+  return rows.map((r) => ({
+    institution: r.institution,
+    year: Number(r.year),
+    theses: Number(r.theses ?? 0),
+    authors: Number(r.authors ?? 0),
+    graduates: Number(r.graduates ?? 0),
+  }))
+}
