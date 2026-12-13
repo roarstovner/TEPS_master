@@ -1,7 +1,7 @@
 // Tests for the filters: each filter, the facet counts (which leave out
 // their own filter) and the combination with search hits.
 import { describe, it, expect } from 'vitest'
-import { filterTheses, facetCounts, parseYears, yearsValue, activeKeys, suggestSupervisors, allSupervisors, toggleValue, signalsOf } from './filters.js'
+import { filterTheses, facetCounts, meaningTop, meaningFacets, without, parseYears, yearsValue, activeKeys, suggestSupervisors, allSupervisors, toggleValue, signalsOf } from './filters.js'
 import { encodeState, decodeState, emptyState } from './url.js'
 import { encodeLasso } from '../map/geometry.js'
 
@@ -137,5 +137,45 @@ describe('map filters: cluster and lasso', () => {
   it('the cluster facet leaves the other filters alone', () => {
     const f = facetCounts(M, { cluster: ['3'] })
     expect(f.inst.get('ntnu')).toBe(2) // a and b pass; c, d, e fail the cluster filter
+  })
+})
+
+describe('meaning search: filter first, then the top N', () => {
+  // five theses with a similarity score each (score by row), two institutions
+  const M5 = [
+    th('a', { row: 0, institution: 'ntnu' }),
+    th('b', { row: 1, institution: 'hvl' }),
+    th('c', { row: 2, institution: 'ntnu' }),
+    th('d', { row: 3, institution: 'hvl' }),
+    th('e', { row: 4, institution: 'uio' }),
+  ]
+  const scores = [0.9, 0.8, 0.7, 0.6, 0.5] // a is the most similar
+  it('the top N is taken among the theses under the filters', () => {
+    expect(ids(meaningTop(M5, scores, 2, {}))).toEqual(['a', 'b'])
+    // not "the top 2 overall that are hvl" (which would be b only) but the 2 most similar hvl theses
+    expect(ids(meaningTop(M5, scores, 2, { inst: ['hvl'] }))).toEqual(['b', 'd'])
+  })
+  it('without() drops one filter and keeps the rest', () => {
+    expect(without({ inst: ['hvl'], lang: ['nob'] }, 'inst')).toEqual({ lang: ['nob'] })
+  })
+  it('the facet of a dimension counts the top N under the other filters, not its own', () => {
+    const f = meaningFacets(M5, scores, 2, { inst: ['hvl'] })
+    // institution counts: the filter on institution is left out, so the top 2 overall (a ntnu, b hvl)
+    expect(Object.fromEntries(f.inst)).toEqual({ ntnu: 1, hvl: 1 })
+    // other dimensions: the top 2 among hvl (b, d), both programme MGLU 5-10 and year 2023
+    expect(f.prog.get('MGLU 5-10')).toBe(2)
+    expect(f.y.get(2023)).toBe(2)
+  })
+  it('with two filters each dimension leaves out its own only', () => {
+    const X = M5.map((x, i) => ({ ...x, language: i < 2 ? 'nob' : 'eng' })) // a, b nob; c, d, e eng
+    const f = meaningFacets(X, scores, 2, { inst: ['hvl'], lang: ['eng'] })
+    expect(Object.fromEntries(f.inst)).toEqual({ ntnu: 1, hvl: 1 }) // top 2 among eng: c (ntnu), d (hvl)
+    expect(Object.fromEntries(f.lang)).toEqual({ nob: 1, eng: 1 }) // top 2 among hvl: b (nob), d (eng)
+    expect(Object.fromEntries(f.prog)).toEqual({ 'MGLU 5-10': 1 }) // top 2 among hvl and eng: d only
+  })
+  it('a cluster filter has no facet of its own and is always applied', () => {
+    const X = M5.map((x, i) => ({ ...x, cluster: i % 2 }))
+    const f = meaningFacets(X, scores, 2, { cluster: ['1'] })
+    expect(Object.fromEntries(f.inst)).toEqual({ hvl: 2 }) // b, d
   })
 })

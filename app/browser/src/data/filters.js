@@ -23,6 +23,7 @@
 // a second institution would give).
 
 import { decodeLasso, pointInPolygon } from '../map/geometry.js'
+import { topN } from '../meaning/rank.js'
 
 export const LANGUAGES = ['nob', 'nno', 'eng', 'other']
 export const LANGUAGE_LABEL = { nob: 'Bokmål', nno: 'Nynorsk', eng: 'Engelsk', other: 'Annet' }
@@ -114,6 +115,37 @@ export function facetCounts(hits, filters) {
     if (ok('sup')) for (const s of th.supervisors) add(out.sup, s)
     if (ok('authors2') && th.n_authors >= 2) out.authors2++
     if (ok('abstract') && th.has_abstract) out.abstract++
+  }
+  return out
+}
+
+/** The filters without the one called `key` (a copy). */
+export function without(filters, key) {
+  const { [key]: _own, ...rest } = filters
+  return rest
+}
+
+/** Meaning search: the `n` theses most similar to the text AMONG those that
+ *  pass the filters (filter first, then take the top n), best first. `scores`
+ *  is the cosine per thesis row (meaning/rank.js). */
+export function meaningTop(theses, scores, n, filters) {
+  return topN(filterTheses(theses, filters), scores, n)
+}
+
+/** Facet counts in meaning search. Same rule as `facetCounts` ("counts under
+ *  all other filters, not its own"), but the hits are the top n, so for each
+ *  dimension the top n is taken under all filters except that dimension's
+ *  own, and its values are counted there. Similarities are computed once per
+ *  query, so this is only a sort of the passing theses per dimension (a
+ *  dimension without a filter shares the top n of all filters). */
+export function meaningFacets(theses, scores, n, filters) {
+  const full = meaningTop(theses, scores, n, filters)
+  const out = facetCounts(full, filters) // right for every dimension that has no filter of its own
+  for (const key of activeKeys(filters)) {
+    if (!(key in out)) continue // cluster and lasso have no facet
+    const rest = without(filters, key)
+    const own = facetCounts(meaningTop(theses, scores, n, rest), rest)
+    out[key] = own[key]
   }
   return out
 }

@@ -24,7 +24,6 @@
   import { data } from '../data/data.svelte.js'
   import { app, view, setFilter, toggleFilter, openThesis } from '../data/state.svelte.js'
   import { COLOURS } from '../data/url.js'
-  import { filterTheses } from '../data/filters.js'
   import { makeBins, orderPoints } from '../map/bins.js'
   import { binColours, fadedGrey } from '../map/colours.js'
   import { placeLabels } from '../map/labels.js'
@@ -134,8 +133,7 @@
   // the hits of the search and filters EXCEPT the cluster filter: the cluster
   // list shows how many each cluster would give, also while one is chosen
   const listHits = $derived.by(() => {
-    const { cluster, ...rest } = app.selection.filters
-    return map ? filterTheses(view.ranked, rest) : []
+    return map ? view.hitsWithout('cluster') : []
   })
   const clusterRows = $derived.by(() => {
     if (!map) return []

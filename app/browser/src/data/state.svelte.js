@@ -15,7 +15,8 @@
 //   app.selection.off       { term: [unticked word forms] }
 //   app.selection.sort      'relevance' | 'year' | 'title'
 //   view.result             the latest answer of the search (search/rank.js)
-//   view.ranked             the search hits, best first, filters not applied
+//   view.ranked             word search: the hits, best first, filters not applied;
+//                           meaning search: the N most similar under the filters
 //   view.hits               the theses matching the selection (search AND
 //                           filters), in the chosen order: "the current hits"
 //   view.universe           all theses under the filters, without the search
@@ -30,8 +31,7 @@ import { engine, startEngine, indexTheses, indexTexts, searchTheses } from '../s
 import { makeMarker } from '../search/snippet.js'
 import { t, num } from './i18n.js'
 import { meaning, startMeaning, searchMeaning, clearMeaning } from '../meaning/client.svelte.js'
-import { topN } from '../meaning/rank.js'
-import { filterTheses, facetCounts, toggleValue, activeKeys } from './filters.js'
+import { filterTheses, facetCounts, meaningTop, meaningFacets, without, toggleValue, activeKeys } from './filters.js'
 
 export const app = $state(decodeState(typeof location === 'undefined' ? '' : location.search))
 
@@ -181,36 +181,48 @@ function sortHits(list, sort) {
  *  ranked list after the search, so the ranking is kept. */
 class View {
   result = $state.raw(null) // null until the first answer
-  // In meaning mode the "search hits" are the N theses most similar to the
-  // text (in similarity order); the filters then narrow these, exactly as
-  // they narrow the keyword hits, so facet counts and the Map's cluster list
-  // count the same top N as the list does.
+  // Word search: the hits of the query, best first, before the filters.
+  // Meaning search: the N theses most similar to the text AMONG those under
+  // the filters (filter first, then take N), best first.
   ranked = $derived.by(() => {
     if (app.selection.mode !== 'meaning') return rankedHits(this.result, data.theses)
+    void data.map
     if (!meaning.scores) return []
-    return topN(data.theses, meaning.scores, app.selection.n)
+    return meaningTop(data.theses, meaning.scores, app.selection.n, app.selection.filters)
   })
   // `data.map` is read so that the cluster and lasso filters (which need the
   // map's fields on the theses) are applied again when the map has loaded.
   hits = $derived.by(() => {
     void data.map
-    return sortHits(filterTheses(this.ranked, app.selection.filters), app.selection.sort)
+    const filtered = app.selection.mode === 'meaning' ? this.ranked : filterTheses(this.ranked, app.selection.filters)
+    return sortHits(filtered, app.selection.sort)
   })
   universe = $derived.by(() => {
     void data.map
     return filterTheses(data.theses, app.selection.filters)
   })
+  // Counts per filter value, "under all other filters, not its own". In
+  // meaning search the top N is taken again for each dimension.
   facets = $derived.by(() => {
     void data.map
+    if (app.selection.mode === 'meaning') {
+      return meaning.scores ? meaningFacets(data.theses, meaning.scores, app.selection.n, app.selection.filters) : facetCounts([], {})
+    }
     return facetCounts(this.ranked, app.selection.filters)
   })
+  /** The hits under all filters except `key` (the Map's cluster list counts
+   *  what each cluster would give, also while one is chosen). */
+  hitsWithout(key) {
+    const rest = without(app.selection.filters, key)
+    if (app.selection.mode !== 'meaning') return filterTheses(this.ranked, rest)
+    return meaning.scores ? meaningTop(data.theses, meaning.scores, app.selection.n, rest) : []
+  }
   marker = $derived(makeMarker(this.result?.terms))
   /** "N av M oppgaver", and with a search and filters also how many the
    *  search found before the filters. */
   counts = $derived.by(() => {
     if (app.selection.mode === 'meaning') {
       if (!meaning.scores) return t(app.selection.q.trim() ? 'meaning.counts.wait' : 'meaning.counts.none')
-      if (filterCount()) return t('meaning.counts.filtered', { n: num(this.hits.length), k: num(this.ranked.length) })
       return t('meaning.counts', { n: num(this.hits.length), m: num(this.universe.length) })
     }
     const base = { n: num(this.hits.length), total: num(data.theses.length) }

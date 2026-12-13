@@ -243,12 +243,17 @@ has arrived.
   `localStorage` says "downloaded", so the visitor is not asked again). Start
   from cache about 1 s; the first time 15 s on a fast line.
 - **Ranking:** `meaning/rank.js`: `scoreAll` (int8 dot products, 7 000 x 384
-  in about 5 ms) gives the cosine to every thesis, `meaning.scores`. In
-  `view.ranked` (state.svelte.js) `topN` takes the
-  N (50, 100 or 200; `n=`) most similar, in similarity order, so every lens
-  works as usual. The filters then narrow these N, as they narrow keyword
-  hits, so facet counts and the Map's cluster list count the same N;
-  the keyword worker gets an empty query. The search runs 0.5 s after the last
+  in about 5 ms) gives the cosine to every thesis, `meaning.scores`. The
+  filters come first, then the cut: the hits are the N (50, 100 or 200; `n=`)
+  most similar among the theses *under the filters* (`meaningTop` in
+  `data/filters.js`), in similarity order, so every lens works as usual. The
+  facet counts follow the usual rule, "under all other filters, not its own":
+  for each dimension `meaningFacets` takes the top N under all filters except
+  that dimension's and counts its values (the scores are computed once per
+  query, so this is a sort per dimension). The Map's cluster list does the
+  same for the cluster filter (`view.hitsWithout('cluster')`). The counts line
+  says "De 100 mest like blant N oppgaver" (N = theses under the filters). The
+  keyword worker gets an empty query. The search runs 0.5 s after the last
   keystroke.
 - **List:** no word-forms panel, no highlight; each card has a small bar and
   the cosine ("likhet 0,87") with a tooltip saying it is similarity, not
