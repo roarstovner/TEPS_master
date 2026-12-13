@@ -49,6 +49,8 @@ src/main.js, App.svelte, app.css   entry, shell (skip link, header, live region)
 src/data/    i18n.js (all UI text), load.js (fetch, cache, parquet),
              data.svelte.js (what is loaded), state.svelte.js (selection, lens),
              url.js (state <-> URL)
+src/meaning/ meaning search (below): rank.js (pure, tested), client.svelte.js,
+             worker.js (the model; the only place that imports transformers.js)
 src/search/  the search (below): text.js, query.js, index.js, forms.js,
              rank.js, snippet.js (pure, tested in node), worker.js (holds the
              index), client.svelte.js (talks to the worker)
@@ -63,7 +65,8 @@ src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
 - **One state, in the URL.** The selection (`q`, `filters`, unticked word
   forms `off`, `sort`), the lens and the open thesis live in `app`
   (`state.svelte.js`). `url.js` converts them to and from the query string:
-  `lens`, `id`, `q`, `sort`, `off=term:form`, and any other key is a filter
+  `lens`, `id`, `q`, `sort`, `off=term:form`, `mode=meaning`, `n=50|200` (meaning
+  search, see below), and any other key is a filter
   (`inst=ntnu&inst=hvl`). A new filter needs no change in `url.js`: put a list
   of strings in `app.selection.filters.<key>`. Changing lens or opening a
   thesis adds a history entry; typing replaces. Never keep view state
@@ -211,3 +214,50 @@ has arrived.
 - **Spill av årene:** shows theses up to and including a year, stepping
   once a second with a pause button and a slider; with reduced motion there is
   no autoplay, only the slider and the arrow buttons. Not in the URL.
+
+
+## Meaning search and similar theses (#53)
+
+- **Lignende oppgaver** (thesis page): the 10 nearest theses from
+  `neighbours.bin` (200 kB, loaded by `ensureNeighbours()` when a thesis
+  opens; `data.neighbours`). The scores are from the language-centred space
+  and are not shown. A thesis without an abstract says its neighbours rest on
+  the title only.
+- **Søk på betydning** (`mode=meaning`, switch "Ord | Betydning" in
+  `lib/SearchBox.svelte`; `app.selection.mode`, `setMode()`). The text (up to
+  2 000 characters, in `q`; a long text makes a URL of up to about 6 000
+  characters) is embedded in the browser with the same model as the theses
+  (`query: ` prefix) and compared with `vectors.bin` (int8 x scale; the raw,
+  not language-centred, vectors).
+- **Workers:** keyword search keeps its own worker (`search/worker.js`); the
+  model has `meaning/worker.js`. `@huggingface/transformers` is imported only
+  there, with a dynamic `import()`, so it is a separate chunk (546 kB) that is
+  fetched only when meaning search is switched on. The ONNX runtime's wasm
+  (14 MB) is served from this site (`?url` imports in the worker), not from a
+  CDN. Build also emits an unused 27 MB `asyncify` wasm into `dist/assets/`
+  (transformers.js refers to it); it is never fetched.
+- **Download:** the first time, the box shows what happens and asks (model
+  118 MB + tokenizer 17 MB = about 135 MB, from Hugging Face, plus the 14 MB
+  wasm from this site). The browser keeps it (Cache API; a flag in
+  `localStorage` says "downloaded", so the visitor is not asked again). Start
+  from cache about 1 s; the first time 15 s on a fast line.
+- **Ranking:** `meaning/rank.js`: `scoreAll` (int8 dot products, 7 000 x 384
+  in about 5 ms) gives the cosine to every thesis, `meaning.scores`. In
+  `view.hits` (state.svelte.js) the filters come first, then `topN` takes the
+  N (50, 100 or 200; `n=`) most similar, in similarity order, so every lens
+  works as usual. `view.ranked` is all theses (facet counts are over all);
+  the keyword worker gets an empty query. The search runs 0.5 s after the last
+  keystroke.
+- **List:** no word-forms panel, no highlight; each card has a small bar and
+  the cosine ("likhet 0,87") with a tooltip saying it is similarity, not
+  relevance. The bar compares the hits with each other (the model's cosines
+  are crowded between 0.7 and 0.9).
+- **Trends** in meaning mode shows counts only (the share of a fixed-size
+  top-N selection says nothing), with a note.
+- **Map:** the hits are lit as usual; "Din tekst" is marked at the weighted
+  mean position of its 5 most similar theses with an abstract
+  (`markerPosition`) and the map centres on it.
+- **Quality:** a short query is only as good as the small model. For
+  "elever som ikke vil gå på skolen" two of the top 8 are skolevegring
+  theses (and 8 more in the top 330); a query with the right word
+  ("skolevegring") puts them on top. Say so when presenting it.

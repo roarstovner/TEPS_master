@@ -112,6 +112,18 @@ small, .note { color: var(--fg-2); }
 /* Search box (lib/SearchBox.svelte): the box, its status lines and help */
 .searchbox input[type='search'] { width: 100%; max-width: 40rem; }
 .searchbox.big input[type='search'] { font-size: 20px; padding: 10px 14px; }
+.searchbox textarea { width: 100%; max-width: 40rem; box-sizing: border-box; font: inherit; padding: 6px 10px; resize: vertical; }
+.searchbox.big textarea { font-size: 18px; padding: 10px 14px; }
+.modeswitch { margin-bottom: 6px; }
+.consent { border: 1px solid var(--accent); background: var(--accent-bg); border-radius: 6px; padding: 8px 12px; margin: 6px 0; max-width: 40rem; }
+.consent p { margin: 4px 0 8px; }
+.searchbox progress { width: 100%; max-width: 40rem; }
+.meaning-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; margin: 4px 0; }
+.sim { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fg-2); margin-left: 8px; }
+.sim .bar { display: inline-block; width: 56px; height: 6px; border: 1px solid var(--ctl); border-radius: 3px; background: var(--bg); overflow: hidden; }
+.sim .bar i { display: block; height: 100%; background: var(--accent); }
+.similar-list { padding-left: 20px; }
+.similar-list li { margin: 6px 0; }
 .search-status p { margin: 4px 0; font-size: 14px; }
 .warn { color: var(--warn); }
 .search-help { margin: 6px 0; font-size: 14px; }

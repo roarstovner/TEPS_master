@@ -29,6 +29,8 @@
   import { placeLabels } from '../map/labels.js'
   import { buildGrid, nearestPoint } from '../map/grid.js'
   import { decodeLasso, encodeLasso, simplifyPolygon } from '../map/geometry.js'
+  import { meaning } from '../meaning/client.svelte.js'
+  import { nearest, markerPosition } from '../meaning/rank.js'
   import ActiveFilters from '../lib/ActiveFilters.svelte'
 
   const map = $derived(data.map)
@@ -43,6 +45,17 @@
     const cs = getComputedStyle(document.documentElement)
     theme = { bg: cs.getPropertyValue('--bg').trim() || '#fff', fg: cs.getPropertyValue('--fg').trim() || '#000', accent: cs.getPropertyValue('--accent').trim() || '#1f5fa8' }
   }
+
+  // --- meaning search: "Din tekst" -------------------------------------
+  // The searched text is marked at the weighted mean position of its 5 most
+  // similar theses that have an abstract (theses placed by title only are
+  // left out, as when the map itself is made), whatever the filters say.
+  const MARKER_NEIGHBOURS = 5
+  const marker = $derived.by(() => {
+    if (app.selection.mode !== 'meaning' || !meaning.scores || !map) return null
+    const allowed = Uint8Array.from(map.cluster, (c) => (c >= 0 ? 1 : 0))
+    return markerPosition(nearest(meaning.scores, MARKER_NEIGHBOURS, allowed), map.x, map.y)
+  })
 
   // --- colour groups ---------------------------------------------------
   const bins = $derived.by(() => {
@@ -104,6 +117,16 @@
       clusterSel.set(th.cluster, (clusterSel.get(th.cluster) ?? 0) + 1)
     }
     binSel = counts
+    kick()
+  })
+
+  // a new marker: centre the map on it, zoomed in a little
+  $effect(() => {
+    if (!marker || !W) return kick() // (no marker: redraw without it)
+    target.cx = marker[0]
+    target.cy = marker[1]
+    target.k = Math.max(target.k, fitK * 3)
+    atFit = false
     kick()
   })
 
@@ -263,6 +286,32 @@
     drawLabels(ox, oy, k)
     drawLasso(lassoNow, ox, oy, k, false)
     if (draft) drawLasso(draft, ox, oy, k, true)
+    if (marker) drawMarker(marker[0] * k + ox, marker[1] * k + oy)
+  }
+
+  /** "Din tekst": a ring with a cross and a label, on top of everything. */
+  function drawMarker(sx, sy) {
+    ctx.lineJoin = 'round'
+    // a light halo under a dark line, so that it shows on every colour
+    for (const [colour, width] of [[theme.bg, 5], [theme.fg, 2]]) {
+      ctx.strokeStyle = colour
+      ctx.lineWidth = width
+      ctx.beginPath()
+      ctx.arc(sx, sy, 10, 0, TAU)
+      ctx.moveTo(sx - 15, sy)
+      ctx.lineTo(sx + 15, sy)
+      ctx.moveTo(sx, sy - 15)
+      ctx.lineTo(sx, sy + 15)
+      ctx.stroke()
+    }
+    ctx.font = '700 14px system-ui, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'bottom'
+    ctx.lineWidth = 4
+    ctx.strokeStyle = theme.bg
+    ctx.strokeText(t('map.you'), sx, sy - 17)
+    ctx.fillStyle = theme.fg
+    ctx.fillText(t('map.you'), sx, sy - 17)
   }
 
   /** The cluster words, as many as fit without overlapping, the largest
@@ -535,9 +584,9 @@
 {/if}
 
 <div class="map-lens" hidden={!map}>
-  <p class="hint">{t('map.intro')}</p>
+  <p class="hint">{t('map.intro')}{#if marker}{' '}{t('map.youNote')}{/if}</p>
   <ActiveFilters />
-  <p class="map-counts"><strong>{t('map.counts', { n: num(view.hits.length), total: num(data.theses.length) })}</strong>{#if play.on}<span>&nbsp;· {t('map.playCount', { year: play.year, n: num(playCount), total: num(data.theses.length) })}</span>{/if}</p>
+  <p class="map-counts"><strong>{app.selection.mode === 'meaning' ? view.counts : t('map.counts', { n: num(view.hits.length), total: num(data.theses.length) })}</strong>{#if play.on}<span>&nbsp;· {t('map.playCount', { year: play.year, n: num(playCount), total: num(data.theses.length) })}</span>{/if}</p>
 
   <div class="map-controls">
     <div role="group" aria-label={t('map.colour')} class="seg">

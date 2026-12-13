@@ -19,12 +19,15 @@
 //                           (the denominator for trends: hits / universe)
 //   view.facets             counts per filter value (data/filters.js)
 //   view.counts             the "N av M oppgaver" sentence
+//   app.selection.mode      'words' | 'meaning' (meaning search, #53); .n how many hits there
 //   view.marker             what to mark in titles and snippets (search/snippet.js)
 import { data } from './data.svelte.js'
 import { decodeState, encodeState, emptyState } from './url.js'
 import { engine, startEngine, indexTheses, indexTexts, searchTheses } from '../search/client.svelte.js'
 import { makeMarker } from '../search/snippet.js'
 import { t, num } from './i18n.js'
+import { meaning, startMeaning, searchMeaning, clearMeaning } from '../meaning/client.svelte.js'
+import { topN } from '../meaning/rank.js'
 import { filterTheses, facetCounts, toggleValue, activeKeys } from './filters.js'
 
 export const app = $state(decodeState(typeof location === 'undefined' ? '' : location.search))
@@ -140,6 +143,11 @@ function rankedHits(result, theses) {
   return list
 }
 
+/** Switch between word search and meaning search; the text stays. */
+export function setMode(mode) {
+  app.selection.mode = mode
+}
+
 /** Put the (already filtered) hits in the order the user chose: relevance
  *  (as they come), year (newest first, then relevance) or title. */
 function sortHits(list, sort) {
@@ -152,12 +160,21 @@ function sortHits(list, sort) {
  *  ranked list after the search, so the ranking is kept. */
 class View {
   result = $state.raw(null) // null until the first answer
-  ranked = $derived(rankedHits(this.result, data.theses))
+  // In meaning mode every thesis is a candidate (the ranking is by
+  // similarity and the cut to the top N comes after the filters, in `hits`),
+  // so the facet counts are over all theses.
+  ranked = $derived(app.selection.mode === 'meaning' ? data.theses : rankedHits(this.result, data.theses))
   // `data.map` is read so that the cluster and lasso filters (which need the
   // map's fields on the theses) are applied again when the map has loaded.
   hits = $derived.by(() => {
     void data.map
-    return sortHits(filterTheses(this.ranked, app.selection.filters), app.selection.sort)
+    const filtered = filterTheses(this.ranked, app.selection.filters)
+    if (app.selection.mode === 'meaning') {
+      // meaning search: filters first, then the N most similar to the text
+      if (!meaning.scores) return []
+      return sortHits(topN(filtered, meaning.scores, app.selection.n), app.selection.sort)
+    }
+    return sortHits(filtered, app.selection.sort)
   })
   universe = $derived.by(() => {
     void data.map
@@ -171,6 +188,10 @@ class View {
   /** "N av M oppgaver", and with a search and filters also how many the
    *  search found before the filters. */
   counts = $derived.by(() => {
+    if (app.selection.mode === 'meaning') {
+      if (!meaning.scores) return t(app.selection.q.trim() ? 'meaning.counts.wait' : 'meaning.counts.none')
+      return t('meaning.counts', { n: num(this.hits.length), m: num(this.universe.length) })
+    }
     const base = { n: num(this.hits.length), total: num(data.theses.length) }
     const searching = app.selection.q.trim() !== ''
     return filterCount() && searching ? t('list.counts.search', { ...base, m: num(this.ranked.length) }) : t('list.counts', base)
@@ -191,12 +212,29 @@ export function startSearch() {
       if (data.texts) indexTexts(data.theses, data.texts)
     })
     $effect(() => {
-      const q = app.selection.q
+      // in meaning mode the text is not a keyword query: the word search
+      // gets an empty one (all theses, nothing to highlight)
+      const q = app.selection.mode === 'meaning' ? '' : app.selection.q
       const off = $state.snapshot(app.selection.off)
       if (engine.phase === 'none') return
       searchTheses(q, off).then((r) => {
         if (r) view.result = r
       })
+    })
+    // Meaning search: load the model when meaning mode is on and the visitor
+    // has agreed before (a first time, the search box asks), then search the
+    // text 0.5 s after the last keystroke.
+    $effect(() => {
+      if (app.selection.mode !== 'meaning' || !data.meta || !data.theses.length) return
+      if (meaning.phase === 'idle' && meaning.cached) startMeaning(data.meta.version, data.theses.length)
+    })
+    $effect(() => {
+      const text = app.selection.mode === 'meaning' ? app.selection.q.trim() : ''
+      if (meaning.phase !== 'ready') return
+      if (!text) return clearMeaning()
+      if (text === meaning.text) return
+      const timer = setTimeout(() => searchMeaning(text), 500)
+      return () => clearTimeout(timer)
     })
   })
   return () => {

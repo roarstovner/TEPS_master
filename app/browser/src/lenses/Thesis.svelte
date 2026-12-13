@@ -4,12 +4,12 @@
      programme, year, language, both abstracts with the search hits marked,
      keywords (a click searches), supervisors (a click filters), department,
      course, the signals that found it, links to NVA and Brage, a permalink,
-     a citation, a link for reporting a wrong classification, and a place for
-     "similar theses" (later). Esc goes back to the list. -->
+     a citation, a link for reporting a wrong classification, and the 10 most
+     similar theses (neighbours.bin, #53). Esc goes back to the list. -->
 <script>
   import { t } from '../data/i18n.js'
-  import { data } from '../data/data.svelte.js'
-  import { app, view, closeThesis, hrefFor, searchFor, filterSupervisor } from '../data/state.svelte.js'
+  import { data, ensureNeighbours } from '../data/data.svelte.js'
+  import { app, view, closeThesis, openThesis, hrefFor, searchFor, filterSupervisor } from '../data/state.svelte.js'
   import { highlight } from '../search/snippet.js'
   import { splitMulti } from '../data/load.js'
   import { signalsOf } from '../data/filters.js'
@@ -25,6 +25,26 @@
   const programme = $derived(th?.programme === 'unknown' ? t('programme.unknown') : th?.programme)
   const handles = $derived(splitMulti(th?.handle))
   const signals = $derived(th ? signalsOf(th).map((c) => ({ code: c, label: data.meta?.signals.find((s) => s.code === c)?.label ?? c })) : [])
+  // the 10 most similar theses (neighbours.bin, loaded when a thesis opens)
+  $effect(() => {
+    if (data.theses.length) ensureNeighbours()
+  })
+  const similar = $derived.by(() => {
+    const nb = data.neighbours
+    if (!nb || !th) return null
+    const out = []
+    for (let r = 0; r < nb.k; r++) {
+      const other = data.theses[nb.indices[th.row * nb.k + r]]
+      if (other && other.id !== th.id) out.push(other)
+    }
+    return out
+  })
+  const instLabel = (code) => data.meta?.institutions.find((i) => i.code === code)?.label ?? code
+  const openSimilar = (e, id) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    openThesis(id)
+  }
   const lang = $derived(th && th.language !== 'other' ? t(`lang.${th.language}`).toLowerCase() : null)
 
   // the back link keeps the selection; a direct link has none, so the List
@@ -168,7 +188,22 @@
 
     <section aria-labelledby="h-sim">
       <h3 id="h-sim">{t('thesis.similar')}</h3>
-      <p class="note">{t('thesis.similarSoon')}</p>
+      <p class="note">{t('thesis.similarNote')}</p>
+      {#if !th.has_abstract}<p class="note">{t('thesis.similarTitleOnly')}</p>{/if}
+      {#if !similar}
+        <p class="loading">{t('thesis.similarLoading')}</p>
+      {:else if !similar.length}
+        <p class="hint">{t('thesis.similarNone')}</p>
+      {:else}
+        <ol class="similar-list">
+          {#each similar as s (s.id)}
+            <li>
+              <a href={hrefFor({ ...app, id: s.id })} onclick={(e) => openSimilar(e, s.id)}>{s.title}</a>
+              <div class="meta">{instLabel(s.institution)} · {s.programme === 'unknown' ? t('programme.unknown') : s.programme} · {s.year}</div>
+            </li>
+          {/each}
+        </ol>
+      {/if}
     </section>
   </article>
 {:else if data.status === 'done' || data.status === 'texts'}

@@ -81,3 +81,27 @@ describe('map colour', () => {
     expect(decodeState('colour=year').selection.filters).toEqual({})
   })
 })
+
+describe('meaning search (mode and n)', () => {
+  it('round-trips mode and n, and writes nothing for the defaults', () => {
+    const s = emptyState()
+    s.lens = 'list'
+    expect(encodeState(s)).toBe('lens=list')
+    s.selection.mode = 'meaning'
+    s.selection.q = 'elever som ikke vil gå på skolen'
+    expect(encodeState(s)).toBe('lens=list&mode=meaning&q=elever+som+ikke+vil+g%C3%A5+p%C3%A5+skolen')
+    s.selection.n = 200
+    expect(decodeState(encodeState(s))).toEqual(s)
+  })
+  it('ignores a damaged n or mode, and does not read them as filters', () => {
+    const s = decodeState('mode=meaning&n=7&q=x')
+    expect(s.selection.n).toBe(100)
+    expect(s.selection.filters).toEqual({})
+    expect(decodeState('mode=banana').selection.mode).toBe('words')
+    expect(decodeState('n=50').selection.n).toBe(100) // n means nothing without the mode
+  })
+  it('cuts a pasted text at 2 000 characters', () => {
+    const s = decodeState('mode=meaning&q=' + 'a'.repeat(2500))
+    expect(s.selection.q).toHaveLength(2000)
+  })
+})

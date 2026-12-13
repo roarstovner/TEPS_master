@@ -89,6 +89,7 @@ const STRINGS = {
     'list.sort.year': 'År, nyeste først',
     'list.sort.title': 'Tittel',
     'list.time': 'Søket tok {ms} ms',
+    'list.meaningHint': 'Rangert etter likhet i betydning med teksten din (ikke ordtreff).',
     'list.altAbstract': 'Fra det andre sammendraget',
 
     'search.label': 'Søk i masteroppgavene',
@@ -283,7 +284,47 @@ const STRINGS = {
     'thesis.reportBody':
       'Oppgave: {title}\nNVA-id: {id}\nInstitusjon: {institution}\nÅr: {year}\nProgram: {programme}\nFunnet av: {signals}\nLenke: {link}\n\nHva er galt? (for eksempel: dette er ikke en lærerutdanningsoppgave, eller programmet er feil)\n',
     'thesis.similar': 'Lignende oppgaver',
-    'thesis.similarSoon': 'Kommer senere: oppgaver som ligner på denne, funnet med innebygging av tekstene (chainlink #53).',
+    'thesis.similarNote': 'Beregnet automatisk ut fra hvor like titler og sammendrag er. Det er ikke en faglig vurdering.',
+    'thesis.similarTitleOnly': 'Denne oppgaven har ikke sammendrag, så lignende oppgaver er funnet ut fra tittelen alene.',
+    'thesis.similarLoading': 'Laster lignende oppgaver …',
+    'thesis.similarNone': 'Fant ingen lignende oppgaver.',
+
+    'meaning.mode': 'Type søk',
+    'meaning.mode.words': 'Ord',
+    'meaning.mode.meaning': 'Betydning',
+    'meaning.mode.wordsHint': 'Søk etter ordene du skriver (med bøyningsformer og sammensatte ord)',
+    'meaning.mode.meaningHint': 'Søk på betydning: oppgaver som handler om det samme, også med andre ord',
+    'meaning.label': 'Søk på betydning: skriv eller lim inn en idé',
+    'meaning.placeholder': 'Lim inn en idé: en problemstilling eller et sammendrag …',
+    'meaning.explain':
+      'Finner oppgaver som ligner på teksten din i betydning, også når de bruker andre ord. Dette er likhet, beregnet automatisk av en språkmodell, ikke en faglig vurdering av relevans. Teksten din sendes ikke noe sted; modellen kjører i nettleseren.',
+    'meaning.count': '{n} av {max} tegn',
+    'meaning.size': 'Vis de',
+    'meaning.size.unit': 'mest like',
+    'meaning.consent.title': 'Søk på betydning må laste ned en språkmodell',
+    'meaning.consent.text':
+      'Første gang lastes en liten språkmodell ({model}) ned fra Hugging Face, ca. {mb} MB. Den lagres i nettleseren, så neste gang går det raskt. Modellen brukes bare til å måle hvor like tekster er. Den skriver ingen tekst.',
+    'meaning.consent.go': 'Last ned og slå på',
+    'meaning.consent.cancel': 'Bruk ordsøk i stedet',
+    'meaning.loading': 'Laster språkmodellen … {loaded} av ca. {total} MB',
+    'meaning.starting': 'Starter språkmodellen …',
+    'meaning.error': 'Betydningssøket kunne ikke starte: {message}',
+    'meaning.retry': 'Prøv igjen',
+    'meaning.counts': 'De {n} mest like av {m} oppgaver (betydningssøk)',
+    'meaning.counts.none': 'Skriv eller lim inn en tekst for å finne lignende oppgaver.',
+    'meaning.counts.wait': 'Venter på språkmodellen og søket …',
+    'meaning.busy': 'Søker …',
+    'meaning.time': 'Tekst gjort om til tall: {embed} ms. Sammenlignet med oppgavene: {rank} ms.',
+    'meaning.sim': 'likhet',
+    'meaning.simTitle':
+      'Likhet med teksten din: cosinus {cos}. Søylen sammenligner treffene på siden med hverandre. Likhet er ikke relevans: tallet sier bare hvor nær tekstene er hverandre.',
+    'meaning.empty': 'Ingen oppgaver å sammenligne med under disse filtrene.',
+
+    'map.you': 'Din tekst',
+    'map.youNote': 'Din tekst er plassert i snittet av de 5 mest like oppgavene.',
+
+    'trend.meaning':
+      'Betydningssøk: tallene er antall av de {n} mest like oppgavene hvert år. Andeler er ikke meningsfulle for et slikt utvalg (utvalget er alltid like stort), så Trender viser bare antall.',
 
     'programme.unknown': 'Ukjent program',
   },

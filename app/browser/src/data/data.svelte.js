@@ -3,7 +3,7 @@
 // `data.theses` is an array of thesis objects; `data.texts` is a Map from id
 // to abstracts, or null until the background load is finished (search and
 // the thesis page must cope with null).
-import { loadMeta, loadTheses, loadTexts, loadCoverage, loadMap } from './load.js'
+import { loadMeta, loadTheses, loadTexts, loadCoverage, loadMap, loadNeighbours } from './load.js'
 
 // A class with $state.raw fields: reassigning a field updates the page, but
 // the 7 000 thesis objects are not wrapped in proxies (that would be slow).
@@ -14,6 +14,7 @@ class Data {
   texts = $state.raw(null)
   coverage = $state.raw(null) // rows per institution x year; null until ensureCoverage() is done
   map = $state.raw(null) // { x, y, cluster, clusters } per thesis row; null until ensureMap() is done
+  neighbours = $state.raw(null) // { k, indices, scores } of neighbours.bin; null until ensureNeighbours() is done
   error = $state.raw(null)
   coverageError = $state.raw(null)
   mapError = $state.raw(null)
@@ -81,5 +82,21 @@ export async function ensureMap() {
     data.mapError = e.message
   } finally {
     mapLoading = false
+  }
+}
+
+let neighboursLoading = false
+
+/** Load the "similar theses" table when the thesis page needs it (200 kB);
+ *  safe to call again and again. Needs the theses. */
+export async function ensureNeighbours() {
+  if (data.neighbours || neighboursLoading || !data.meta || !data.theses.length) return
+  neighboursLoading = true
+  try {
+    data.neighbours = await loadNeighbours(data.meta.version, data.theses.length)
+  } catch (e) {
+    console.error('neighbours:', e.message)
+  } finally {
+    neighboursLoading = false
   }
 }

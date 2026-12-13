@@ -9,6 +9,8 @@
   import { tick } from 'svelte'
   import { t, num } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
+  import { meaning } from '../meaning/client.svelte.js'
+  import { barWidth } from '../meaning/rank.js'
   import { app, view, ui, PAGE, openThesis, hrefFor, setFormTicked, toggleFilter, filterCount } from '../data/state.svelte.js'
   import { SORTS } from '../data/url.js'
   import { highlight, snippet } from '../search/snippet.js'
@@ -22,7 +24,7 @@
   // a new selection starts again at the first page (not when coming back
   // from a thesis: the key is the same then)
   $effect(() => {
-    const key = JSON.stringify([app.selection.q, app.selection.filters, app.selection.off, app.selection.sort])
+    const key = JSON.stringify([app.selection.q, app.selection.filters, app.selection.off, app.selection.sort, app.selection.mode, app.selection.n])
     if (ui.key !== key) {
       ui.key = key
       ui.shown = PAGE
@@ -33,6 +35,20 @@
   const label = (code) => data.meta?.institutions.find((i) => i.code === code)?.label ?? code
   const programme = (code) => (code === 'unknown' ? t('programme.unknown') : code)
   const href = (id) => hrefFor({ ...app, id })
+  const isMeaning = $derived(app.selection.mode === 'meaning')
+  // meaning search: the lowest and highest similarity among the hits (for the bars)
+  const range = $derived.by(() => {
+    if (!isMeaning || !meaning.scores || !view.hits.length) return [0, 1]
+    let lo = Infinity, hi = -Infinity
+    for (const th of view.hits) {
+      const s = meaning.scores[th.row]
+      if (s < lo) lo = s
+      if (s > hi) hi = s
+    }
+    return [lo, hi]
+  })
+  const sim = (th) => meaning.scores[th.row]
+  const decimal = (x) => x.toFixed(2).replace('.', ',')
   const time = $derived(view.result ? t('list.time', { ms: Math.round(view.result.ms) }) : '')
 
   function open(e, id) {
@@ -88,7 +104,9 @@
 
 <h2>{t('list.heading')}</h2>
 <SearchBox />
-{#if media.wide}
+{#if isMeaning}
+  <!-- meaning search has no matched words, so no word-forms panel -->
+{:else if media.wide}
   <WordForms terms={view.result?.terms ?? []} ontoggle={setFormTicked} />
 {:else if view.result?.terms.length}
   <details class="wf-fold">
@@ -109,7 +127,7 @@
 
   <div class="list-main">
     <div class="list-bar">
-      <p class="note" title={time}>{view.counts}</p>
+      <p class="note" title={isMeaning ? t('meaning.time', { embed: Math.round(meaning.ms.embed), rank: Math.round(meaning.ms.rank) }) : time}>{view.counts}</p>
       <label>
         {t('list.sort')}
         <select bind:value={app.selection.sort}>
@@ -124,8 +142,10 @@
 
     {#if data.status === 'meta' || data.status === 'theses' || !view.result}
       <p class="loading">{t('load.theses')}</p>
+    {:else if isMeaning && !meaning.scores}
+      <!-- the counts line above says what is missing: a text, or the model -->
     {:else if !view.hits.length}
-      <p class="hint">{t('list.none')}</p>
+      <p class="hint">{isMeaning ? t('meaning.empty') : t('list.none')}</p>
     {:else}
       <ul class="thesis-list">
         {#each shown as th (th.id)}
@@ -134,7 +154,9 @@
           <li>
             <a class="title" href={href(th.id)} onclick={(e) => open(e, th.id)}><Marked segments={highlight(th.title, view.marker)} /></a>
             {#if th.authors.length}<div class="authors">{th.authors.join(', ')}</div>{/if}
-            <div class="meta">{label(th.institution)} · {programme(th.programme)} · {th.year}</div>
+            <div class="meta">{label(th.institution)} · {programme(th.programme)} · {th.year}{#if isMeaning && meaning.scores}
+                <span class="sim" title={t('meaning.simTitle', { cos: decimal(sim(th)) })}><span class="bar" aria-hidden="true"><i style="width: {Math.round(barWidth(sim(th), range[0], range[1]) * 100)}%"></i></span>{t('meaning.sim')} {decimal(sim(th))}</span>
+              {/if}</div>
             {#if snip}
               <p class="snippet" title={snip.alt ? t('list.altAbstract') : undefined}><Marked segments={snip.segments} /></p>
             {/if}

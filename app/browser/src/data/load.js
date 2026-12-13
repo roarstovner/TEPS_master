@@ -71,7 +71,9 @@ export function toThesis(row) {
 export async function loadTheses(version) {
   const buf = await fetchCached('theses.parquet', version)
   const rows = await parquetReadObjects({ file: buf, compressors })
-  return rows.map(toThesis)
+  // `row` is the thesis's place in this list, which is also its row in
+  // vectors.bin, neighbours.bin and map.parquet's order
+  return rows.map((r, i) => Object.assign(toThesis(r), { row: i }))
 }
 
 /** The abstracts, as a Map: id -> { abstract, abstract_alt }. */
@@ -103,4 +105,30 @@ export async function loadMap(version) {
   const rows = await parquetReadObjects({ file: buf, compressors })
   const clusters = JSON.parse(new TextDecoder().decode(await fetchCached('clusters.json', version)))
   return { points: new Map(rows.map((r) => [r.id, { x: r.x, y: r.y, cluster: r.cluster }])), clusters }
+}
+
+/** The 10 most similar theses of every thesis (neighbours.bin, 200 kB):
+ *  { k, indices: Uint16Array, scores: Uint8Array }; thesis `row`'s neighbour
+ *  r (0 = most similar) is at row * k + r in both. The layout is in
+ *  neighbours.json. Throws if the file does not fit the theses. */
+export async function loadNeighbours(version, n) {
+  const info = JSON.parse(new TextDecoder().decode(await fetchCached('neighbours.json', version)))
+  const buf = await fetchCached('neighbours.bin', version)
+  if (info.n !== n) throw new Error(`neighbours: ${info.n} rows, ${n} theses`)
+  const size = info.n * info.k
+  return {
+    k: info.k,
+    indices: new Uint16Array(buf, info.indices_offset, size),
+    scores: new Uint8Array(buf, info.scores_offset, size),
+  }
+}
+
+/** The meaning vectors (vectors.bin, 2.7 MB): { dims, scale, vecs: Int8Array
+ *  of n * dims numbers }, for meaning search. Throws if the file does not
+ *  fit the theses. */
+export async function loadVectors(version, n) {
+  const info = JSON.parse(new TextDecoder().decode(await fetchCached('vectors.json', version)))
+  const buf = await fetchCached('vectors.bin', version)
+  if (info.n !== n) throw new Error(`vectors: ${info.n} rows, ${n} theses`)
+  return { dims: info.dims, scale: info.scale, vecs: new Int8Array(buf, 0, info.n * info.dims) }
 }

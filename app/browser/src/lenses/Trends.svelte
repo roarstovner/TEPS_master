@@ -25,7 +25,9 @@
   const lastYear = $derived(meta?.last_year_incomplete ? meta.years[1] : null)
   const searching = $derived(app.selection.q.trim() !== '')
   // without a search every share would be 100 %: show counts instead
-  const measure = $derived(searching ? app.measure : 'count')
+  // meaning search: always counts (a top-N selection has no meaningful share)
+  const meaningMode = $derived(app.selection.mode === 'meaning')
+  const measure = $derived(searching && !meaningMode ? app.measure : 'count')
   const split = $derived(app.split)
   const instFilter = $derived(app.selection.filters.inst ?? [])
 
@@ -132,7 +134,7 @@
         <button aria-pressed={split === s} onclick={() => (app.split = s)}>{t(`trend.split.${s}`)}</button>
       {/each}
     </div>
-    {#if searching}
+    {#if searching && !meaningMode}
       <div role="group" aria-label={t('trend.measure')} class="seg">
         <span class="note">{t('trend.measure')}</span>
         {#each MEASURES as k (k)}
@@ -143,7 +145,8 @@
   </div>
 
   <p class="def">
-    {#if !searching}{t('trend.def.count', { q: '' })} <span class="hint">{t('trend.hint')}</span>
+    {#if meaningMode && searching}{t('trend.meaning', { n: num(view.hits.length) })}
+    {:else if !searching}{t('trend.def.count', { q: '' })} <span class="hint">{t('trend.hint')}</span>
     {:else if measure === 'share'}{t('trend.def.share', { q: app.selection.q })}
     {:else}{t('trend.def.count', { q: t('trend.def.countQ', { q: app.selection.q }) })}{/if}
   </p>

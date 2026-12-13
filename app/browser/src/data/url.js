@@ -4,8 +4,15 @@
 // Keys (only values that differ from the defaults are written):
 //   lens=list|trends|map|compare|screening|about   (none = Front)
 //   id=<nva id>      opens one thesis (the thesis page, any lens behind it)
-//   q=<text>         the search
+//   q=<text>         the search. In meaning mode it can be a pasted idea or
+//                    abstract of up to 2 000 characters; as a URL that is
+//                    2 000 to 6 000 characters (Norwegian letters take 6 each when
+//                    encoded), which browsers and GitHub Pages accept, but a
+//                    link in an e-mail or chat may be cut. Not an issue to fix
+//                    now; if it is, send the text in the URL hash instead.
 //   sort=year|title  (default: relevance)
+//   mode=meaning    meaning search (default: words, not written)
+//   n=50|200        meaning search: how many of the most similar theses (default 100)
 //   off=<term>:<form>  an unticked word form, repeated
 //   split=prog|inst  Trends: one line per programme or institution (default: one line)
 //   measure=count    Trends: counts instead of shares (default: share)
@@ -17,12 +24,16 @@
 // travels in the URL. Values are strings; a filter that wants numbers
 // (a year range) converts them where it uses them.
 
+import { SIZES, DEFAULT_SIZE, MAX_QUERY } from '../meaning/rank.js'
+export { SIZES, DEFAULT_SIZE, MAX_QUERY }
+
 export const LENSES = ['front', 'list', 'trends', 'map', 'compare', 'screening', 'about']
 export const SORTS = ['relevance', 'year', 'title']
 export const SPLITS = ['all', 'prog', 'inst']
 export const MEASURES = ['share', 'count']
 export const COLOURS = ['cluster', 'prog', 'year', 'inst']
-const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour']
+export const MODES = ['words', 'meaning']
+const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour', 'mode', 'n']
 
 /** The state of a bare URL: Front, empty selection. */
 export const emptyState = () => ({
@@ -31,7 +42,7 @@ export const emptyState = () => ({
   split: 'all', // Trends: one line, or one per programme / institution
   measure: 'share', // Trends: share of the theses, or counts
   colour: 'cluster', // Map: what the dots are coloured by
-  selection: { q: '', filters: {}, off: {}, sort: 'relevance' },
+  selection: { q: '', filters: {}, off: {}, sort: 'relevance', mode: 'words', n: DEFAULT_SIZE },
 })
 
 /** State -> query string (without "?"). */
@@ -44,8 +55,12 @@ export function encodeState(s) {
     if (s.measure !== 'share') p.set('measure', s.measure)
   }
   if (s.lens === 'map' && s.colour !== 'cluster') p.set('colour', s.colour)
-  const { q, filters, off, sort } = s.selection
-  if (q) p.set('q', q)
+  const { q, filters, off, sort, mode, n } = s.selection
+  if (mode === 'meaning') {
+    p.set('mode', 'meaning')
+    if (n !== DEFAULT_SIZE) p.set('n', String(n))
+  }
+  if (q) p.set('q', mode === 'meaning' ? q.slice(0, MAX_QUERY) : q)
   if (sort !== 'relevance') p.set('sort', sort)
   for (const [term, forms] of Object.entries(off)) for (const f of forms) p.append('off', `${term}:${f}`)
   for (const [key, values] of Object.entries(filters)) for (const v of values) p.append(key, v)
@@ -64,6 +79,12 @@ export function decodeState(search) {
   if (MEASURES.includes(p.get('measure'))) s.measure = p.get('measure')
   if (COLOURS.includes(p.get('colour'))) s.colour = p.get('colour')
   s.selection.q = p.get('q') ?? ''
+  if (p.get('mode') === 'meaning') {
+    s.selection.mode = 'meaning'
+    s.selection.q = s.selection.q.slice(0, MAX_QUERY)
+    const n = Number(p.get('n'))
+    if (SIZES.includes(n)) s.selection.n = n
+  }
   const sort = p.get('sort')
   if (SORTS.includes(sort)) s.selection.sort = sort
   for (const v of p.getAll('off')) {
