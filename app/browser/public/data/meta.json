@@ -1,0 +1,131 @@
+{
+  "version": "2026-12-09-58a95de",
+  "built": "2026-12-13T21:01:20+0100",
+  "n_theses": 6986,
+  "years": [2022, 2026],
+  "last_year_incomplete": true,
+  "institutions": [
+    {
+      "code": "hiof",
+      "label": "HiOF",
+      "name": "Høgskolen i Østfold"
+    },
+    {
+      "code": "hivolda",
+      "label": "Volda",
+      "name": "Høgskulen i Volda"
+    },
+    {
+      "code": "hvl",
+      "label": "HVL",
+      "name": "Høgskulen på Vestlandet"
+    },
+    {
+      "code": "inn",
+      "label": "INN",
+      "name": "Universitetet i Innlandet"
+    },
+    {
+      "code": "mf",
+      "label": "MF",
+      "name": "MF vitenskapelig høyskole"
+    },
+    {
+      "code": "nla",
+      "label": "NLA",
+      "name": "NLA Høgskolen"
+    },
+    {
+      "code": "nmbu",
+      "label": "NMBU",
+      "name": "Norges miljø- og biovitenskapelige universitet"
+    },
+    {
+      "code": "nord",
+      "label": "Nord",
+      "name": "Nord universitet"
+    },
+    {
+      "code": "ntnu",
+      "label": "NTNU",
+      "name": "Norges teknisk-naturvitenskapelige universitet"
+    },
+    {
+      "code": "oslomet",
+      "label": "OsloMet",
+      "name": "OsloMet – storbyuniversitetet"
+    },
+    {
+      "code": "uia",
+      "label": "UiA",
+      "name": "Universitetet i Agder"
+    },
+    {
+      "code": "uib",
+      "label": "UiB",
+      "name": "Universitetet i Bergen"
+    },
+    {
+      "code": "uio",
+      "label": "UiO",
+      "name": "Universitetet i Oslo"
+    },
+    {
+      "code": "uis",
+      "label": "UiS",
+      "name": "Universitetet i Stavanger"
+    },
+    {
+      "code": "uit",
+      "label": "UiT",
+      "name": "UiT Norges arktiske universitet"
+    },
+    {
+      "code": "usn",
+      "label": "USN",
+      "name": "Universitetet i Sørøst-Norge"
+    }
+  ],
+  "programmes": [
+    {
+      "code": "MGLU 1-7",
+      "label": "MGLU 1-7"
+    },
+    {
+      "code": "MGLU 5-10",
+      "label": "MGLU 5-10"
+    },
+    {
+      "code": "Lektor 8-13",
+      "label": "Lektor 8-13"
+    },
+    {
+      "code": "unknown",
+      "label": "Ukjent program"
+    }
+  ],
+  "signals": [
+    {
+      "code": "course",
+      "label": "Emnekode"
+    },
+    {
+      "code": "exam",
+      "label": "Eksamen"
+    },
+    {
+      "code": "brage",
+      "label": "Brage-samling"
+    },
+    {
+      "code": "tags",
+      "label": "Emneord"
+    },
+    {
+      "code": "files",
+      "label": "Filnavn"
+    }
+  ],
+  "citation": "Stovner, R. (2026). Masteroppgaver fra lærerutdanningene i NVA, 2022–2026 [datasett]. Versjon 2026-12-09-58a95de.",
+  "repo": "https://github.com/roarstovner/TEPS_master"
+}

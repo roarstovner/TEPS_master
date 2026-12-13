@@ -1,0 +1,78 @@
+# Helpers for data-raw/browser_data.R, which turns data/nva_masters.RDS into
+# the files of the theses browser (app/DESIGN.md, "Data files").
+
+# The programme the browser shows: "unknown" when the level is not known.
+browser_programme <- function(programme) if_else(is.na(programme), "unknown", programme)
+
+# The language the browser shows: nob, nno or eng; every other language, and a
+# missing one, is "other".
+browser_language <- function(language) if_else(language %in% c("nob", "nno", "eng"), language, "other")
+
+# TRUE when a text has any content (not NA, not empty, not only spaces).
+has_text <- function(x) !is.na(x) & str_trim(x) != ""
+
+# The signals a thesis was found by, as the plain Norwegian words of the
+# browser. Order is the order of the signals in the classification.
+browser_signals <- tibble::tribble(
+  ~code,    ~label,
+  "course", "Emnekode",
+  "exam",   "Eksamen",
+  "brage",  "Brage-samling",
+  "tags",   "Emneord",
+  "files",  "Filnavn"
+)
+
+# The programmes in the order of the browser's filter, with Norwegian labels.
+browser_programmes <- tibble::tribble(
+  ~code,         ~label,
+  "MGLU 1-7",    "MGLU 1-7",
+  "MGLU 5-10",   "MGLU 5-10",
+  "Lektor 8-13", "Lektor 8-13",
+  "unknown",     "Ukjent program"
+)
+
+# Full names of the institutions (data-raw/nva_institutions.csv has only the
+# short display labels).
+browser_institution_names <- c(
+  hiof = "Høgskolen i Østfold", hivolda = "Høgskulen i Volda", hvl = "Høgskulen på Vestlandet",
+  inn = "Universitetet i Innlandet", mf = "MF vitenskapelig høyskole",
+  nih = "Norges idrettshøgskole", nla = "NLA Høgskolen", nmbu = "Norges miljø- og biovitenskapelige universitet",
+  nmh = "Norges musikkhøgskole", nord = "Nord universitet", ntnu = "Norges teknisk-naturvitenskapelige universitet",
+  oslomet = "OsloMet – storbyuniversitetet", samas = "Sámi allaskuvla", steiner = "Rudolf Steinerhøyskolen",
+  uia = "Universitetet i Agder", uib = "Universitetet i Bergen", uio = "Universitetet i Oslo",
+  uis = "Universitetet i Stavanger", uit = "UiT Norges arktiske universitet",
+  usn = "Universitetet i Sørøst-Norge"
+)
+
+# The columns of theses.parquet from the finished table. Integers are int32
+# (R integers), all text UTF-8. Sorted by id so that a rerun gives the same file.
+browser_theses <- function(x) {
+  x |>
+    transmute(
+      id, institution, year,
+      programme = browser_programme(programme),
+      title, title_alt,
+      language = browser_language(language),
+      authors, n_authors, supervisors, department, keywords,
+      url, handle, course,
+      signals = evidence,
+      has_abstract = has_text(abstract)
+    ) |>
+    arrange(id)
+}
+
+# The columns of texts.parquet: the abstracts, loaded in the background.
+browser_texts <- function(x) {
+  x |>
+    transmute(id, abstract = if_else(has_text(abstract), abstract, NA_character_), abstract_alt) |>
+    arrange(id)
+}
+
+# The first 7 hex characters of an md5 of the files together: it changes
+# when the data change.
+data_hash <- function(files) {
+  together <- tempfile()
+  on.exit(unlink(together))
+  writeBin(unlist(lapply(files, \(f) readBin(f, "raw", file.size(f)))), together)
+  substr(unname(tools::md5sum(together)), 1, 7)
+}
