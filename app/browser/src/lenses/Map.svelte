@@ -163,7 +163,10 @@
   let minK = 300, maxK = 30000
   let atFit = true
 
-  /** Zoom and centre so that all the dots show. */
+  const PAD = 1.03 // a little air (3 %) around the dots' bounding box
+
+  /** Zoom and centre so that the bounding box of all the dots just fills the
+   *  canvas (the box is 0.79 x 1 of the map, so a wide canvas keeps side margins). */
   function fit() {
     if (!map || !W) return
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
@@ -175,7 +178,7 @@
       if (y > y1) y1 = y
     }
     if (!(x1 > x0)) return
-    fitK = Math.min(W / ((x1 - x0) * 1.06), H / ((y1 - y0) * 1.06))
+    fitK = Math.min(W / ((x1 - x0) * PAD), H / ((y1 - y0) * PAD))
     minK = fitK * 0.8
     maxK = fitK * 80
     target.cx = (x0 + x1) / 2

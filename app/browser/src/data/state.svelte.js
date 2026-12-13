@@ -181,21 +181,20 @@ function sortHits(list, sort) {
  *  ranked list after the search, so the ranking is kept. */
 class View {
   result = $state.raw(null) // null until the first answer
-  // In meaning mode every thesis is a candidate (the ranking is by
-  // similarity and the cut to the top N comes after the filters, in `hits`),
-  // so the facet counts are over all theses.
-  ranked = $derived(app.selection.mode === 'meaning' ? data.theses : rankedHits(this.result, data.theses))
+  // In meaning mode the "search hits" are the N theses most similar to the
+  // text (in similarity order); the filters then narrow these, exactly as
+  // they narrow the keyword hits, so facet counts and the Map's cluster list
+  // count the same top N as the list does.
+  ranked = $derived.by(() => {
+    if (app.selection.mode !== 'meaning') return rankedHits(this.result, data.theses)
+    if (!meaning.scores) return []
+    return topN(data.theses, meaning.scores, app.selection.n)
+  })
   // `data.map` is read so that the cluster and lasso filters (which need the
   // map's fields on the theses) are applied again when the map has loaded.
   hits = $derived.by(() => {
     void data.map
-    const filtered = filterTheses(this.ranked, app.selection.filters)
-    if (app.selection.mode === 'meaning') {
-      // meaning search: filters first, then the N most similar to the text
-      if (!meaning.scores) return []
-      return sortHits(topN(filtered, meaning.scores, app.selection.n), app.selection.sort)
-    }
-    return sortHits(filtered, app.selection.sort)
+    return sortHits(filterTheses(this.ranked, app.selection.filters), app.selection.sort)
   })
   universe = $derived.by(() => {
     void data.map
@@ -211,6 +210,7 @@ class View {
   counts = $derived.by(() => {
     if (app.selection.mode === 'meaning') {
       if (!meaning.scores) return t(app.selection.q.trim() ? 'meaning.counts.wait' : 'meaning.counts.none')
+      if (filterCount()) return t('meaning.counts.filtered', { n: num(this.hits.length), k: num(this.ranked.length) })
       return t('meaning.counts', { n: num(this.hits.length), m: num(this.universe.length) })
     }
     const base = { n: num(this.hits.length), total: num(data.theses.length) }
