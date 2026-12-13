@@ -10,18 +10,46 @@
 //  - fadedGrey(dark): the dots outside the selection.
 
 const LIGHTNESS = { light: [40, 54, 30], dark: [62, 74, 52] }
+const BACKGROUND = { light: [253, 253, 252], dark: [24, 25, 27] } // --bg in app.css
+const MIN_CONTRAST = 3.1 // dots are graphics: WCAG 1.4.11 asks 3:1 against the background
+
+// relative luminance and contrast ratio (WCAG), for colours as [r, g, b] 0-255
+const linear = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+const luminance = ([r, g, b]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+export function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** [r, g, b] (0-255) of an HSL colour: hue 0-360, saturation and lightness 0-100. */
+export function hslToRgb(h, s, l) {
+  s /= 100
+  l /= 100
+  const a = s * Math.min(l, 1 - l)
+  const f = (n) => {
+    const k = (n + h / 30) % 12
+    return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255)
+  }
+  return [f(0), f(8), f(4)]
+}
 
 /** n distinct CSS colours for categories (clusters, programmes, institutions). */
 export function categorical(n, dark = false) {
   const levels = LIGHTNESS[dark ? 'dark' : 'light']
   return Array.from({ length: n }, (_, i) => {
     const hue = Math.round((i * 137.508) % 360) // the golden angle spreads neighbours far apart
-    return `hsl(${hue} ${i % 2 ? 62 : 72}% ${levels[i % 3]}%)`
+    const sat = i % 2 ? 62 : 72
+    // yellows and greens are light by nature: darken (light theme) or
+    // lighten (dark theme) until the dot has 3:1 against the background
+    let l = levels[i % 3]
+    const bg = BACKGROUND[dark ? 'dark' : 'light']
+    while (contrast(hslToRgb(hue, sat, l), bg) < MIN_CONTRAST && l > 5 && l < 95) l += dark ? 1 : -1
+    return `hsl(${hue} ${sat}% ${l}%)`
   })
 }
 
 const RAMP = {
-  light: ['#c9a500', '#5fb04a', '#1f9a8a', '#2a6aa8', '#3a2a80'],
+  light: ['#9a7a00', '#4a9a38', '#12877a', '#2a6aa8', '#3a2a80'], // every stop 3:1 on the light background
   dark: ['#f0d040', '#8fd060', '#40c0b0', '#6fa8e8', '#a898f0'],
 }
 

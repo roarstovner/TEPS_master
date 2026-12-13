@@ -673,7 +673,7 @@
         <ul class="cluster-list">
           {#each clusterRows as r (r.id)}
             <li>
-              <button type="button" aria-pressed={chosen.has(String(r.id))} aria-label={r.words ? t('map.clusterRow', { words: clusterName(r), size: r.size, sel: r.sel }) : `${clusterName(r)}, ${r.size}, ${t('map.inSel', { n: r.sel })}`} onclick={() => toggleFilter('cluster', String(r.id))}>
+              <button type="button" aria-pressed={chosen.has(String(r.id))} aria-label="{clusterName(r)} {num(r.sel)} / {num(r.size)}: {t('map.clusterRow', { size: num(r.size), sel: num(r.sel) })}" onclick={() => toggleFilter('cluster', String(r.id))}>
                 {#if mode === 'cluster'}
                   {#if r.id >= 0}<i style="background: {clusterColour.get(r.id)}"></i>{:else}<i class="hollow"></i>{/if}
                 {/if}

@@ -161,6 +161,9 @@
     const csv = matrixCsv({ listName: list.name, groups, columns, by, matrix, termIndex })
     saveFile(`begrepsliste_${by === 'year' ? 'aar' : 'institusjon'}.csv`, csv, 'text/csv;charset=utf-8')
   }
+  // the text shown in a cell; it also starts the button's accessible name
+  // (WCAG 2.5.3: the name must contain the visible text)
+  const visible = (cell) => (plain ? `${num(cell.n)} / ${num(cell.d)}` : pct(cell.share))
   const cellLabel = (term, c, cell) =>
     cell.d ? t('tl.cell', { term: term.label, col: c.label, n: num(cell.n), d: num(cell.d), pct: pct(cell.share) }) : t('tl.cellEmpty', { term: term.label, col: c.label })
 </script>
@@ -215,7 +218,8 @@
     <button type="button" class="toggle" onclick={downloadCsv}>{t('tl.csv')}</button>
     <button type="button" class="toggle" aria-pressed={plain} onclick={() => (plain = !plain)}>{plain ? t('tl.plainHide') : t('tl.plain')}</button>
   </p>
-  <div class="scroll tl-scroll">
+  <p class="note scroll-hint">{t('scroll.hint')}</p>
+  <div class="scroll tl-scroll" tabindex="0" role="region" aria-label={t('tl.chart', { by: by === 'year' ? t('tl.by.yearWord') : t('tl.by.instWord') })}>
     <table class="heat" class:plain>
       <caption class="sr-only">{t('tl.chart', { by: by === 'year' ? t('tl.by.yearWord') : t('tl.by.instWord') })}. {list.name}</caption>
       <thead>
@@ -250,7 +254,7 @@
                   {@const cell = m.cells[i]}
                   <td class="num" class:small={cell.small} class:last={isLast(c)} style={!cell.small && cell.share ? `--f:${shade(cell)}` : null} class:tinted={!cell.small && cell.share}>
                     {#if cell.d}
-                      <button class="cellbtn" aria-label="{cellLabel(term, c, cell)}. {cell.small ? t('tl.small', { limit: SMALL_N }) : ''} {isLast(c) ? t('tl.incomplete', { year: c.label }) : ''} {t('tl.click')}" title="{cellLabel(term, c, cell)}{cell.small ? '. ' + t('tl.small', { limit: SMALL_N }) : ''}" onclick={() => openCell(term, c)}>
+                      <button class="cellbtn" aria-label="{visible(cell)}: {cellLabel(term, c, cell)}. {cell.small ? t('tl.small', { limit: SMALL_N }) : ''} {isLast(c) ? t('tl.incomplete', { year: c.label }) : ''} {t('tl.click')}" title="{cellLabel(term, c, cell)}{cell.small ? '. ' + t('tl.small', { limit: SMALL_N }) : ''}" onclick={() => openCell(term, c)}>
                         {#if plain}{num(cell.n)}<small> / {num(cell.d)}</small>{:else}{pct(cell.share)}{/if}
                       </button>
                     {:else}<span title={cellLabel(term, c, cell)}>–</span>{/if}

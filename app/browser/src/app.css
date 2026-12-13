@@ -75,6 +75,10 @@ html, body { margin: 0; }
 /* calm reading: 16px, generous line height for long abstracts */
 body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); }
 button, input, select { font: inherit; color: inherit; }
+/* every button has a visible edge and a background from the tokens (the
+   browser's own dark-theme grey fails 4.5:1 with --fg); classes below refine it */
+button { background: var(--bg-2); border: 1px solid var(--ctl); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+button:disabled { cursor: default; }
 input, select { background: var(--bg); border: 1px solid var(--ctl); border-radius: 4px; padding: 4px 8px; }
 a { color: var(--accent); }
 h1, h2, h3 { line-height: 1.3; }
@@ -85,7 +89,7 @@ main:focus { outline: none; } /* the skip link's target */
 .skip:focus { top: 8px; }
 /* text for screen readers only (the live counts line) */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-mark { background: var(--m0); color: inherit; border-radius: 2px; }
+mark { background: var(--m0); color: var(--fg); border-radius: 2px; } /* not inherited: inside a link it would be the link colour */
 small, .note { color: var(--fg-2); }
 .fail { color: var(--error); }
 .hint, .loading { color: var(--fg-2); }
@@ -115,6 +119,7 @@ small, .note { color: var(--fg-2); }
 .searchbox textarea { width: 100%; max-width: 40rem; box-sizing: border-box; font: inherit; padding: 6px 10px; resize: vertical; }
 .searchbox.big textarea { font-size: 18px; padding: 10px 14px; }
 .modeswitch { margin-bottom: 6px; }
+.consent .primary { background: var(--accent-bg); border-color: var(--accent); }
 .consent { border: 1px solid var(--accent); background: var(--accent-bg); border-radius: 6px; padding: 8px 12px; margin: 6px 0; max-width: 40rem; }
 .consent p { margin: 4px 0 8px; }
 .searchbox progress { width: 100%; max-width: 40rem; }
@@ -219,6 +224,10 @@ dialog.sheet .primary { position: sticky; bottom: 0; width: 100%; margin-top: 12
 .about { margin: 0 0 28px; }
 .about h3 { margin-bottom: 6px; }
 .scroll { overflow-x: auto; }
+/* a wide table scrolls inside its own box; the shadow on the edges and the line above say so */
+.scroll { background: linear-gradient(to right, var(--bg) 30%, transparent) 0 0 / 24px 100% no-repeat local, linear-gradient(to left, var(--bg) 30%, transparent) 100% 0 / 24px 100% no-repeat local, linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) 0 0 / 10px 100% no-repeat scroll, linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) 100% 0 / 10px 100% no-repeat scroll; }
+.scroll-hint { display: none; margin: 4px 0; font-size: 13px; }
+@media (max-width: 56rem) { .scroll-hint { display: block; } }
 dl.signals { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
 dl.signals dd, dl.signals dt { margin: 0; }
 table.covtable, table.filltable, table.trendtable { border-collapse: collapse; font-size: 14px; }
@@ -309,6 +318,7 @@ dialog.modal legend { font-weight: 600; padding: 0; }
 .scr-progress .cell { min-width: 2.4rem; padding: 2px 4px; display: flex; gap: 2px; justify-content: center; font-size: 13px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; color: var(--fg); }
 .scr-progress .cell[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 1px; font-weight: 700; }
 .scr-progress .cell b { font-weight: 700; }
+.scr-progress .cell b::after { content: attr(data-tag); } /* the tag letter is drawn, not text, so the button's name can be the number only */
 .t-i { background: var(--accent-bg) !important; }
 .t-e { text-decoration: line-through; }
 .t-m { border-style: dashed !important; }
@@ -351,7 +361,7 @@ figure.paired th, figure.paired td { padding: 2px 8px 2px 0; text-align: left; v
 figure.paired thead th { font-weight: 600; color: var(--fg-2); }
 figure.paired tbody th { white-space: nowrap; }
 figure.paired td { width: 38%; }
-.paired .bar { display: inline-block; width: 40%; min-width: 60px; height: 10px; background: var(--bg-2); border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.paired .bar { display: inline-block; width: 40%; min-width: 60px; height: 10px; background: var(--bg); outline: 1px solid var(--line); border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .paired .bar i { display: block; height: 100%; border-radius: 2px; }
 .paired .bar i.a, .paired .sw.a { background: var(--c1); }
 .paired .bar i.b, .paired .sw.b { background: var(--c2); }

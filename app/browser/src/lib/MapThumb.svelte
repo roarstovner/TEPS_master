@@ -1,4 +1,5 @@
-<!-- A small static picture of the map for the Front page: every thesis as a
+<!-- (The canvas is hidden from screen readers: the link around it carries the description.)
+     A small static picture of the map for the Front page: every thesis as a
      tiny dot in its cluster's colour, drawn once on a canvas. A click opens
      the Map lens. It is lazy: nothing is loaded until the picture is near
      the screen and the browser is idle, so the first paint is not slowed. -->
@@ -73,6 +74,6 @@
 
 <div bind:this={box} class="thumb">
   <a {href} onclick={(e) => { if (!(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); setLens('map') } }} aria-label={t('front.map')}>
-    <canvas bind:this={canvas} role="img" aria-label={t('front.mapAlt')} style:width="{W}px" style:height="{H}px"></canvas>
+    <canvas bind:this={canvas} aria-hidden="true" style:width="{W}px" style:height="{H}px"></canvas>
   </a>
 </div>

@@ -258,7 +258,8 @@
       </div>
       <p class="note">{t('trend.cov.note')} {t('trend.cov.over')}</p>
     {:else}
-      <div class="scroll">
+      <p class="note scroll-hint">{t('scroll.hint')}</p>
+      <div class="scroll" tabindex="0" role="region" aria-label={t('trend.chart')}>
         <table class="trendtable">
           <caption class="sr-only">{t('trend.chart')}</caption>
           <thead>

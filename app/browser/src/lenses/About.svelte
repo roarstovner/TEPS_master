@@ -101,7 +101,8 @@
     {:else if !table}
       <p class="loading">{t('about.cov.loading')}</p>
     {:else}
-      <div class="scroll">
+      <p class="note scroll-hint">{t('scroll.hint')}</p>
+      <div class="scroll" tabindex="0" role="region" aria-label={t('about.cov.caption')}>
         <table class="covtable">
           <caption class="sr-only">{t('about.cov.caption')}</caption>
           <thead>
@@ -163,7 +164,8 @@
       </li>
       <li>{t('about.miss.sup')}</li>
     </ul>
-    <div class="scroll">
+    <p class="note scroll-hint">{t('scroll.hint')}</p>
+    <div class="scroll" tabindex="0" role="region" aria-label={t('about.fill.caption')}>
       <table class="filltable">
         <caption>{t('about.fill.caption')}</caption>
         <thead>

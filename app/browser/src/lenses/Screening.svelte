@@ -171,7 +171,7 @@
         {#each sample as s, i (s.id)}
           <li>
             <button type="button" class="cell t-{tags[s.id]?.tag ?? 'none'}" aria-current={i === cur ? 'true' : undefined} title={s.title} aria-label={`${i + 1}: ${mark(s)}`} onclick={() => go(i)}>
-              <span>{i + 1}</span><b aria-hidden="true">{tags[s.id]?.tag ?? ''}</b>
+              <span>{i + 1}</span><b aria-hidden="true" data-tag={tags[s.id]?.tag ?? ''}></b>
             </button>
           </li>
         {/each}
