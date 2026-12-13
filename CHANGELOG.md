@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Plan: implementation issues with subissues and blocking (#40)
+- Study the emneplan browser in ../TEPS_course_content_harvest/ (#39)
+- Brainstorm: what would make a theses browser genuinely useful and cool? (#38)
 - Gjør kodebasen lettere å forstå (#30)
 - Dokumentasjon: kart over koden i README, CLAUDE.md, funksjonsnavn i methods.qmd (#36)
 - Rydd: library_requests.R ut av R/, appen leser institusjonsnavn fra CSV (#35)

@@ -1,0 +1,193 @@
+# Design: the new theses browser
+
+Chainlink #37 (plan in #40). Builds on `app/BRAINSTORM.md`. This file is the
+brief for everyone who implements a part. Read it in full before starting an
+issue, and keep it up to date when a decision changes.
+
+## Decisions (user, 2026-12-13)
+
+- **Stack:** Svelte 5 + Vite, the same as the emneplan browser in
+  `../TEPS_course_content_harvest/app/browser/`. We **copy** what fits from
+  there (no shared code across repos) and adapt it.
+- **Hosting:** a static site on GitHub Pages, public in the end. The repo is
+  public, so **deploying means publishing**. Deploying is a manual, deliberate
+  step (`npm run deploy`) that only the user runs.
+- **No language-model content in this phase.** Coding the theses (method,
+  participants, themes …) is phase two of the research project, done properly
+  with human coders. No LLM profiles, no LLM summaries, no LLM cluster labels.
+  Embeddings are used only to place theses near each other (map, "more like
+  this", meaning search), and are explained as such.
+- **Themes:** for now only what the data suggest: clusters on the map,
+  labelled with their most distinctive words. A principled theme vocabulary
+  belongs to phase two.
+- **Interface in Norwegian bokmål.** All strings live in one file so English
+  can be added later.
+- **Supervisors** are shown by name on thesis cards and can be filtered on
+  (OK while testing; revisit before going public). No overview of counts per
+  person.
+- Work happens on the branch `browser-v2`; the old Shiny app is deleted (it
+  stays in git history).
+
+## Users
+
+1. **The topic seeker:** "What do teacher students' theses say about X?"
+2. **The corpus researcher:** "What do they write about, how, and how has it
+   changed?"
+3. **The student choosing a topic:** "Has this been done? Who supervises
+   it?"
+
+## Concepts
+
+- **Selection:** search + filters. It is the whole state and lives in the URL.
+- **Lens:** a way of looking at the selection: List, Trends, Map, Compare,
+  Screening. Switching lenses keeps the selection.
+- Project words (README "Words") apply: **programme**, **signal**,
+  `"unknown"`. In the interface: "Ukjent program", and signals in plain
+  Norwegian ("emnekode", "eksamen", "Brage-samling", "emneord", "filnavn"),
+  with the code in a tooltip.
+
+## Non-negotiables (acceptance criteria for every issue)
+
+1. Ranked search with Norwegian stemming, compounds and a word-forms panel;
+   under 100 ms per keystroke.
+2. Every thesis links to NVA (and its Brage handle), shows the authors' own
+   title and abstract unchanged, and shows the signals that found it. A
+   "Feil klassifisering?" link opens a prefilled GitHub issue.
+3. Every count has its denominator. Comparisons across years or institutions
+   show coverage (theses found against DBH graduates) next to them. The last
+   year is marked incomplete. "Ukjent program" is shown, never dropped. No
+   rankings of institutions.
+4. The whole state is in the URL; each thesis has a permalink
+   (`?id=<nva id>`).
+5. Export of the selection, with a manifest and R code that rebuilds it.
+6. Works on a phone, by keyboard and with screen readers: WCAG 2.1 AA.
+7. The data version (harvest date) is shown in the header; a "Siter" box
+   gives the citation.
+8. No per-student pages, no league tables, no similarity checks between
+   students.
+
+## Layout
+
+```
+data-raw/browser_data.R      R: data/ → app/browser/public/data/ (#42)
+app/browser/
+  README.md                  how it is built and maintained (short)
+  package.json  vite.config.js  svelte.config.js  index.html
+  scripts/embed.mjs          node: embeddings, neighbours, map, clusters (#51)
+  public/data/               built files, committed (they are derived from
+                             data/nva_masters.RDS, which is in git too)
+  src/
+    main.js  App.svelte  app.css
+    data/     load.js (fetch + cache by version), url.js (state ⇄ URL),
+              filters.js, stats.js, i18n.js (nb strings)
+    search/   worker.js, text.js (tokenise, fold, stem), query.js (parse),
+              index.js (inverted index, BM25), forms.js (word forms), snippet.js
+    lenses/   Front.svelte, List.svelte, Thesis.svelte, Trends.svelte,
+              Map.svelte, Compare.svelte, Screening.svelte, About.svelte
+    lib/      small shared components (Header, FilterPanel, CheckList, …)
+    download/ bundle.js (ZIP), ris.js, bibtex.js, rebuild.R template
+```
+
+Plain, commented code. A comment at the top of each file says what it does.
+Tests (vitest) sit next to the code as `*.test.js` and cover the logic
+(search, query parsing, filters, URL state, stats, export), not the looks.
+
+## Data files (`app/browser/public/data/`, written by `data-raw/browser_data.R`)
+
+Parquet with zstd, read in the browser with hyparquet (as in the emneplan
+browser); `meta.json` is plain JSON.
+
+| File | One row per | Columns | Loaded |
+|---|---|---|---|
+| `meta.json` | – | version (harvest date + short hash of the data), built, n_theses, years, last_year_incomplete, institutions (code, label, name), programmes, signals (code, label), citation | first |
+| `theses.parquet` | thesis | id, institution, year, programme (`"unknown"` for NA), title, title_alt, language (nob/nno/eng/other), authors (`"||"`-joined), n_authors, supervisors (`"||"`), department, keywords (`"||"`), url, handle, course, signals (from `evidence`), has_abstract | first |
+| `texts.parquet` | thesis | id, abstract, abstract_alt | in the background |
+| `coverage.parquet` | institution × year | from `data/nva_coverage.csv` | with About/Trends |
+| `map.parquet` | thesis | id, x, y, cluster | Map lens (#51) |
+| `clusters.json` | cluster | id, words (top distinctive), size | Map lens (#51) |
+| `neighbours.parquet` | thesis | id, neighbours (10 ids, `"||"`) | thesis page (#51) |
+| `vectors.bin` + `vectors.json` | thesis | int8 vectors, ids, model name, scale | meaning search only (#53) |
+
+`data-raw/browser_data.R` follows the project's R style (plain tidyverse,
+short commented functions) and is run after `data-raw/nva_masters.R`.
+
+## Search (#44)
+
+- **Fields and weights:** title 3, title_alt 2, keywords 2, abstract 1,
+  abstract_alt 1.
+- **Tokens:** lower case, letters and digits (æøå kept), Snowball Norwegian
+  stem for matching inflections (bokmål; check the nynorsk forms -inga,
+  -ane, -ar in tests).
+- **Query syntax** (as close to the emneplan browser as makes sense):
+  words AND by default, `OR`, `-word`, `"phrase"`, `word*`. Help text under
+  the box.
+- **Word forms panel:** for each term, the corpus word forms it matches, in
+  two groups: inflections (same stem) and compounds (forms that contain the
+  term, for terms of 5 letters or more). Each group shows counts, and each
+  form can be unticked; the unticked forms go in the URL. A thesis matches a
+  term if it contains any ticked form.
+- **Ranking:** BM25 over the ticked forms, with field weights. Ties broken by
+  year (newest first). The sort can be changed to year or title.
+- **Snippets:** the best sentence or two from the abstract, with hits marked.
+- Runs in a web worker; the index is built from `texts.parquet` on load
+  (show "Bygger søkeindeks …" until it's ready; titles can be searched first).
+- Meaning search (#53) is a separate toggle, "Søk på betydning", which
+  uses the vectors.
+
+## Lenses
+
+- **Front (bare URL):** a big search box ("Hva skriver lærerstudentene
+  om?"), one honest sentence about the data (N theses, years, institutions,
+  "omtrent X % av kandidatene", link to About), example searches, a random
+  thesis, a small map, and the voices wall (#56).
+- **List:** cards (title, authors, institution, programme, year, snippet,
+  supervisors), counts line "N av M oppgaver", sort, and filters at the side
+  (bottom sheet on a phone).
+- **Thesis (`?id=`):** everything about one thesis, both abstracts, links,
+  signals in plain words, "more like this" (#53), permalink, "Siter",
+  "Feil klassifisering?".
+- **Trends:** the share of the selection per year (matching / all theses in
+  the same filters), lines by programme or institution (at most 8), coverage
+  bars below, last year marked incomplete. Clicking sets the filter and
+  opens the List.
+- **Map:** every thesis as a dot (canvas), coloured by cluster, programme,
+  year or institution. The selection is lit up and the rest greyed. Hover
+  shows the title, click opens the thesis, and a lasso sets the selection
+  (the polygon goes in the URL). Cluster words sit at the centroids. Play the
+  years.
+- **Compare:** the selection A against B (B = the rest, or a second search):
+  counts by year and programme, and distinctive words (smoothed log ratio).
+- **Screening:** a seeded random sample of N hits (seed in the URL), tagged
+  i/e/m (inkluder/ekskluder/kanskje) with the keyboard, giving the precision
+  with a confidence interval; tags kept in localStorage, CSV export.
+- **About:** what the data are, how they were found (signals), coverage per
+  institution and year as a chart, what is missing, how to cite, the data
+  version, a link to `methods.qmd` on GitHub.
+
+## Export (#49)
+
+A ZIP with `oppgaver.csv` (UTF-8 with BOM) or `.parquet`, `manifest.json`
+(query, filters, ticked/unticked forms, data version, link to the view,
+time), `variabler.csv` (column descriptions), and `rebuild.R`. `rebuild.R`
+reads `data/nva_masters.RDS` from GitHub and keeps the exported ids; it also
+contains the filters as a commented dplyr pipeline. Also RIS and BibTeX for
+reference managers, and a QDA export (one .txt per thesis plus a
+classification sheet).
+
+## Design language
+
+Copy the palette, tokens and light/dark themes from the emneplan browser
+(`src/app.css`) and the i18n pattern; keep its accessibility rules (focus
+rings, a skip link, 3:1 contrast in graphics, native dialogs, a live counts
+line). Charts are hand-built SVG, as there; the map uses canvas. Calm and
+readable: generous line height for abstracts, and no dashboard clutter.
+
+## Working rules for helpers
+
+- One chainlink issue at a time, on the branch `browser-v2`. Read this file
+  and the issue. Run `npm test` (and the R tests if R changed) before
+  committing. One commit per issue, with a message that names the issue.
+- R changes follow `CLAUDE.md` (the pipeline rules, decision log in
+  `methods.qmd`).
+- Don't deploy, push, or install anything outside `app/browser/node_modules`.
+- Report what you did, what you left out, and anything the user must decide.
