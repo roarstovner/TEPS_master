@@ -8,6 +8,7 @@
 const STRINGS = {
   nb: {
     'app.title': 'Masteroppgaver fra lærerutdanningene',
+    'list.skipFilters': 'Hopp over filtrene til oppgavene',
     'app.skip': 'Hopp til innholdet',
     'app.version': 'Data: versjon {version}',
     'app.nav': 'Visninger',
@@ -78,6 +79,7 @@ const STRINGS = {
     'list.showing': 'Viser {shown} av {n}',
     'list.more': 'Vis flere',
     'list.formsSummary': '{term}: {n} former',
+    'shortcuts.on': 'Snarveier med én tast',
     'list.keys': 'Tastatur: / søker, j og k flytter mellom oppgavene, Enter åpner, Esc lukker oppgaven.',
     'list.supervisors': 'Veiledere: ',
     'list.filterSupervisor': 'Vis oppgaver med veileder {name}',

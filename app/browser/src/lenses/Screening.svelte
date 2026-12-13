@@ -9,7 +9,8 @@
 <script>
   import { t, num } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
-  import { app, view, setLens, hrefFor } from '../data/state.svelte.js'
+  import { app, view, ui, setLens, hrefFor } from '../data/state.svelte.js'
+  import ShortcutsToggle from '../lib/ShortcutsToggle.svelte'
   import { highlight } from '../search/snippet.js'
   import ActiveFilters from '../lib/ActiveFilters.svelte'
   import Marked from '../lib/Marked.svelte'
@@ -79,7 +80,7 @@
   const go = (i) => (cur = Math.max(0, Math.min(i, sample.length - 1)))
 
   function keys(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (!ui.shortcuts || e.ctrlKey || e.metaKey || e.altKey) return
     const tg = e.target?.tagName
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tg) || e.target?.isContentEditable) return
     if (document.querySelector('dialog[open]')) return
@@ -210,7 +211,7 @@
           <button type="button" onclick={() => go(cur - 1)} disabled={cur === 0}>← {t('screen.prev')}</button>
           <button type="button" onclick={() => go(cur + 1)} disabled={cur >= sample.length - 1}>{t('screen.next')} →</button>
         </p>
-        <p class="note">{t('screen.keys')}</p>
+        <p class="note">{t('screen.keys')} <ShortcutsToggle /></p>
       </article>
     {/if}
 

@@ -39,7 +39,25 @@ export const app = $state(decodeState(typeof location === 'undefined' ? '' : loc
  *  ("Vis flere") and for which selection, so that going to a thesis and back
  *  keeps it, and a new selection starts again at the first page. */
 export const PAGE = 50
-export const ui = $state({ shown: PAGE, key: '', scroll: 0, download: false }) // download: the download dialog is open
+export const ui = $state({ shown: PAGE, key: '', scroll: 0, download: false, shortcuts: readShortcuts() }) // download: the download dialog is open; shortcuts: the one-key shortcuts are on
+
+/** One-key shortcuts (/ j k in the List, i e m in Utvalg) can be switched off
+ *  (WCAG 2.1.4); the choice is kept in this browser only. */
+function readShortcuts() {
+  try {
+    return localStorage.getItem('teps-shortcuts') !== 'off'
+  } catch {
+    return true
+  }
+}
+export function setShortcuts(on) {
+  ui.shortcuts = on
+  try {
+    localStorage.setItem('teps-shortcuts', on ? 'on' : 'off')
+  } catch {
+    // storage blocked: the choice lasts until the page is closed
+  }
+}
 
 /** Replace the whole state (used for back/forward). */
 function applyState(s) {

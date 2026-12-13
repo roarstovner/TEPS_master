@@ -21,6 +21,7 @@
   import FilterPanel from '../lib/FilterPanel.svelte'
   import ActiveFilters from '../lib/ActiveFilters.svelte'
   import DownloadButton from '../lib/DownloadButton.svelte'
+  import ShortcutsToggle from '../lib/ShortcutsToggle.svelte'
 
   // a new selection starts again at the first page (not when coming back
   // from a thesis: the key is the same then)
@@ -69,6 +70,13 @@
   let dialog = $state()
   const nFilters = $derived(filterCount())
 
+  /** The link before the filters: on to the cards (the sidebar has about 40 tab stops). */
+  function skipFilters(e) {
+    e.preventDefault()
+    const first = document.querySelector('.thesis-list .title')
+    ;(first ?? document.getElementById('results'))?.focus()
+  }
+
   /** Show 50 more cards and put the keyboard focus on the first new one. */
   async function more() {
     const first = ui.shown
@@ -80,7 +88,7 @@
   /** j and k move the focus between the cards (the title link takes it);
    *  `/` focuses the search box. Ignored while typing in a field. */
   function keys(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (!ui.shortcuts || e.ctrlKey || e.metaKey || e.altKey) return
     const tag = e.target?.tagName
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || e.target?.isContentEditable) return
     if (e.key === '/') {
@@ -118,6 +126,7 @@
 
 <div class="list-layout" class:wide={media.wide}>
   {#if media.wide}
+    <a class="skip-inline" href="#results" onclick={skipFilters}>{t('list.skipFilters')}</a>
     <aside class="sidebar" aria-label={t('filter.heading')}>{@render panel()}</aside>
   {:else}
     <dialog bind:this={dialog} class="sheet" aria-label={t('filter.heading')}>
@@ -126,7 +135,7 @@
     </dialog>
   {/if}
 
-  <div class="list-main">
+  <div class="list-main" id="results" tabindex="-1">
     <div class="list-bar">
       <p class="note" title={isMeaning ? t('meaning.time', { embed: Math.round(meaning.ms.embed), rank: Math.round(meaning.ms.rank) }) : time}>{view.counts}</p>
       <label>
@@ -154,7 +163,7 @@
           {@const texts = data.texts?.get(th.id)}
           {@const snip = texts ? snippet(texts.abstract, texts.abstract_alt, view.marker) : null}
           <li>
-            <a class="title" href={href(th.id)} onclick={(e) => open(e, th.id)}><Marked segments={highlight(th.title, view.marker)} /></a>
+            <a class="title" data-id={th.id} href={href(th.id)} onclick={(e) => open(e, th.id)}><Marked segments={highlight(th.title, view.marker)} /></a>
             {#if th.authors.length}<div class="authors">{th.authors.join(', ')}</div>{/if}
             <div class="meta">{label(th.institution)} · {programme(th.programme)} · {th.year}{#if isMeaning && meaning.scores}
                 <span class="sim" title={t('meaning.simTitle', { cos: decimal(sim(th)) })}><span class="bar" aria-hidden="true"><i style="width: {Math.round(barWidth(sim(th), range[0], range[1]) * 100)}%"></i></span>{t('meaning.sim')} {decimal(sim(th))}</span>
@@ -176,7 +185,7 @@
         {t('list.showing', { shown: num(shown.length), n: num(view.hits.length) })}
         {#if shown.length < view.hits.length}<button type="button" onclick={more}>{t('list.more')}</button>{/if}
       </p>
-      <p class="note keys">{t('list.keys')}</p>
+      <p class="note keys">{t('list.keys')} <ShortcutsToggle /></p>
     {/if}
   </div>
 </div>

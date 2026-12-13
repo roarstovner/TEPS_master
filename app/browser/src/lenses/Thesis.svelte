@@ -22,6 +22,11 @@
   const ISSUES = 'https://github.com/roarstovner/TEPS_master/issues/new'
 
   const th = $derived(data.theses.find((x) => x.id === app.id))
+  // keyboard and screen-reader users: the page changed, so focus moves to its heading
+  let heading = $state()
+  $effect(() => {
+    if (heading) heading.focus({ preventScroll: true })
+  })
   const texts = $derived(data.texts?.get(app.id))
   const inst = $derived(data.meta?.institutions.find((i) => i.code === th?.institution))
   const programme = $derived(th?.programme === 'unknown' ? t('programme.unknown') : th?.programme)
@@ -124,7 +129,7 @@
 
 {#if th}
   <article class="thesis">
-    <h2><Marked segments={highlight(th.title, view.marker)} /></h2>
+    <h2 tabindex="-1" bind:this={heading}><Marked segments={highlight(th.title, view.marker)} /></h2>
     {#if th.title_alt}<p class="alt-title"><span class="note">{t('thesis.altTitle')}:</span> <Marked segments={highlight(th.title_alt, view.marker)} /></p>{/if}
 
     <dl class="facts">
