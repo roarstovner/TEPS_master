@@ -1,21 +1,10 @@
 // References for reference managers (Zotero, EndNote, Mendeley, JabRef):
-// RIS and BibTeX. Authors are stored as "Fornavn Etternavn", so the last word
-// is taken as the surname, as in data/cite.js (a double surname such as
-// "Berg Hansen" ends up as "Hansen, ... Berg"; there is no way to tell).
-//
-// `institutionName` is a function: institution code -> full name.
+// RIS and BibTeX. Names are read by data/names.js, the same parser as the
+// citation in data/cite.js (a comma means surname first).
+import { splitName } from '../data/names.js'
+export { splitName }
 
-/** "Anne Berg Hansen" -> { last: "Hansen", first: "Anne Berg" }. Some names
- *  in NVA are already "Hansen, Anne Berg": a comma means surname first. */
-export function splitName(full) {
-  if (String(full).includes(',')) {
-    const [last, ...rest] = String(full).split(',')
-    return { last: last.trim(), first: rest.join(',').trim() }
-  }
-  const words = String(full).trim().split(/\s+/).filter(Boolean)
-  if (words.length < 2) return { last: words[0] ?? '', first: '' }
-  return { last: words[words.length - 1], first: words.slice(0, -1).join(' ') }
-}
+// `institutionName` is a function: institution code -> full name.
 
 /** "Hansen, Anne Berg" (just the surname when there is no first name). */
 const lastFirst = (full) => {

@@ -296,8 +296,9 @@ dplyr pipeline; the text search is the browser's, so only the id list
 reproduces the selection exactly.
 
 Files: `download/csv.js` (CSV + reader), `columns.js` (columns and rows),
-`refs.js` (RIS, BibTeX; a name with a comma is taken as "Etternavn, Fornavn",
-otherwise the last word is the surname), `manifest.js`, `rebuild.js`,
+`refs.js` (RIS, BibTeX; names are read by `data/names.js`, shared with the
+citation: a comma means "Etternavn, Fornavn", otherwise the last word, with
+particles such as "van der", is the surname), `manifest.js`, `rebuild.js`,
 `bundle.js`, `save.js` (the formats list and the browser download). The
 thesis page has "Last ned referanse (RIS)" and "(BibTeX)" next to "Siter". Tests:
 `download/download.test.js`.

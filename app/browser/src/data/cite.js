@@ -1,20 +1,17 @@
+import { splitName, initials } from './names.js'
+
 // A citation of one thesis in the style of APA 7, for the "Siter" box on the
-// thesis page. Authors are stored as "Fornavn Etternavn" (the last word is
-// taken as the surname), and the citation wants "Etternavn, F.".
+// thesis page. Authors are stored as "Fornavn Etternavn" or "Etternavn, Fornavn"
+// (data/names.js reads both), and the citation wants "Etternavn, F.".
 //   Etternavn, F., & Etternavn, G. (2023). *Tittel* [Masteroppgave, NTNU]. NVA. url
 // citeParts gives the pieces [{ text, italic }] for showing (the title in
 // italics); citeText is the same as plain text for copying.
 
-/** "Anne-Marie Berg Hansen" -> "Hansen, A.-M. B."; a single word stays as it is. */
+/** "Anne-Marie Berg Hansen" or "Hansen, Anne-Marie Berg" -> "Hansen, A.-M. B.";
+ *  a single word stays as it is. */
 export function authorName(full) {
-  const words = String(full).trim().split(/\s+/).filter(Boolean)
-  if (words.length < 2) return words[0] ?? ''
-  const last = words[words.length - 1]
-  const initials = words
-    .slice(0, -1)
-    .map((w) => w.split('-').filter(Boolean).map((p) => p[0].toUpperCase() + '.').join('-'))
-    .join(' ')
-  return `${last}, ${initials}`
+  const { last, first } = splitName(full)
+  return first ? `${last}, ${initials(first)}` : last
 }
 
 /** The author list: "A", "A, & B", "A, B, & C" (APA lists up to 20; more
