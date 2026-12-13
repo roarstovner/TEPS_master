@@ -234,8 +234,9 @@ has arrived.
   there, with a dynamic `import()`, so it is a separate chunk (546 kB) that is
   fetched only when meaning search is switched on. The ONNX runtime's wasm
   (14 MB) is served from this site (`?url` imports in the worker), not from a
-  CDN. Build also emits an unused 27 MB `asyncify` wasm into `dist/assets/`
-  (transformers.js refers to it); it is never fetched.
+  CDN. transformers.js also refers to an unused 27 MB `asyncify` wasm; a
+  small plugin in `vite.config.js` leaves it out of `dist/` (dist is 24 MB,
+  not 49 MB).
 - **Download:** the first time, the box shows what happens and asks (model
   118 MB + tokenizer 17 MB = about 135 MB, from Hugging Face, plus the 14 MB
   wasm from this site). The browser keeps it (Cache API; a flag in
@@ -243,9 +244,10 @@ has arrived.
   from cache about 1 s; the first time 15 s on a fast line.
 - **Ranking:** `meaning/rank.js`: `scoreAll` (int8 dot products, 7 000 x 384
   in about 5 ms) gives the cosine to every thesis, `meaning.scores`. In
-  `view.hits` (state.svelte.js) the filters come first, then `topN` takes the
+  `view.ranked` (state.svelte.js) `topN` takes the
   N (50, 100 or 200; `n=`) most similar, in similarity order, so every lens
-  works as usual. `view.ranked` is all theses (facet counts are over all);
+  works as usual. The filters then narrow these N, as they narrow keyword
+  hits, so facet counts and the Map's cluster list count the same N;
   the keyword worker gets an empty query. The search runs 0.5 s after the last
   keystroke.
 - **List:** no word-forms panel, no highlight; each card has a small bar and
