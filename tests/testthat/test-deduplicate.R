@@ -31,3 +31,18 @@ test_that("author_key() sees 'First Last' and 'Last, First' as one person", {
   expect_equal(author_key("Ola Nordmann"), author_key("Nordmann, Ola"))
   expect_false(author_key("Ola Nordmann") == author_key("Kari Nordmann"))
 })
+
+test_that("a group thesis keeps the supervisors, units and keywords of all its records once", {
+  nva <- tibble::tibble(
+    nva_id = c("r1", "r2"), institution_short = "x", year = 2024L,
+    title = "Lesing", authors = c("Ola Nordmann", "Kari Hansen"), n_authors = 1L,
+    teacher_ed = TRUE, created = c("2024-06-01", "2024-06-02"),
+    contributors = c("Ola Nordmann [Creator]||Eva Berg [Supervisor]", "Kari Hansen [Creator]||Eva Berg [Supervisor]"),
+    creator_affiliations = c("1=Institutt A", "2=Institutt B"),
+    tags = c("lesing", NA)
+  )
+  out <- nva_deduplicate(nva)
+  expect_equal(out$contributors, "Ola Nordmann [Creator]||Eva Berg [Supervisor]||Kari Hansen [Creator]")
+  expect_equal(out$creator_affiliations, "1=Institutt A||2=Institutt B")
+  expect_equal(out$tags, "lesing")
+})

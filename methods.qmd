@@ -118,7 +118,9 @@ education.
 
 **Output.** `data/nva_masters.RDS`: `id` (NVA identifier), `institution`,
 `year`, `programme`, `title`, `title_alt`, `abstract`, `abstract_alt`,
-`language`, `authors` ("A||B"), `n_authors`, `url` (NVA landing page,
+`language`, `authors` ("A||B"), `n_authors`, `supervisors` ("A||B"),
+`department` (unit names of the authors, "A||B"), `keywords` ("A||B"),
+`url` (NVA landing page,
 `https://nva.sikt.no/registration/<id>`), `handle`, `course`, `evidence`.
 There is no link to the PDF: NVA gives file links only as signed
 addresses that expire within minutes, and the harvest does not keep file
@@ -248,6 +250,26 @@ Before, the tie went to the label that sorted first, which was "level
 unknown" (coded "GLU"); the change came with renaming that code. The rule
 follows the general one that a concrete level beats "level unknown". No
 exam group has such a tie in the current data, so the data did not change.
+
+### 2026-12-13 — Supervisors, department and keywords in the output
+
+`data/nva_masters.RDS` gets three columns that the harvest already had:
+`supervisors` (contributors with the role Supervisor), `department` (the
+name of the unit the authors are affiliated with, without NVA's code) and
+`keywords` (NVA's tags, without empty values and repeats). All are
+"A||B" strings, `NA` when NVA has none. For a group thesis the values of
+all its records are joined without repeats. The theses browser shows
+supervisors on its cards and filters on them; the department hints at
+the subject, and the keywords help the search. The columns do not enter
+any rule: the same 6 986 theses are included and `data/nva_coverage.csv`
+is unchanged.
+
+The columns are as complete as NVA's records. Share of theses with a
+value: supervisors 69 %, department 86 %, keywords 21 %. Supervisors are
+missing nearly everywhere at HVL (2 %), INN, NLA and MF (NVA's records
+for them have none), and partly at Nord (28 %), HiOF (47 %) and UiO
+(52 %). Keywords are mostly missing outside Volda, HVL and UiT (about
+70-90 %).
 
 ## Known limitations (as of 2026-12-10)
 

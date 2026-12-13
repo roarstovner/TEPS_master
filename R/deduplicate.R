@@ -25,10 +25,19 @@ union_authors <- function(authors) {
   paste(authors[!duplicated(author_key(authors))], collapse = "||")
 }
 
+# Several "A||B" strings as one string with every value once; NA if there
+# are none. Used for supervisors, units and keywords of a group thesis.
+union_values <- function(x) {
+  values <- unlist(strsplit(x[!is.na(x)], "||", fixed = TRUE))
+  values <- unique(values[values != ""])
+  if (length(values)) paste(values, collapse = "||") else NA_character_
+}
+
 # The student-thesis integration makes one NVA record per student for a group
 # thesis, all with the same title. Merge records with the same institution,
 # year and normalised title into one: all authors, n_authors recomputed, and
-# the other fields from the first record (teacher-ed records first, then the
+# supervisors (contributors), units and keywords joined without repeats, the
+# other fields from the first record (teacher-ed records first, then the
 # oldest). Placeholder titles never merge.
 nva_deduplicate <- function(nva) {
   nva <- nva |>
@@ -45,9 +54,14 @@ nva_deduplicate <- function(nva) {
     filter(!is.na(authors)) |>
     summarise(authors = union_authors(authors), .by = group)
 
+  # Contributors, creator affiliations and tags of all records of the group.
+  joined <- nva |>
+    summarise(across(any_of(c("contributors", "creator_affiliations", "tags")), union_values), .by = group)
+
   nva |>
     distinct(group, .keep_all = TRUE) |>
-    select(-authors) |>
+    select(-authors, -any_of(names(joined)[-1])) |>
+    left_join(joined, by = "group") |>
     left_join(authors, by = "group") |>
     mutate(n_authors = if_else(is.na(authors), NA_integer_, str_count(authors, fixed("||")) + 1L)) |>
     select(-title_key, -group)

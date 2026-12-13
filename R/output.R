@@ -7,12 +7,37 @@ nva_masters_columns <- c(
   id = "character", institution = "character", year = "integer",
   programme = "character", title = "character", title_alt = "character",
   abstract = "character", abstract_alt = "character", language = "character",
-  authors = "character", n_authors = "integer", url = "character",
+  authors = "character", n_authors = "integer", supervisors = "character", department = "character",
+  keywords = "character", url = "character",
   handle = "character", course = "character", evidence = "character"
 )
 
+# The names of the contributors with one role, from NVA's "Name [Role]"
+# strings joined with "||"; NA if there are none.
+contributors_with_role <- function(contributors, role) {
+  map_chr(str_split(contributors, fixed("||")), \(parts) {
+    hit <- parts[!is.na(parts) & str_detect(parts, fixed(paste0(" [", role, "]")))]
+    if (length(hit)) paste(str_remove(hit, " \\[[^]]*\\]$"), collapse = "||") else NA_character_
+  })
+}
+
+# The unit names of "code=Name" strings joined with "||": the code is dropped
+# and each name kept once. NA if there are none.
+unit_names <- function(affiliations) {
+  map_chr(str_split(affiliations, fixed("||")), \(parts) {
+    names <- unique(str_trim(str_remove(parts, "^[^=]*=")))
+    names <- names[!is.na(names) & names != ""]
+    if (length(names)) paste(names, collapse = "||") else NA_character_
+  })
+}
+
+# The keywords (NVA tags) without empty strings and repeats, joined with "||".
+clean_keywords <- function(tags) map_chr(tags, union_values)
+
 # The teacher-ed theses of a classified, deduplicated nva, in the columns of
 # nva_masters_columns. programme is NA when the level is not known.
+# supervisors are the contributors with role Supervisor, department the unit
+# names of the authors' affiliations (without code), keywords the NVA tags.
 # handle is "11250/3155233" (several joined with "||"); url is NVA's landing page.
 nva_masters_table <- function(nva) {
   nva |>
@@ -29,6 +54,9 @@ nva_masters_table <- function(nva) {
       language,
       authors,
       n_authors,
+      supervisors = contributors_with_role(contributors, "Supervisor"),
+      department = unit_names(creator_affiliations),
+      keywords = clean_keywords(tags),
       url = paste0("https://nva.sikt.no/registration/", nva_id),
       handle = map_chr(str_extract_all(handle, "\\d+/\\d+"), \(h) if (length(h)) paste(h, collapse = "||") else NA_character_),
       course,
