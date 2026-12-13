@@ -73,3 +73,4 @@ write_json(meta, file.path(out_dir, "meta.json"), auto_unbox = TRUE, pretty = TR
 files <- list.files(out_dir, full.names = TRUE)
 cat("Version", version, " theses:", nrow(theses), "\n")
 print(tibble::tibble(file = basename(files), kB = round(file.size(files) / 1024, 1)))
+cat("Then run `npm run embed` in app/browser (vectors, map, clusters).\n")

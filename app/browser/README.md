@@ -24,6 +24,21 @@ Rscript data-raw/nva_masters.R   # harvest and classify -> data/
 Rscript data-raw/browser_data.R  # data/ -> app/browser/public/data/
 ```
 
+```sh
+npm run embed    # in app/browser: vectors, neighbours, map, clusters (#51)
+```
+
+`scripts/embed.mjs` turns each thesis into a meaning vector with a small
+multilingual model (`multilingual-e5-small`, downloaded once from Hugging
+Face) and writes `vectors.bin/json`, `neighbours.parquet`, `map.parquet`
+and `clusters.json` to `public/data/`. Run it after `browser_data.R` has
+changed the theses or texts. First run about 15 minutes (the vectors are
+cached in `scripts/.cache/`, git-ignored); later runs embed only new or
+changed theses and take about a minute. The map and clusters are seeded, so
+the same data give the same result. The cluster words are automatic
+(distinctive words, no generated text). Tests of its helpers:
+`scripts/embed-helpers.test.js`.
+
 `public/data/` is committed (see DESIGN.md, "Data files"). The app reads
 `meta.json` first; its `version` keys the browser cache.
 

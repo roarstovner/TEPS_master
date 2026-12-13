@@ -1,0 +1,14 @@
+{
+ "model": "Xenova/multilingual-e5-small",
+ "dtype": "q8",
+ "dims": 384,
+ "scale": 0.001500083470907737,
+ "pooling": "mean",
+ "normalize": true,
+ "max_tokens": 512,
+ "prefix_query": "query: ",
+ "prefix_passage": "passage: ",
+ "n": 6986,
+ "ids_hash": "2923b531dad50564c1cd2094a6905bc6",
+ "ids_hash_note": "md5 of the ids joined by newline, in theses.parquet order"
+}

@@ -7,5 +7,5 @@ export default defineConfig({
   base: './',
   plugins: [svelte()],
   worker: { format: 'es' }, // the search worker (#44) is an ES module
-  test: { include: ['src/**/*.test.js'] },
+  test: { include: ['src/**/*.test.js', 'scripts/**/*.test.js'] },
 })

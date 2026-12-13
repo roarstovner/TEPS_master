@@ -1,2 +1,5 @@
 node_modules
 dist
+
+# embedding cache (scripts/embed.mjs)
+scripts/.cache/
