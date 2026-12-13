@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { seededRandom, quantScale, quantize, dequantize, topK, ctfidf, kmeans } from './embed-helpers.mjs'
+import { seededRandom, quantScale, quantize, dequantize, topK, ctfidf, kmeans, centreByGroup, nearestTo, weightedPosition, packNeighbours, unpackNeighbours } from './embed-helpers.mjs'
 
 describe('seededRandom', () => {
   it('repeats for the same seed and differs for another', () => {
@@ -47,5 +47,50 @@ describe('kmeans', () => {
     const l = kmeans(pts, 2, seededRandom(1))
     expect(l[0]).toBe(l[1]); expect(l[3]).toBe(l[4]); expect(l[0]).not.toBe(l[3])
     expect(kmeans(pts, 2, seededRandom(1))).toEqual(l)
+  })
+})
+
+describe('centreByGroup', () => {
+  it('puts group means on top of each other and keeps length 1', () => {
+    // two groups offset in the first dimension, same spread otherwise
+    const rows = [[1, 0.1], [1, -0.1], [0, 0.1], [0, -0.1]]
+    const flat = Float32Array.from(rows.flat())
+    const { flat: out, means } = centreByGroup(flat, 2, ['a', 'a', 'b', 'b'], [true, true, true, true])
+    expect(means.a[0]).toBeCloseTo(1)
+    expect(means.b[0]).toBeCloseTo(0)
+    // after centring, both groups have the same mean direction
+    const mean = (r) => [(out[r[0] * 2] + out[r[1] * 2]) / 2, (out[r[0] * 2 + 1] + out[r[1] * 2 + 1]) / 2]
+    expect(mean([0, 1])[0]).toBeCloseTo(mean([2, 3])[0], 5)
+    for (let i = 0; i < 4; i++) expect(Math.hypot(out[i * 2], out[i * 2 + 1])).toBeCloseTo(1)
+  })
+  it('takes the means from fitted rows only, but moves all rows', () => {
+    const flat = Float32Array.from([1, 0, 0, 1, 1, 1])
+    const { means } = centreByGroup(flat, 2, ['a', 'a', 'a'], [true, true, false])
+    expect(Array.from(means.a)).toEqual([0.5, 0.5])
+  })
+})
+
+describe('placing title-only theses', () => {
+  it('finds the nearest allowed rows and ignores the others', () => {
+    const flat = Float32Array.from([1, 0, 0.9, 0.1, 0, 1, 1, 0])
+    const got = nearestTo([1, 0], flat, 2, [true, true, true, false], 2)
+    expect(got.map((g) => g.index)).toEqual([0, 1])
+  })
+  it('weights the closest neighbour most', () => {
+    const [px] = weightedPosition([{ index: 0, score: 0.9 }, { index: 1, score: 0.5 }], [0, 1], [0, 0])
+    expect(px).toBeLessThan(0.01)
+    const [mid] = weightedPosition([{ index: 0, score: 0.8 }, { index: 1, score: 0.8 }], [0, 1], [0, 0])
+    expect(mid).toBeCloseTo(0.5)
+  })
+})
+
+describe('neighbours.bin', () => {
+  it('packs and unpacks indices and scores, padding short lists', () => {
+    const lists = [[{ index: 1, score: 0.8 }, { index: 2, score: 0.5 }], [{ index: 0, score: 1 }]]
+    const bytes = packNeighbours(lists, 3)
+    expect(bytes.length).toBe(2 * 3 * 3)
+    const { indices, scores } = unpackNeighbours(bytes, 2, 3)
+    expect(Array.from(indices)).toEqual([1, 2, 0, 0, 1, 1])
+    expect(Array.from(scores)).toEqual([204, 128, 0, 255, 0, 0])
   })
 })

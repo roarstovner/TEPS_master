@@ -30,7 +30,7 @@ npm run embed    # in app/browser: vectors, neighbours, map, clusters (#51)
 
 `scripts/embed.mjs` turns each thesis into a meaning vector with a small
 multilingual model (`multilingual-e5-small`, downloaded once from Hugging
-Face) and writes `vectors.bin/json`, `neighbours.parquet`, `map.parquet`
+Face) and writes `vectors.bin/json`, `neighbours.bin/json`, `map.parquet`
 and `clusters.json` to `public/data/`. Run it after `browser_data.R` has
 changed the theses or texts. First run about 15 minutes (the vectors are
 cached in `scripts/.cache/`, git-ignored); later runs embed only new or

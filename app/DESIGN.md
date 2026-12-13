@@ -104,10 +104,10 @@ browser); `meta.json` is plain JSON.
 | `theses.parquet` | thesis | id, institution, year, programme (`"unknown"` for NA), title, title_alt, language (nob/nno/eng/other), authors (`"||"`-joined), n_authors, supervisors (`"||"`), department, keywords (`"||"`), url, handle, course, signals (from `evidence`), has_abstract | first |
 | `texts.parquet` | thesis | id, abstract, abstract_alt | in the background |
 | `coverage.parquet` | institution × year | from `data/nva_coverage.csv` | with About/Trends |
-| `map.parquet` | thesis | id, x, y, cluster | Map lens (#51) |
+| `map.parquet` | thesis | id, x, y, cluster (-1 = no abstract, placed by title) | Map lens (#51, #52) |
 | `clusters.json` | cluster | id, words (top distinctive), size | Map lens (#51) |
-| `neighbours.parquet` | thesis | id, neighbours (10 ids, `"||"`) | thesis page (#51) |
-| `vectors.bin` + `vectors.json` | thesis | int8 vectors, ids, model name, scale | meaning search only (#53) |
+| `neighbours.bin` + `neighbours.json` | thesis | 10 neighbours per thesis in `theses.parquet` order: Uint16 row numbers, then Uint8 scores (cosine × 255); layout in the json | thesis page (#53) |
+| `vectors.bin` + `vectors.json` | thesis | raw (not language-centred) int8 vectors, ids hash, model name, scale | meaning search only (#53) |
 
 `data-raw/browser_data.R` follows the project's R style (plain tidyverse,
 short commented functions) and is run after `data-raw/nva_masters.R`.

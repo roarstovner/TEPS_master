@@ -144,3 +144,105 @@ export function kmeans(points, k, rand, iterations = 100) {
   }
   return label
 }
+
+/** Language mean-centring. The model puts texts of one language near each
+ *  other, whatever they are about, so English theses form their own island.
+ *  For each group (e.g. "no", "eng", "other") this subtracts the group's mean
+ *  vector, adds back the global mean, and makes the length 1 again, so the
+ *  groups lie on top of each other and topic decides who is near. The means
+ *  are taken over the rows where `fit[i]` is true (theses with an abstract:
+ *  title-only vectors are different in kind and would skew them), and applied
+ *  to all rows. `flat`: Float32Array of n rows of `dims`; `groups`: a label
+ *  per row. Returns { flat: new Float32Array, means: { group: Float32Array },
+ *  global: Float32Array }. */
+export function centreByGroup(flat, dims, groups, fit) {
+  const n = groups.length
+  const sum = new Map()
+  const cnt = new Map()
+  const total = new Float64Array(dims)
+  let nTotal = 0
+  for (let i = 0; i < n; i++) {
+    if (!fit[i]) continue
+    if (!sum.has(groups[i])) { sum.set(groups[i], new Float64Array(dims)); cnt.set(groups[i], 0) }
+    const s = sum.get(groups[i])
+    for (let d = 0; d < dims; d++) { s[d] += flat[i * dims + d]; total[d] += flat[i * dims + d] }
+    cnt.set(groups[i], cnt.get(groups[i]) + 1)
+    nTotal++
+  }
+  const global = Float32Array.from(total, (x) => x / nTotal)
+  const means = {}
+  for (const [g, s] of sum) means[g] = Float32Array.from(s, (x) => x / cnt.get(g))
+  const out = new Float32Array(flat.length)
+  for (let i = 0; i < n; i++) {
+    const m = means[groups[i]] // a group without fitted rows is only shifted by nothing
+    let len = 0
+    for (let d = 0; d < dims; d++) {
+      const v = flat[i * dims + d] - (m ? m[d] - global[d] : 0)
+      out[i * dims + d] = v
+      len += v * v
+    }
+    len = Math.sqrt(len) || 1
+    for (let d = 0; d < dims; d++) out[i * dims + d] /= len
+  }
+  return { flat: out, means, global }
+}
+
+/** The k rows of `flat` (n rows of `dims`) most similar to the vector `v`
+ *  by dot product, among the rows where `allowed[j]` is true. Returns
+ *  [{ index, score }] best first. */
+export function nearestTo(v, flat, dims, allowed, k) {
+  const best = []
+  const n = allowed.length
+  for (let j = 0; j < n; j++) {
+    if (!allowed[j]) continue
+    let s = 0
+    for (let d = 0; d < dims; d++) s += v[d] * flat[j * dims + d]
+    if (best.length < k || s > best[best.length - 1].score) {
+      let p = best.length
+      while (p > 0 && best[p - 1].score < s) p--
+      best.splice(p, 0, { index: j, score: s })
+      if (best.length > k) best.pop()
+    }
+  }
+  return best
+}
+
+/** A position between neighbours: the mean of their [x, y], each weighted by
+ *  exp(sharpness * (score - best score)), so the most similar count most. */
+export function weightedPosition(nbrs, x, y, sharpness = 20) {
+  const top = Math.max(...nbrs.map((b) => b.score))
+  let w = 0, px = 0, py = 0
+  for (const b of nbrs) {
+    const wt = Math.exp(sharpness * (b.score - top))
+    w += wt; px += wt * x[b.index]; py += wt * y[b.index]
+  }
+  return [px / w, py / w]
+}
+
+/** Neighbour lists -> the compact file: n*k Uint16 row numbers, then n*k
+ *  Uint8 scores (cosine * 255, rounded, 0-255). Rows with fewer than k
+ *  neighbours are padded with their own row number and score 0.
+ *  Needs n <= 65536. */
+export function packNeighbours(lists, k) {
+  const n = lists.length
+  if (n > 65536) throw new Error('neighbours.bin uses Uint16: at most 65536 theses')
+  const idx = new Uint16Array(n * k)
+  const sc = new Uint8Array(n * k)
+  lists.forEach((l, i) => {
+    for (let r = 0; r < k; r++) {
+      idx[i * k + r] = l[r] ? l[r].index : i
+      sc[i * k + r] = l[r] ? Math.max(0, Math.min(255, Math.round(l[r].score * 255))) : 0
+    }
+  })
+  const out = new Uint8Array(idx.byteLength + sc.byteLength)
+  out.set(new Uint8Array(idx.buffer, idx.byteOffset, idx.byteLength), 0) // little-endian on every machine we use
+  out.set(sc, idx.byteLength)
+  return out
+}
+
+/** The inverse of packNeighbours, for tests and for the browser's reading
+ *  code: { indices: Uint16Array, scores: Uint8Array }. */
+export function unpackNeighbours(bytes, n, k) {
+  const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+  return { indices: new Uint16Array(buf, 0, n * k), scores: new Uint8Array(buf, n * k * 2, n * k) }
+}
