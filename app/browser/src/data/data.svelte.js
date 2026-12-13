@@ -3,7 +3,7 @@
 // `data.theses` is an array of thesis objects; `data.texts` is a Map from id
 // to abstracts, or null until the background load is finished (search and
 // the thesis page must cope with null).
-import { loadMeta, loadTheses, loadTexts, loadCoverage } from './load.js'
+import { loadMeta, loadTheses, loadTexts, loadCoverage, loadMap } from './load.js'
 
 // A class with $state.raw fields: reassigning a field updates the page, but
 // the 7 000 thesis objects are not wrapped in proxies (that would be slow).
@@ -13,8 +13,10 @@ class Data {
   theses = $state.raw([])
   texts = $state.raw(null)
   coverage = $state.raw(null) // rows per institution x year; null until ensureCoverage() is done
+  map = $state.raw(null) // { x, y, cluster, clusters } per thesis row; null until ensureMap() is done
   error = $state.raw(null)
   coverageError = $state.raw(null)
+  mapError = $state.raw(null)
 }
 export const data = new Data()
 
@@ -48,5 +50,36 @@ export async function ensureCoverage() {
     data.coverageError = e.message
   } finally {
     coverageLoading = false
+  }
+}
+
+let mapLoading = false
+
+/** Load the map when a lens needs it (Map, or a cluster / lasso filter in the
+ *  URL); safe to call again and again. Needs the theses. It gives every
+ *  thesis object the fields `x`, `y`, `cluster` and `row` (its place in
+ *  `data.theses`; the cluster and lasso filters read them), and sets
+ *  `data.map = { x, y, cluster, clusters }` with the same numbers as typed
+ *  arrays in the order of `data.theses`, for fast drawing. Setting `data.map`
+ *  is also what tells the selection to be computed again. */
+export async function ensureMap() {
+  if (data.map || mapLoading || !data.meta || !data.theses.length) return
+  mapLoading = true
+  try {
+    const { points, clusters } = await loadMap(data.meta.version)
+    const n = data.theses.length
+    const x = new Float32Array(n), y = new Float32Array(n), cluster = new Int16Array(n)
+    data.theses.forEach((th, i) => {
+      const p = points.get(th.id)
+      th.row = i
+      th.x = x[i] = p ? p.x : NaN
+      th.y = y[i] = p ? p.y : NaN
+      th.cluster = cluster[i] = p ? p.cluster : -1
+    })
+    data.map = { x, y, cluster, clusters }
+  } catch (e) {
+    data.mapError = e.message
+  } finally {
+    mapLoading = false
   }
 }

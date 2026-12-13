@@ -6,6 +6,7 @@
 //   app.lens                'front' | 'list' | 'trends' | ...
 //   app.id                  the open thesis (NVA id) or null
 //   app.split, app.measure  Trends: 'all'|'prog'|'inst', 'share'|'count'
+//   app.colour              Map: 'cluster'|'prog'|'year'|'inst'
 //   app.selection.q         the search text
 //   app.selection.filters   { key: [values] }, any keys (see url.js)
 //   app.selection.off       { term: [unticked word forms] }
@@ -40,6 +41,7 @@ function applyState(s) {
   app.id = s.id
   app.split = s.split
   app.measure = s.measure
+  app.colour = s.colour
   app.selection = s.selection
 }
 
@@ -151,9 +153,20 @@ function sortHits(list, sort) {
 class View {
   result = $state.raw(null) // null until the first answer
   ranked = $derived(rankedHits(this.result, data.theses))
-  hits = $derived(sortHits(filterTheses(this.ranked, app.selection.filters), app.selection.sort))
-  universe = $derived(filterTheses(data.theses, app.selection.filters))
-  facets = $derived(facetCounts(this.ranked, app.selection.filters))
+  // `data.map` is read so that the cluster and lasso filters (which need the
+  // map's fields on the theses) are applied again when the map has loaded.
+  hits = $derived.by(() => {
+    void data.map
+    return sortHits(filterTheses(this.ranked, app.selection.filters), app.selection.sort)
+  })
+  universe = $derived.by(() => {
+    void data.map
+    return filterTheses(data.theses, app.selection.filters)
+  })
+  facets = $derived.by(() => {
+    void data.map
+    return facetCounts(this.ranked, app.selection.filters)
+  })
   marker = $derived(makeMarker(this.result?.terms))
   /** "N av M oppgaver", and with a search and filters also how many the
    *  search found before the filters. */

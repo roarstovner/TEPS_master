@@ -95,3 +95,12 @@ export async function loadCoverage(version) {
     graduates: Number(r.graduates ?? 0),
   }))
 }
+
+/** The map: x, y (0-1) and cluster per thesis (cluster -1 = no abstract), as
+ *  Map id -> { x, y, cluster }, and the clusters (id, words, size, x, y). */
+export async function loadMap(version) {
+  const buf = await fetchCached('map.parquet', version)
+  const rows = await parquetReadObjects({ file: buf, compressors })
+  const clusters = JSON.parse(new TextDecoder().decode(await fetchCached('clusters.json', version)))
+  return { points: new Map(rows.map((r) => [r.id, { x: r.x, y: r.y, cluster: r.cluster }])), clusters }
+}

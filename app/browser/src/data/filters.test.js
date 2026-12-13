@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest'
 import { filterTheses, facetCounts, parseYears, yearsValue, activeKeys, suggestSupervisors, allSupervisors, toggleValue, signalsOf } from './filters.js'
 import { encodeState, decodeState, emptyState } from './url.js'
+import { encodeLasso } from '../map/geometry.js'
 
 const th = (id, o = {}) => ({ id, institution: 'ntnu', year: 2023, programme: 'MGLU 5-10', language: 'nob', n_authors: 1, has_abstract: true, signals: ['exam'], supervisors: [], ...o })
 const T = [
@@ -101,5 +102,40 @@ describe('helpers and the URL', () => {
     const back = decodeState(encodeState(s))
     expect(back).toEqual(s)
     expect(encodeState(s)).toContain('prog=MGLU+5-10')
+  })
+})
+
+describe('map filters: cluster and lasso', () => {
+  // the map fields are set by ensureMap (data.svelte.js)
+  const M = [
+    th('a', { cluster: 3, x: 0.5, y: 0.5 }),
+    th('b', { cluster: 3, x: 0.9, y: 0.9 }),
+    th('c', { cluster: 7, x: 0.45, y: 0.55 }),
+    th('d', { cluster: -1, x: 0.1, y: 0.1 }),
+    th('e'), // the map is not loaded: no cluster, no position
+  ]
+  const box = encodeLasso([0.3, 0.3, 0.7, 0.3, 0.7, 0.7, 0.3, 0.7])
+  it('cluster: any of the chosen numbers; -1 is the theses without abstract', () => {
+    expect(ids(filterTheses(M, { cluster: ['3'] }))).toEqual(['a', 'b'])
+    expect(ids(filterTheses(M, { cluster: ['7', '-1'] }))).toEqual(['c', 'd'])
+  })
+  it('lasso: the theses inside the drawn area', () => {
+    expect(ids(filterTheses(M, { lasso: [box] }))).toEqual(['a', 'c'])
+  })
+  it('lasso and cluster together are ANDed', () => {
+    expect(ids(filterTheses(M, { lasso: [box], cluster: ['3'] }))).toEqual(['a'])
+  })
+  it('a damaged lasso text is no filter', () => {
+    expect(activeKeys({ lasso: ['nonsense!'] })).toEqual([])
+    expect(filterTheses(M, { lasso: ['nonsense!'] })).toBe(M)
+  })
+  it('both travel in the URL', () => {
+    const s = emptyState()
+    s.selection.filters = { cluster: ['3', '7'], lasso: [box] }
+    expect(decodeState(encodeState(s)).selection.filters).toEqual({ cluster: ['3', '7'], lasso: [box] })
+  })
+  it('the cluster facet leaves the other filters alone', () => {
+    const f = facetCounts(M, { cluster: ['3'] })
+    expect(f.inst.get('ntnu')).toBe(2) // a and b pass; c, d, e fail the cluster filter
   })
 })

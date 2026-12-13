@@ -62,3 +62,22 @@ describe('trends options', () => {
     expect(decodeState('lens=trends&split=inst').selection.filters).toEqual({})
   })
 })
+
+describe('map colour', () => {
+  it('is written only on the Map lens, and only when not the cluster colouring', () => {
+    const s = emptyState()
+    s.lens = 'map'
+    expect(encodeState(s)).toBe('lens=map')
+    s.colour = 'year'
+    expect(encodeState(s)).toBe('lens=map&colour=year')
+    expect(decodeState('lens=map&colour=year').colour).toBe('year')
+    s.lens = 'list'
+    expect(encodeState(s)).toBe('lens=list')
+  })
+  it('an unknown colour falls back to cluster and is not read as a filter', () => {
+    const s = decodeState('lens=map&colour=nonsense')
+    expect(s.colour).toBe('cluster')
+    expect(s.selection.filters).toEqual({})
+    expect(decodeState('colour=year').selection.filters).toEqual({})
+  })
+})

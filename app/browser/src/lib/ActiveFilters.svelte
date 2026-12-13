@@ -11,6 +11,12 @@
   const prog = (c) => (c === 'unknown' ? t('programme.unknown') : c)
   const sig = (c) => data.meta?.signals.find((s) => s.code === c)?.label ?? c
 
+  const clusterLabel = (v) => {
+    if (v === '-1') return t('filter.chip.cluster.none')
+    const c = data.map?.clusters.find((x) => String(x.id) === v)
+    return t('filter.chip.cluster', { words: c ? c.words.slice(0, 3).join(', ') : v })
+  }
+
   // [{ key, value, label }] in the order of the panel
   const chips = $derived.by(() => {
     const out = []
@@ -23,6 +29,8 @@
     if (f.abstract?.length) out.push({ key: 'abstract', value: null, label: t('filter.abstract') })
     for (const v of f.signal ?? []) out.push({ key: 'signal', value: v, label: sig(v) })
     for (const v of f.sup ?? []) out.push({ key: 'sup', value: v, label: t('filter.chip.sup', { name: v }) })
+    for (const v of f.cluster ?? []) out.push({ key: 'cluster', value: v, label: clusterLabel(v) })
+    if (f.lasso?.length) out.push({ key: 'lasso', value: null, label: t('filter.chip.lasso') })
     return out
   })
 

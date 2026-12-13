@@ -53,6 +53,8 @@ src/search/  the search (below): text.js, query.js, index.js, forms.js,
              rank.js, snippet.js (pure, tested in node), worker.js (holds the
              index), client.svelte.js (talks to the worker)
 src/lenses/  one file per lens; index.js lists them
+src/map/     pure helpers of the Map lens: geometry.js (lasso), colours.js,
+             labels.js, grid.js (picking), bins.js (colour groups, draw order)
 src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
 ```
 
@@ -167,3 +169,45 @@ a stray OR is ignored, each with a warning under the box.
   counts. Clicking a point calls `showList(patch, keep)` (`state.svelte.js`),
   which shows the List with a year (and the line's institution or programme)
   added to the filters; `listState` is the same as a link target.
+
+
+## Map
+
+`lenses/Map.svelte` draws all theses on one canvas (HiDPI, drawn by hand).
+The data (`map.parquet`, `clusters.json`) are loaded lazily by
+`ensureMap()` in `data.svelte.js`: the Map lens calls it, and `App.svelte`
+calls it when the URL has a `cluster` or `lasso` filter. It gives every thesis
+object `x`, `y` (0-1), `cluster` (-1 = no abstract) and `row`, and sets
+`data.map` (typed arrays in the order of `data.theses`, plus `clusters`).
+`view.hits` reads `data.map`, so the selection is computed again when the map
+has arrived.
+
+- **Selection on the map:** `view.hits` in colour, the rest faded grey;
+  theses without an abstract are hollow (placed by their title). The line
+  "N av M oppgaver i utvalget" is also read out by the live region.
+- **Colour by** (`colour=prog|year|inst`, default cluster; only written on the
+  Map lens): `map/bins.js` makes one bin per cluster, programme, year or
+  institution; `map/colours.js` makes the colours for the light and dark theme
+  (clusters vary in lightness as well as hue; years are a sequential ramp).
+- **Speed:** all per-frame work uses typed arrays that are rebuilt only when the
+  selection, colouring or year changes (`orderPoints` sorts the dots into one
+  group per style, drawn as one path each). The camera eases towards a target
+  (no easing with `prefers-reduced-motion`). Picking under the mouse uses a
+  64x64 grid (`map/grid.js`).
+- **Labels:** the 2 (3 when zoomed in) most distinctive words of a cluster at
+  its centre, largest clusters first, hidden when they would overlap one
+  already shown (`map/labels.js`); more fit as you zoom in. The page says that
+  clusters and words are automatic.
+- **Without a mouse:** the cluster list (buttons with `aria-pressed`) sets
+  `cluster=` and is the keyboard and screen-reader way in; arrow keys pan the
+  map, `+` `-` zoom, `0` resets. Touch: drag, pinch, and a tap shows the title
+  with an "Åpne oppgaven" button.
+- **Filters** (like all others, in `selection.filters`): `cluster=<n>` (repeat
+  for several; `-1` = no abstract) and `lasso=<text>`. The lasso is a polygon in
+  map coordinates, thinned to at most 40 points and written with 4 characters
+  per point (`map/geometry.js`: `encodeLasso`, `decodeLasso`,
+  `pointInPolygon`); a damaged text is ignored. Chips "Klynge: ..." and
+  "Område på kartet" remove them, in every lens.
+- **Spill av årene:** shows theses up to and including a year, stepping
+  once a second with a pause button and a slider; with reduced motion there is
+  no autoplay, only the slider and the arrow buttons. Not in the URL.

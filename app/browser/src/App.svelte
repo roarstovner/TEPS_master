@@ -4,7 +4,7 @@
 <script>
   import { onMount, tick } from 'svelte'
   import { t } from './data/i18n.js'
-  import { data, startLoading } from './data/data.svelte.js'
+  import { data, startLoading, ensureMap } from './data/data.svelte.js'
   import { app, view, ui, startUrlSync, startSearch } from './data/state.svelte.js'
   import { watchMedia } from './lib/media.svelte.js'
   import Header from './lib/Header.svelte'
@@ -41,17 +41,23 @@
     }
   })
 
+  // the map's data is needed by the Map lens and by the cluster and lasso filters
+  $effect(() => {
+    const f = app.selection.filters
+    if (data.theses.length && (app.lens === 'map' || f.cluster || f.lasso)) ensureMap()
+  })
+
   const Lens = $derived(LENS_LIST.find((l) => l.id === app.lens)?.component)
 
   // One sentence for the live region: loading progress, then the count.
   const live = $derived(
-    data.status === 'theses' ? t('load.theses') : data.status === 'texts' ? t('load.texts') : app.lens === 'list' && !app.id ? view.counts : '',
+    data.status === 'theses' ? t('load.theses') : data.status === 'texts' ? t('load.texts') : (app.lens === 'list' || app.lens === 'map') && !app.id ? view.counts : '',
   )
 </script>
 
 <a class="skip" href="#main">{t('app.skip')}</a>
 <Header />
-<main id="main" class="lens" tabindex="-1">
+<main id="main" class="lens" class:wide={app.lens === 'map' && !app.id} tabindex="-1">
   {#if data.status === 'error'}
     <p class="fail">{t('app.error', { message: data.error })} <button onclick={startLoading}>{t('app.retry')}</button></p>
   {:else if app.id}

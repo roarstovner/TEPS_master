@@ -9,7 +9,9 @@
 //   off=<term>:<form>  an unticked word form, repeated
 //   split=prog|inst  Trends: one line per programme or institution (default: one line)
 //   measure=count    Trends: counts instead of shares (default: share)
-//   <anything else>=<value>, repeated   a filter: `inst=ntnu&inst=hvl`
+//   colour=prog|year|inst  Map: colour the dots by programme, year or institution (default: cluster)
+//   <anything else>=<value>, repeated   a filter: `inst=ntnu&inst=hvl`; the map's
+//     `cluster=3&cluster=7` and `lasso=<text>` are filters like any other
 // A filter is any key not named above; its value is a list of strings. So
 // filters (#45) need no change here: add a key to `state.filters` and it
 // travels in the URL. Values are strings; a filter that wants numbers
@@ -19,7 +21,8 @@ export const LENSES = ['front', 'list', 'trends', 'map', 'compare', 'screening',
 export const SORTS = ['relevance', 'year', 'title']
 export const SPLITS = ['all', 'prog', 'inst']
 export const MEASURES = ['share', 'count']
-const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure']
+export const COLOURS = ['cluster', 'prog', 'year', 'inst']
+const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour']
 
 /** The state of a bare URL: Front, empty selection. */
 export const emptyState = () => ({
@@ -27,6 +30,7 @@ export const emptyState = () => ({
   id: null,
   split: 'all', // Trends: one line, or one per programme / institution
   measure: 'share', // Trends: share of the theses, or counts
+  colour: 'cluster', // Map: what the dots are coloured by
   selection: { q: '', filters: {}, off: {}, sort: 'relevance' },
 })
 
@@ -39,6 +43,7 @@ export function encodeState(s) {
     if (s.split !== 'all') p.set('split', s.split)
     if (s.measure !== 'share') p.set('measure', s.measure)
   }
+  if (s.lens === 'map' && s.colour !== 'cluster') p.set('colour', s.colour)
   const { q, filters, off, sort } = s.selection
   if (q) p.set('q', q)
   if (sort !== 'relevance') p.set('sort', sort)
@@ -57,6 +62,7 @@ export function decodeState(search) {
   s.id = p.get('id') || null
   if (SPLITS.includes(p.get('split'))) s.split = p.get('split')
   if (MEASURES.includes(p.get('measure'))) s.measure = p.get('measure')
+  if (COLOURS.includes(p.get('colour'))) s.colour = p.get('colour')
   s.selection.q = p.get('q') ?? ''
   const sort = p.get('sort')
   if (SORTS.includes(sort)) s.selection.sort = sort

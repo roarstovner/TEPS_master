@@ -102,6 +102,7 @@ small, .note { color: var(--fg-2); }
 .nav a[aria-current='page'] { background: var(--accent-bg); border-color: var(--accent); }
 .lens { max-width: 62rem; margin: 0 auto; padding: 24px 16px 64px; }
 .lens h2 { margin-top: 0; }
+.lens.wide { max-width: 92rem; }
 
 /* Front */
 .front { text-align: center; padding-top: 6vh; }
@@ -245,3 +246,30 @@ button.copy, button.toggle, .trend-controls button { padding: 3px 10px; border: 
 .tip td { padding: 1px 8px 1px 0; vertical-align: top; }
 .tip td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .trendtable td.num button { white-space: nowrap; }
+
+/* Map (#52) */
+.map-counts { margin: 6px 0; }
+.map-controls { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 8px 0; }
+.map-controls button, .map-play button, .map-tip button { padding: 3px 10px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; }
+.map-controls button[aria-pressed='true'] { background: var(--accent-bg); border-color: var(--accent); }
+.map-play { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.map-play input[type='range'] { flex: 1 1 8rem; max-width: 20rem; }
+.map-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 56rem) { .map-layout { grid-template-columns: minmax(0, 1fr) 19rem; } }
+.map-stage { position: relative; height: clamp(340px, 66vh, 780px); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
+.map-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.map-stage.lasso canvas { cursor: crosshair; }
+.map-tip { position: absolute; max-width: 230px; padding: 6px 8px; font-size: 13px; background: var(--bg); color: var(--fg); border: 1px solid var(--ctl); border-radius: 4px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); pointer-events: none; }
+.map-tip.pinned { pointer-events: auto; }
+.map-tip button { margin-top: 4px; }
+.map-side h3 { margin: 0 0 4px; font-size: 16px; }
+.map-side section { margin-bottom: 16px; }
+.map-legend { flex-direction: column; gap: 2px; }
+.cluster-list { list-style: none; margin: 0; padding: 0; max-height: 34rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; }
+.cluster-list button { display: flex; align-items: baseline; gap: 6px; width: 100%; padding: 4px 8px; border: 0; border-bottom: 1px solid var(--line); background: var(--bg); text-align: left; font-size: 14px; cursor: pointer; }
+.cluster-list button:hover { background: var(--bg-2); }
+.cluster-list button[aria-pressed='true'] { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--accent); }
+.cluster-list .cwords { flex: 1; }
+.cluster-list small { color: var(--fg-2); white-space: nowrap; }
+.cluster-list i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.cluster-list i.hollow { border: 2px solid var(--fg-2); }

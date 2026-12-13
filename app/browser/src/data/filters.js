@@ -12,11 +12,17 @@
 //   abstract=1    only theses that have an abstract
 //   signal=exam   signal that found the thesis, repeated (any of them)
 //   sup=<name>    supervisor, repeated (any of them)
+//   cluster=<n>   map cluster number, repeated (any of them); -1 = no abstract
+//   lasso=<text>  an area drawn on the map (map/geometry.js: encodeLasso)
+// The last two need the map data (th.cluster, th.x, th.y, set by
+// ensureMap in data.svelte.js); until it is loaded they match nothing.
 // Within one filter the values are OR (NTNU or HVL); different filters are
 // AND. The counts next to a value are the standard faceted ones: how many
 // of the search hits would remain if this value were chosen, given all the
 // OTHER filters but not the filter's own (so that one can see what adding
 // a second institution would give).
+
+import { decodeLasso, pointInPolygon } from '../map/geometry.js'
 
 export const LANGUAGES = ['nob', 'nno', 'eng', 'other']
 export const LANGUAGE_LABEL = { nob: 'Bokmål', nno: 'Nynorsk', eng: 'Engelsk', other: 'Annet' }
@@ -52,11 +58,24 @@ const TESTS = {
   abstract: (th) => th.has_abstract,
   signal: (th, v) => signalsOf(th).some((s) => v.includes(s)),
   sup: (th, v) => th.supervisors.some((s) => v.includes(s)),
+  cluster: (th, v) => v.includes(String(th.cluster)),
+  lasso: (th, v) => {
+    const poly = lassoPolygon(v[0])
+    return !poly || pointInPolygon(th.x, th.y, poly)
+  },
+}
+
+// The decoded polygon of the last lasso text (decoding once, not per thesis).
+let lastLasso = { text: null, poly: null }
+function lassoPolygon(text) {
+  if (lastLasso.text !== text) lastLasso = { text, poly: decodeLasso(text) }
+  return lastLasso.poly
 }
 export const FILTER_KEYS = Object.keys(TESTS)
 
 /** The keys of the filters that are in use (have a value). */
-export const activeKeys = (filters) => FILTER_KEYS.filter((k) => filters[k]?.length && (k !== 'y' || parseYears(filters[k])))
+export const activeKeys = (filters) =>
+  FILTER_KEYS.filter((k) => filters[k]?.length && (k !== 'y' || parseYears(filters[k])) && (k !== 'lasso' || lassoPolygon(filters[k][0])))
 
 /** The filters that the thesis fails (a list of keys; empty = passes all). */
 function failures(th, filters, active) {
