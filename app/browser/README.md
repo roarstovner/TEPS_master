@@ -51,7 +51,7 @@ src/data/    i18n.js (all UI text), load.js (fetch, cache, parquet),
              url.js (state <-> URL)
 src/meaning/ meaning search (below): rank.js (pure, tested), client.svelte.js,
              worker.js (the model; the only place that imports transformers.js)
-src/search/  the search (below): text.js, query.js, index.js, forms.js,
+src/search/  the search (below): stopwords.js, compare.js (typical words), text.js, query.js, index.js, forms.js,
              rank.js, snippet.js (pure, tested in node), worker.js (holds the
              index), client.svelte.js (talks to the worker)
 src/lenses/  one file per lens; index.js lists them
@@ -332,3 +332,47 @@ to estimate how precise the search is.
 - **Export:** a CSV (BOM; id, title, institution, year, tag, note, seed,
   query, data_version, in the drawn order) and a ZIP with the same
   manifest/rebuild.R files as the export (`ider.csv` holds the sample).
+
+
+## Compare, "Sammenlign" (#54)
+
+`lenses/Compare.svelte` (logic in `data/compare.js`, the words in
+`search/compare.js`, bars in `lib/PairedBars.svelte`; tests next to them).
+A is the current selection (`view.hits`). B is `app.compare`:
+
+- `b=rest` (default, not written): `view.universe` minus A; `b=all`: every
+  thesis; `b=own`: its own search and filters. The URL keys of B's own
+  selection are A's with the prefix `b_`: `b_q`, `b_y=2025-2025`,
+  `b_inst=ntnu`, `b_prog=...` (`url.js`; `filters.js` does the filtering, so a
+  new filter key works for B too). B's search is word search only; the
+  worker answers a `find` message with the positions of the matches.
+- Presets (`presetProgrammes`, `presetYears`) set A's and B's filters
+  and keep the search and the other filters; "Første mot siste hele år" uses
+  the last year that is complete (`lastFullYear`). "Bytt A og B" works when
+  B is own.
+- Shown with denominators: shares of each group by year, programme,
+  institution (alphabetical, no ranking) and, when the map has loaded, the 8
+  automatic clusters whose share differs most.
+- **Typical words** (`search/compare.js`, run by the worker on a `compare`
+  message, about 30 ms for 7 000 theses): per word (forms with the same stem
+  together, most frequent form shown) the number of theses with it in A and
+  in B (title, keywords or abstracts). Kept: G2 >= 10.83 (p < 0.001) and df
+  >= 5 in the group where the word is over-represented; sorted by G2; top 25
+  per group; the ratio of the shares has 0.5 added to the counts. A word links
+  to the List (A's search plus the word; for B, B's search or filters plus the
+  word). The page says in plain words that this is description, not a finding.
+- **Stop words** are in `search/stopwords.js`, shared with `scripts/embed.mjs`
+  (cluster words). Rerunning `npm run embed` with the longer list can change
+  the cluster words a little.
+
+## Front page (#56)
+
+`lenses/Front.svelte` needs only `meta.json` and `theses.parquet`. Example
+searches (chips, each checked to give hits), "Tilfeldig oppgave", short ways
+in to Trender, Kart, Sammenlign and Om dataene, and a map picture
+(`lib/MapThumb.svelte`: loads the map data only when the picture is near the
+screen and the browser idle; canvas, cluster colours, click opens the Map).
+"Stemmer fra oppgavene" (`data/voices.js`): titles with a quotation of at
+least three words in «…», “…”, „…“ or "…"; 12 are shown at random, "Vis flere
+stemmer" adds 12; the page says how many there are (811 in the data of
+2026-12-09).

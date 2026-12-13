@@ -327,3 +327,73 @@ kbd { font-family: inherit; border: 1px solid var(--ctl); border-radius: 3px; pa
 .scr-p strong { font-size: 1.3em; }
 .scr-sentence { background: var(--bg-2); border: 1px solid var(--line); padding: 8px 10px; border-radius: 4px; max-width: 70ch; }
 .scr-export { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Compare lens (#54): paired bars, the choice of B, typical words */
+.cmp-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 12px 24px; margin: 12px 0; }
+.cmp-box { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px 12px; }
+.cmp-box h3 { margin: 4px 0; font-size: 16px; }
+.cmp-box .seg label { display: inline-flex; gap: 4px; align-items: center; margin-right: 12px; }
+.cmp-box fieldset { border: 0; padding: 0; margin: 4px 0; min-width: 0; }
+.cmp-presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.cmp-presets button { padding: 3px 10px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; }
+.cmp-presets button[aria-pressed='true'] { background: var(--accent-bg); border-color: var(--accent); }
+.cmp-presets button:disabled { opacity: 0.55; cursor: default; }
+.cmp-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 4px 16px; margin-top: 8px; font-size: 14px; }
+.cmp-edit .checklist { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 4px 0 0; min-width: 0; }
+.cmp-edit .checklist legend { font-weight: 600; padding: 0; }
+.cmp-edit .checklist label { display: flex; gap: 6px; align-items: baseline; }
+.cmp-edit .checklist .lab { flex: 1; }
+.cmp-bq { width: 100%; max-width: 30rem; }
+figure.paired { margin: 20px 0; }
+figure.paired figcaption { margin-bottom: 4px; }
+figure.paired table { border-collapse: collapse; width: 100%; font-size: 14px; }
+figure.paired th, figure.paired td { padding: 2px 8px 2px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); font-weight: normal; }
+figure.paired thead th { font-weight: 600; color: var(--fg-2); }
+figure.paired tbody th { white-space: nowrap; }
+figure.paired td { width: 38%; }
+.paired .bar { display: inline-block; width: 40%; min-width: 60px; height: 10px; background: var(--bg-2); border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.paired .bar i { display: block; height: 100%; border-radius: 2px; }
+.paired .bar i.a, .paired .sw.a { background: var(--c1); }
+.paired .bar i.b, .paired .sw.b { background: var(--c2); }
+.paired .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.paired .val { font-variant-numeric: tabular-nums; }
+.cmp-words { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 16px 32px; }
+.cmp-words table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.cmp-words th, .cmp-words td { padding: 2px 8px 2px 0; text-align: left; border-bottom: 1px solid var(--line); font-weight: normal; }
+.cmp-words thead th { font-weight: 600; color: var(--fg-2); }
+.cmp-words td.num, .cmp-words th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cmp-explain { max-width: 70ch; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 14px; }
+@media (max-width: 700px) {
+  figure.paired td { width: auto; }
+  .paired .bar { display: block; width: 100%; margin: 0 0 2px; }
+}
+.sw-a, .sw-b { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.sw-a { background: var(--c1); }
+.sw-b { background: var(--c2); }
+
+/* Front page (#56): examples, ways in, map picture, voices */
+.front-examples .chips { justify-content: center; }
+.front .chip { padding: 2px 12px; font-size: 15px; }
+.front button.chip { cursor: pointer; background: var(--accent-bg); border-color: var(--accent); }
+.front-go { display: flex; flex-wrap: wrap; gap: 20px 32px; justify-content: center; align-items: center; margin: 28px 0; text-align: left; }
+.thumb a { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg-2); }
+.thumb canvas { display: block; max-width: 100%; }
+.goto { list-style: none; padding: 0; margin: 0; max-width: 24rem; }
+.goto li { margin: 8px 0; }
+.goto a { font-weight: 600; margin-right: 8px; }
+.goto span { color: var(--fg-2); font-size: 14px; display: block; }
+.voices { text-align: left; margin-top: 36px; }
+.voices h3 { text-align: center; margin-bottom: 0; }
+.voices > .note { text-align: center; margin-top: 2px; }
+.voice-list { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 12px; }
+.voice-list li { border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.voice-list a { display: block; padding: 10px 14px; color: var(--fg); text-decoration: none; height: 100%; }
+.voice-list a:hover { border-color: var(--accent); background: var(--accent-bg); }
+.voice-list li:hover { border-color: var(--accent); }
+.voice-list .quote { display: block; font-size: 19px; line-height: 1.35; font-family: Georgia, 'Times New Roman', serif; }
+.voice-list .quote::before { content: '«'; }
+.voice-list .quote::after { content: '»'; }
+.voice-list .rest { display: block; font-size: 13px; color: var(--fg-2); margin-top: 4px; }
+.voice-list small { display: block; margin-top: 4px; }
+.voices .more { text-align: center; }
+.voices p:last-child { text-align: center; }

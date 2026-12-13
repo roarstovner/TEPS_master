@@ -19,6 +19,11 @@
 //   colour=prog|year|inst  Map: colour the dots by programme, year or institution (default: cluster)
 //   seed=<text>     Screening: the seed of the random sample (a new one is made when missing)
 //   sample=20|50|100  Screening: the size of the sample (default 50)
+//   b=own|all       Compare: the second group B is "et eget utvalg" or all theses
+//                   (default: the rest, not written); only written on the Compare lens
+//   b_q=<text>, b_<filter>=<value>   Compare: B's own search and filters, the same
+//                   keys as A's with the prefix b_ (b_inst=ntnu, b_y=2025-2025);
+//                   written when B is "own"
 //   <anything else>=<value>, repeated   a filter: `inst=ntnu&inst=hvl`; the map's
 //     `cluster=3&cluster=7` and `lasso=<text>` are filters like any other
 // A filter is any key not named above; its value is a list of strings. So
@@ -36,7 +41,9 @@ export const SPLITS = ['all', 'prog', 'inst']
 export const MEASURES = ['share', 'count']
 export const COLOURS = ['cluster', 'prog', 'year', 'inst']
 export const MODES = ['words', 'meaning']
-const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour', 'mode', 'n', 'seed', 'sample']
+export const B_MODES = ['rest', 'all', 'own']
+export const B_PREFIX = 'b_'
+const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour', 'mode', 'n', 'seed', 'sample', 'b']
 
 /** The state of a bare URL: Front, empty selection. */
 export const emptyState = () => ({
@@ -47,6 +54,7 @@ export const emptyState = () => ({
   colour: 'cluster', // Map: what the dots are coloured by
   seed: '', // Screening: the seed of the sample ('' = make one)
   sample: DEFAULT_SAMPLE, // Screening: the size of the sample
+  compare: { b: 'rest', q: '', filters: {} }, // Compare: the second group B ('rest' | 'all' | 'own' with its own q and filters)
   selection: { q: '', filters: {}, off: {}, sort: 'relevance', mode: 'words', n: DEFAULT_SIZE },
 })
 
@@ -63,6 +71,13 @@ export function encodeState(s) {
   if (s.lens === 'screening') {
     if (s.seed) p.set('seed', s.seed)
     if (s.sample !== DEFAULT_SAMPLE) p.set('sample', String(s.sample))
+  }
+  if (s.lens === 'compare') {
+    if (s.compare.b !== 'rest') p.set('b', s.compare.b)
+    if (s.compare.b === 'own') {
+      if (s.compare.q) p.set(`${B_PREFIX}q`, s.compare.q)
+      for (const [key, values] of Object.entries(s.compare.filters)) for (const v of values) p.append(B_PREFIX + key, v)
+    }
   }
   const { q, filters, off, sort, mode, n } = s.selection
   if (mode === 'meaning') {
@@ -104,8 +119,16 @@ export function decodeState(search) {
     const term = v.slice(0, i)
     ;(s.selection.off[term] ??= []).push(v.slice(i + 1))
   }
+  const b = p.get('b')
+  if (B_MODES.includes(b)) s.compare.b = b
   for (const key of new Set(p.keys())) {
     if (RESERVED.includes(key)) continue
+    if (key.startsWith(B_PREFIX)) {
+      // B's own selection: the same keys as A's, with the prefix
+      if (key === `${B_PREFIX}q`) s.compare.q = p.get(key) ?? ''
+      else s.compare.filters[key.slice(B_PREFIX.length)] = p.getAll(key)
+      continue
+    }
     s.selection.filters[key] = p.getAll(key)
   }
   return s

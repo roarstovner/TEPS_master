@@ -7,6 +7,7 @@
 //   app.id                  the open thesis (NVA id) or null
 //   app.split, app.measure  Trends: 'all'|'prog'|'inst', 'share'|'count'
 //   app.seed, app.sample    Screening: the sample's seed ('' until made) and size
+//   app.compare             Compare: { b: 'rest'|'all'|'own', q, filters } (B's own selection)
 //   app.colour              Map: 'cluster'|'prog'|'year'|'inst'
 //   app.selection.q         the search text
 //   app.selection.filters   { key: [values] }, any keys (see url.js)
@@ -48,6 +49,7 @@ function applyState(s) {
   app.colour = s.colour
   app.seed = s.seed
   app.sample = s.sample
+  app.compare = s.compare
   app.selection = s.selection
 }
 
@@ -116,6 +118,19 @@ export function listState(patch, keep) {
 /** Show the List as `listState` says. */
 export function showList(patch, keep) {
   applyState(listState(patch, keep))
+}
+
+/** The state that shows the List for a given selection ({ q, filters, ... };
+ *  missing parts are the defaults). For links from other lenses (a typical
+ *  word in Compare, a thesis in the Front's voices). */
+export function listStateFor(selection) {
+  const e = emptyState()
+  return { ...e, lens: 'list', selection: { ...e.selection, ...selection } }
+}
+
+/** Show the List for a selection (see `listStateFor`). */
+export function openList(selection) {
+  applyState(listStateFor(selection))
 }
 
 export function resetSelection() {

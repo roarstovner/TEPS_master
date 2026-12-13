@@ -52,6 +52,7 @@ import { compressors } from 'hyparquet-compressors'
 import { parquetWriteBuffer } from 'hyparquet-writer'
 import { UMAP } from 'umap-js'
 import { words, stem } from '../src/search/text.js'
+import { STOP } from '../src/search/stopwords.js'
 import { seededRandom, quantScale, quantize, topK, ctfidf, kmeans, centreByGroup, nearestTo, weightedPosition, packNeighbours } from './embed-helpers.mjs'
 
 // Settings -----------------------------------------------------------------
@@ -75,15 +76,8 @@ fs.mkdirSync(cacheDir, { recursive: true })
 const t0 = Date.now()
 const mins = () => ((Date.now() - t0) / 60000).toFixed(1) + ' min'
 
-// Stop words (Norwegian and English), plus words typical of every thesis.
-const STOP = new Set(`og i jeg det at en et den til er som på de med han av ikke ikkje der så var meg seg men ett har om vi min mitt ha hadde hun nå over da ved fra du ut sin dem oss opp man kan hans hvor eller hva skal selv sjøl her alle vil bli ble blei da blitt kunne inn når være kom noen noe ville dere deres som de dei eg ein ei eit har ho hennar hans mi mitt vår vårt dykk denne dette disse hvilke hvilken hvordan hvorfor også bare mellom både mot under etter gjennom hos uten samt slik sånn blant ulike ulik andre annen annet other både både
-the of and a to in is that for it as with was on be by this are or from at an not which have has were been their its can these also between how into more than such other using used use
-masteroppgave masteroppgaven oppgave oppgaven studie studien studiet denne hensikt formål problemstilling master thesis study aim research
-informant informanter informantene undervisningsopplegget undervisningsopplegg problemstillingen funn funnene resultatene resultater lærere lærerne lærer elever elevene elev skolen skole skoler undervisning undervisningen støtte prosess prosessen
-teachers students student school schools pupils teacher published files abstract classroom
-question what about based interviews viste stort they them their work works through findings experience experiences education teaching learning understanding perspectives perspective way role important development practice
-fokus erfaringer erfaring opplevelser opplevelse hvordan beskriver gjennomført gjennomføre bruk bruke brukt viser vise tre fire
-å kvalitativ intervju intervjuer data analyse`.split(/\s+/))
+// Stop words: shared with the Compare lens, see ../src/search/stopwords.js
+
 
 // Read the data ------------------------------------------------------------
 async function readParquet(file) {

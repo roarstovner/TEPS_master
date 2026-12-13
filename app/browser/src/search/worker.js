@@ -11,6 +11,12 @@
 //                              full index (about a second).
 //   { type: 'query', id, q, off }   a search; only the latest one waiting
 //                              is answered (older ones are dropped).
+//   { type: 'find', id, q, off }    a search that is always answered (the
+//                              second group of the Compare lens): { type:
+//                              'found', id, hits (Int32Array of positions) }
+//   { type: 'compare', id, a, b }   the typical words of two groups of
+//                              theses (positions, Int32Array): { type:
+//                              'compared', id, phase, nA, nB, a, b, words, ms }
 // Messages out:
 //   { type: 'ready', phase: 'titles' | 'full', stats }   an index is built
 //   { type: 'result', id, phase, hits, scores, terms, warnings, ms }
@@ -20,6 +26,7 @@
 import { buildIndex } from './index.js'
 import { parseQuery } from './query.js'
 import { runQuery } from './rank.js'
+import { compareGroups } from './compare.js'
 
 let docs = null // the thesis fields, kept until the full index is built
 let texts = null // abstracts that came before the theses (should not happen)
@@ -64,6 +71,25 @@ function answer() {
   }
 }
 
+/** Answer a 'find' or 'compare' message at once (not dropped for a newer one;
+ *  the index may still be missing, then the answer is an empty one). */
+function answerOnce(m) {
+  try {
+    const t0 = performance.now()
+    if (!index) {
+      postMessage({ type: m.type === 'find' ? 'found' : 'compared', id: m.id, phase, hits: new Int32Array(0), nA: 0, nB: 0, a: [], b: [], words: 0, ms: 0 })
+    } else if (m.type === 'find') {
+      const r = runQuery(index, parseQuery(m.q), m.off ?? {})
+      postMessage({ type: 'found', id: m.id, phase, hits: r.hits }, [r.hits.buffer])
+    } else {
+      const r = compareGroups(index, m.a, m.b)
+      postMessage({ type: 'compared', id: m.id, phase, ...r, ms: performance.now() - t0 })
+    }
+  } catch (e) {
+    postMessage({ type: 'error', id: m.id, message: String(e?.message ?? e) })
+  }
+}
+
 onmessage = (e) => {
   const m = e.data
   if (m.type === 'theses') {
@@ -72,6 +98,8 @@ onmessage = (e) => {
   } else if (m.type === 'texts') {
     texts = m.texts
     if (docs) build()
+  } else if (m.type === 'find' || m.type === 'compare') {
+    answerOnce(m)
   } else if (m.type === 'query') {
     waiting = m
     if (!scheduled) {

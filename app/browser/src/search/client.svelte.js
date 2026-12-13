@@ -20,6 +20,7 @@ export const engine = new Engine()
 let worker = null
 let lastId = 0
 const pending = new Map() // query id -> its Promise's resolve
+const onceReplies = new Map() // id of a find / compare -> its Promise's resolve
 let sentTheses = null
 let sentTexts = null
 
@@ -38,6 +39,12 @@ export function startEngine() {
       engine.stats = m.stats
       engine.phase = m.phase
       console.debug(`search index (${m.phase}):`, m.stats)
+      return
+    }
+    const once = onceReplies.get(m.id) // a 'find' or 'compare' (always answered)
+    if (once) {
+      onceReplies.delete(m.id)
+      once(m.type === 'error' ? null : m)
       return
     }
     const resolve = pending.get(m.id)
@@ -62,6 +69,8 @@ function stopEngine() {
   sentTheses = sentTexts = null
   engine.phase = 'none'
   dropPending()
+  for (const resolve of onceReplies.values()) resolve(null)
+  onceReplies.clear()
 }
 
 /** Answer every waiting query with null (it will never be applied). */
@@ -100,4 +109,27 @@ export function searchTheses(q, off = {}) {
     pending.set(id, resolve)
     worker.postMessage({ type: 'query', id, q, off })
   })
+}
+
+/** Send a message that is always answered (not replaced by a newer one). */
+function askOnce(message) {
+  if (!worker) return Promise.resolve(null)
+  const id = ++lastId
+  return new Promise((resolve) => {
+    onceReplies.set(id, resolve)
+    worker.postMessage({ ...message, id })
+  })
+}
+
+/** The positions (in data.theses) of the theses that match a query, best
+ *  first: the second group of the Compare lens. Null if the worker is gone. */
+export async function findTheses(q, off = {}) {
+  const r = await askOnce({ type: 'find', q, off })
+  return r ? r.hits : null
+}
+
+/** The typical words of two groups of theses given as lists of positions in
+ *  data.theses (see search/compare.js): { nA, nB, a, b, words, ms, phase }. */
+export function compareWords(rowsA, rowsB) {
+  return askOnce({ type: 'compare', a: Int32Array.from(rowsA), b: Int32Array.from(rowsB) })
 }
