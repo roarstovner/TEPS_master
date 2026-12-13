@@ -1,0 +1,282 @@
+# Brukt i masteroppgave-leseren (app/browser): en kopi av emneplan_LK20/LK20_terms.yaml.
+# Leseren kjører ikke `regex`; den kjører `query:` (leserens søkesyntaks: ord med
+# bøyningsformer og sammensetninger, "fraser", OR, prefiks*). Hver `query:` er
+# laget fra regex-en og nynorsk-formen. `regex` er beholdt uendret for R.
+# Hele filen under er ellers uendret.
+#
+# LK20_terms.yaml
+# Søketermer for analyse av LK20-innflytelse i emneplaner for lærerutdanning
+#
+# Kilde: LK20_terms_draft.md (godkjent)
+#
+# Bruk i R:
+#   library(yaml); library(stringr)
+#   terms <- read_yaml("LK20_terms.yaml")$terms
+#   str_detect(tekst, regex(term$regex, ignore_case = TRUE))
+#
+# Styrkenivåer:
+#   A — Sterke markører:   strukturelt nye begreper uten motpart i LK06
+#   B — Gode markører:     ny vekt eller ny formulering i LK20
+#   C — Referansetermer:   direkte referanser til reformen
+#
+# Se LK20_terms_draft.md for full begrunnelse og kildeliste.
+
+categories:
+  tverrfaglig_tema:
+    label: "Tverrfaglig tema"
+  strukturelt_begrep:
+    label: "Strukturelt begrep"
+  pedagogisk_begrep:
+    label: "Pedagogisk begrep"
+  teknologi_begrep:
+    label: "Teknologibegrep"
+  verdibegrep:
+    label: "Verdibegrep"
+  profesjonsbegrep:
+    label: "Profesjonsbegrep"
+  referansebetegnelse:
+    label: "Referansebetegnelse"
+
+terms:
+
+  # ── Kategori A: Sterke markører ─────────────────────────────────────────────
+
+  - id: livsmestring
+    label: "Livsmestring / folkehelse og livsmestring"
+    label_short: "Livsmestring"
+    category: tverrfaglig_tema
+    strength: A
+    introduced_in:
+      document: "NOU 2015:8 (foreslått som 'folkehelse og livsmestring'); formalisert i Overordnet del (2017)"
+      year: 2015
+    regex: 'folkehelse|livs(meistring|mestring)'
+    query: 'folkehelse OR livsmestring OR livsmeistring'
+    nynorsk: livsmeistring
+    notes: >-
+      Én av tre tverrfaglige temaer. Foreslått av Ludvigsen-utvalget i NOU 2015:8
+      under navnet "folkehelse og livsmestring". Formalisert som navngitt tverrfaglig
+      tema i Overordnet del (2017). NB: "folkehelse" alene er et svakere signal —
+      det kan forekomme uten LK20-tilknytning — men er inkludert fordi det kan
+      markere tidlig innflytelse eller forløper til at "livsmestring" tas inn.
+
+  - id: medborgerskap
+    label: "Demokrati og medborgerskap"
+    category: tverrfaglig_tema
+    strength: A
+    introduced_in:
+      document: "Meld. St. 28 (2015–2016) Fag – Fordypning – Forståelse"
+      year: 2016
+    regex: 'medborg(er|ar)skap'
+    query: 'medborgerskap OR medborgarskap'
+    nynorsk: medborgarskap
+    notes: >-
+      Én av tre tverrfaglige temaer. "Demokrati" fantes i LK06, men
+      "medborgerskap" og denne spesifikke kombinasjonen er ny som tema-navn.
+      NB: "medborgerskap" brukes som generelt begrep (demokratisk deltakelse)
+      allerede i NOU 2014:7 — treff derfra er ikke LK20-influerte. Ludvigsen-
+      utvalget (NOU 2015:8) foreslo "det flerkulturelle samfunnet" som tema;
+      endret til "demokrati og medborgerskap" i Meld. St. 28 (2016).
+
+  - id: baerekraftig_utvikling
+    label: "Bærekraftig utvikling"
+    category: tverrfaglig_tema
+    strength: A
+    ambiguous: true
+    introduced_in:
+      document: "LK20 – Overordnet del (2017); konseptet eldre"
+      year: 2017
+    regex: 'bærekraftig utvikling'
+    query: '"bærekraftig utvikling" OR "berekraftig utvikling"'
+    notes: >-
+      Én av tre tverrfaglige temaer. NB: Konseptet fantes i Generell del
+      (1993) og i LK06. Det nye er formaliseringen som et navngitt tverrfaglig
+      tema. Treff fra før ca. 2017 er trolig ikke LK20-influert.
+
+  - id: tverrfaglig_tema
+    label: "Tverrfaglig(e) tema(er)"
+    category: strukturelt_begrep
+    strength: A
+    introduced_in:
+      document: "LK20 – Overordnet del (2017)"
+      year: 2017
+    regex: 'tverrfagl(ig|eg)e? temaer?'
+    query: '"tverrfaglig tema" OR "tverrfaglege tema"'
+    nynorsk: tverrfaglege tema
+    notes: >-
+      Den strukturelle kategorien med navngitte tverrfaglige temaer er ny.
+      LK06 hadde ikke dette. L97 hadde temaarbeid og prosjektarbeid, men
+      det ble fjernet i LK06.
+
+  - id: kjerneelement
+    label: "Kjerneelement(er)"
+    category: strukturelt_begrep
+    strength: A
+    introduced_in:
+      document: "Meld. St. 28 (2015–2016); definert per fag i 2018"
+      year: 2016
+    regex: 'kjerneelement'
+    query: 'kjerneelement'
+    notes: >-
+      Erstattet "hovedområder" fra LK06. Beskrevet av EVA2020 som ett av
+      de genuint nye konseptene i reformen. Svært sterk markør — stammen
+      dekker alle bøyingsformer (kjerneelementet, kjerneelementene, osv.).
+
+  - id: dybdelaering
+    label: "Dybdelæring"
+    category: pedagogisk_begrep
+    strength: A
+    introduced_in:
+      document: "NOU 2014:7 Elevenes læring i fremtidens skole"
+      year: 2014
+    regex: 'd(ybde|jupne)læring'
+    query: 'dybdelæring OR djupnelæring'
+    nynorsk: djupnelæring
+    notes: >-
+      Kanskje det mest ikoniske LK20-begrepet. Introdusert i NOU 2014:7
+      (Ludvigsen-utvalgets delrapport) — det tidligste nye begrepet i
+      reformprosessen. Ikke til stede i LK06. Svært sterk markør.
+
+  # ── Kategori B: Gode markører ────────────────────────────────────────────────
+
+  - id: algoritmisk_tenkning
+    label: "Algoritmisk tenkning"
+    category: teknologi_begrep
+    strength: B
+    introduced_in:
+      document: "LK20 – læreplanene (2018–2020)"
+      year: 2019
+    regex: 'algoritmisk'
+    query: 'algoritmisk'
+    notes: >-
+      Helt nytt i LK20, integrert særlig i matematikk. Kom sent i prosessen
+      (2018–2019 under læreplanutvikling). Søker på stammen "algoritmisk"
+      for å fange alle fraser der begrepet brukes (tenkning, tilnærming, osv.).
+
+  - id: programmering
+    label: "Programmering"
+    category: teknologi_begrep
+    strength: B
+    introduced_in:
+      document: "LK20 (obligatorisk integrering 2020; valgfagspilot fra 2016)"
+      year: 2016
+    regex: 'programm?er[ei]'
+    query: 'programmering OR programmere'
+    notes: >-
+      Programmering fantes som valgfag fra 2016, men integrering i obligatoriske
+      fag (særlig matematikk fra 5. trinn) er en LK20-innovasjon. Regex fanger
+      "programmering", "programmere", "programmerer" og tilsvarende nynorsk-/
+      skrivevarianter, men ikke "programmer" (TV-/programlister) siden disse
+      mangler vokal etter -er. NB: Kan forekomme i IKT-/teknologikontekster
+      uten tilknytning til LK20, men dette er sjeldent i lærerutdanningssammenheng.
+
+  - id: skaperglede
+    label: "Skaperglede"
+    category: verdibegrep
+    strength: B
+    introduced_in:
+      document: "Overordnet del – verdier og prinsipper, § 1.4 (2017)"
+      year: 2017
+    regex: 'skap(er|ar)glede'
+    query: 'skaperglede OR skaparglede'
+    nynorsk: skaparglede
+    notes: >-
+      Ny formulering fra Overordnet del § 1.4 ("Skaperglede, engasjement og
+      utforskertrang"). Generell del (1993) hadde "Det skapende menneske",
+      men selve ordet "skaperglede" er nytt.
+
+  - id: utforskertrang
+    label: "Utforskertrang"
+    category: verdibegrep
+    strength: B
+    introduced_in:
+      document: "Overordnet del – verdier og prinsipper, § 1.4 (2017)"
+      year: 2017
+    regex: 'utforsk(er|ar)tr(ang|ong)'
+    query: 'utforskertrang OR utforskartrong'
+    nynorsk: utforskartrong
+    notes: >-
+      Ny formulering fra Overordnet del § 1.4, samme avsnitt som "skaperglede".
+
+  - id: profesjonsfellesskap
+    label: "Profesjonsfellesskap"
+    label_short: "Profesjons\nfellesskap"
+    category: profesjonsbegrep
+    strength: B
+    introduced_in:
+      document: "Overordnet del – verdier og prinsipper, § 3.5 (2017)"
+      year: 2017
+    regex: 'profesjonsfellesskap'
+    query: 'profesjonsfellesskap'
+    notes: >-
+      Nytt som navngitt begrep i Overordnet del § 3.5 ("Profesjonsfellesskap og
+      skoleutvikling"). Formaliserer kollektivt profesjonelt ansvar. Særlig
+      relevant for PEL-emner i lærerutdanningen.
+
+  - id: utforskende
+    label: "Utforskende (arbeidsmåter / undervisning)"
+    label_short: "Utforskende"
+    category: pedagogisk_begrep
+    strength: B
+    introduced_in:
+      document: "LK20 – kompetansemål (2020)"
+      year: 2020
+    regex: 'utforskende'
+    query: 'utforskende'
+    notes: >-
+      "Utforske" er det hyppigst brukte verbet i LK20s kompetansemål. Selve
+      verbet fantes før, men den systematiske bruken er distinkt LK20.
+      Søker på adjektivformen "utforskende" som er mer spesifikk enn infinitiven.
+
+  # ── Kategori C: Referansebetegnelser ────────────────────────────────────────
+
+  - id: fagfornyelsen
+    label: "Fagfornyelsen"
+    category: referansebetegnelse
+    strength: C
+    introduced_in:
+      document: "Politisk prosess; brukt fra ca. 2015"
+      year: 2015
+    regex: 'fagfornyelse'
+    query: 'fagfornyelse'
+    notes: >-
+      Direkte referanse til reformen. Sterk markør, men fanger bare eksplisitte
+      omtaler — ikke implisitt innflytelse.
+
+  - id: lk20
+    label: "LK20"
+    category: referansebetegnelse
+    strength: C
+    introduced_in:
+      document: "LK20 (vedtatt 2020)"
+      year: 2020
+    regex: '\bLK20\b'
+    query: 'LK20'
+    notes: >-
+      Direkte referanse til læreplanen. Ordgrensene (\b) unngår treff på
+      "preLK20" eller lignende. Fanger bare eksplisitte omtaler.
+
+  - id: overordnet_del
+    label: "Overordnet del"
+    category: referansebetegnelse
+    strength: C
+    introduced_in:
+      document: "Overordnet del – verdier og prinsipper (2017)"
+      year: 2017
+    regex: 'overordnet del'
+    query: '"overordnet del"'
+    notes: >-
+      Referanse til ny del av læreplanverket (erstattet Generell del fra 1993).
+      Fanger bare eksplisitte omtaler.
+
+  - id: verdiloeft
+    label: "Verdiløft(et)"
+    category: referansebetegnelse
+    strength: C
+    introduced_in:
+      document: "Politisk prosess og EVA2020; fra ca. 2017"
+      year: 2017
+    regex: 'verdiløft'
+    query: 'verdiløft'
+    notes: >-
+      Brukt i Stortinget og i EVA2020; forekommer trolig sjelden i emneplaner.
+      Inkluderes for fullstendighetens skyld.

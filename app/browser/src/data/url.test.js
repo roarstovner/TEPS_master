@@ -51,6 +51,16 @@ describe('url state', () => {
 })
 
 describe('trends options', () => {
+  it('writes the term list and its columns only on the Trends lens', () => {
+    const s = decodeState('lens=trends&terms=lk20&termsby=inst')
+    expect(s).toMatchObject({ terms: 'lk20', termsBy: 'inst' })
+    expect(encodeState(s)).toBe('lens=trends&terms=lk20&termsby=inst')
+    expect(encodeState(decodeState('lens=trends&terms=own'))).toBe('lens=trends&terms=own')
+    expect(decodeState('lens=trends&terms=nope').terms).toBe('')
+    expect(encodeState({ ...s, lens: 'list' })).toBe('lens=list')
+    expect(decodeState('lens=trends&terms=lk20').selection.filters).toEqual({})
+  })
+
   it('writes split and measure only on the Trends lens, and reads them back', () => {
     const s = emptyState()
     s.lens = 'trends'

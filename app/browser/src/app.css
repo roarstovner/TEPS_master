@@ -397,3 +397,38 @@ figure.paired td { width: 38%; }
 .voice-list small { display: block; margin-top: 4px; }
 .voices .more { text-align: center; }
 .voices p:last-child { text-align: center; }
+
+/* Term lists (lib/TermLists.svelte, #55): the heatmap is a table. A cell is
+   --cell-match mixed into --bg by its share; --cell-max keeps --fg readable on
+   the darkest one. Small denominators: hatched, no colour. The last year: a
+   dashed edge. */
+.tl-controls { align-items: end; }
+.tl-pick { display: flex; flex-direction: column; gap: 2px; }
+.tl-pick select { padding: 3px 6px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; max-width: 100%; }
+.tl-file { padding: 3px 10px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; }
+.tl-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tl-paste textarea { width: 100%; font-family: var(--mono); font-size: 13px; background: var(--bg); color: var(--fg); border: 1px solid var(--ctl); border-radius: 4px; padding: 6px; }
+.tl-error { color: var(--error); }
+table.heat { border-collapse: separate; border-spacing: 2px; font-size: 13px; }
+.heat th, .heat td { padding: 0; font-weight: normal; text-align: right; }
+.heat thead th { padding: 2px 6px; vertical-align: bottom; font-weight: 600; }
+.heat th.tl-term { text-align: left; min-width: 11rem; max-width: 17rem; padding: 2px 8px 2px 0; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+.heat th.tl-term .tl-label { font-size: 13px; text-align: left; padding: 0; }
+.heat .tl-incomplete { display: block; font-weight: normal; }
+.heat .tl-n td, .heat .tl-n th { color: var(--fg-2); font-size: 12px; font-weight: normal; padding: 2px 6px; }
+.heat .tl-n th { padding-left: 0; }
+.heat .tl-group th { text-align: left; padding: 10px 0 2px; font-weight: 600; background: none; position: static; }
+.heat td { min-width: 3.4rem; border-radius: 3px; background: var(--bg-2); font-variant-numeric: tabular-nums; }
+.heat td.tinted { background: color-mix(in srgb, var(--cell-match) calc(var(--f) * var(--cell-max) * 100%), var(--bg)); }
+.heat td.small { background: repeating-linear-gradient(135deg, var(--bg) 0 4px, var(--line) 4px 5px); color: var(--fg-2); outline: 1px solid var(--line); outline-offset: -1px; }
+.heat td.last { outline: 1px dashed var(--fg-2); outline-offset: -1px; }
+.heat td .cellbtn { width: 100%; padding: 5px 4px; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; text-align: center; border-radius: 3px; }
+.heat td.small .cellbtn { color: var(--fg-2); }
+.heat td .cellbtn:hover { outline: 2px solid var(--accent); }
+.heat td > span { display: block; padding: 5px 4px; text-align: center; color: var(--fg-2); }
+.heat td.tl-all, .heat th.tl-all { background: none; text-align: right; padding: 0 6px; color: var(--fg-2); }
+.heat .tl-cov td { background: none; color: var(--fg-2); text-align: center; padding: 6px 4px 0; }
+.heat .tl-cov th { padding-top: 6px; }
+.heat.plain td.tinted, .heat.plain td { background: none; }
+.heat.plain td .cellbtn { color: var(--accent); text-decoration: underline; }
+@media (max-width: 640px) { .heat th.tl-term { min-width: 8rem; max-width: 9rem; } .heat td { min-width: 3rem; } }

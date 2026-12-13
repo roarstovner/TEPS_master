@@ -6,6 +6,7 @@
 //   app.lens                'front' | 'list' | 'trends' | ...
 //   app.id                  the open thesis (NVA id) or null
 //   app.split, app.measure  Trends: 'all'|'prog'|'inst', 'share'|'count'
+//   app.terms, app.termsBy  Trends: the term list shown ('' = chart) and its columns ('year'|'inst')
 //   app.seed, app.sample    Screening: the sample's seed ('' until made) and size
 //   app.compare             Compare: { b: 'rest'|'all'|'own', q, filters } (B's own selection)
 //   app.colour              Map: 'cluster'|'prog'|'year'|'inst'
@@ -46,6 +47,8 @@ function applyState(s) {
   app.id = s.id
   app.split = s.split
   app.measure = s.measure
+  app.terms = s.terms
+  app.termsBy = s.termsBy
   app.colour = s.colour
   app.seed = s.seed
   app.sample = s.sample

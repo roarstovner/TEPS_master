@@ -168,7 +168,7 @@ a stray OR is ignored, each with a warning under the box.
   `coverageByYear`, `coverageTable`, `signalCounts`, `fillRates`,
   `unknownProgramme`.
 - **URL:** `split=prog|inst` and `measure=count` (only written on the Trends
-  lens; `app.split`, `app.measure`). Without a search Trends always shows
+  lens, as are `terms=` and `termsby=`, see Term lists; `app.split`, `app.measure`). Without a search Trends always shows
   counts. Clicking a point calls `showList(patch, keep)` (`state.svelte.js`),
   which shows the List with a year (and the line's institution or programme)
   added to the filters; `listState` is the same as a link target.
@@ -262,6 +262,38 @@ has arrived.
   theses (and 8 more in the top 330); a query with the right word
   ("skolevegring") puts them on top. Say so when presenting it.
 
+
+## Term lists, "Begrepslister" (#55)
+
+A mode of the Trends lens (switch "Visning: Søk | Begrepslister"; URL
+`lens=trends&terms=lk20|eks|own`, and `termsby=inst` for institutions as
+columns, years being the default). `lib/TermLists.svelte` shows a heatmap, a real
+table: one row per term (grouped by `category`), one column per year or
+institution (alphabetical, never ranked), plus "Alle". A cell is the share of
+`view.universe` (theses under the filters; the search box is not used) whose
+title, keywords or abstracts match the term, with count and denominator in the
+tooltip and the label; "Vis som tabell med tall" prints `n / d`. Denominators
+under 30 are hatched, the last year has a dashed edge, a row under the columns
+gives the coverage (per year, or per institution over the years in the filter).
+A cell opens the List with the term's query as the search and the year or
+institution added to the filters; the term name opens it for all columns.
+"Last ned tabellen (CSV)" writes one row per term and column (query, n, d,
+share; BOM). The counts are word matches, not coding; the page says so.
+
+- **Format** (`data/termlists.js`, pure, tested): the YAML of the course-plan
+  browser (`emneplan_LK20/LK20_terms.yaml`): `terms` with `id`, `label`,
+  `query` (this app's search syntax) or `variants`/`nynorsk`/`english` joined
+  by OR, optional `category` named in `categories`. Other fields are kept and
+  ignored; a term with only `regex` cannot be run (no regular expressions
+  here) and is marked. `public/termlists/LK20_terms.yml` is the LK20 list with a
+  `query:` added to each term; `tverrfaglige_temaer.yml` is a small example.
+- **Running:** the worker gets all queries in one `findmany` message
+  (`findMany` in `search/client.svelte.js`); 16 terms on 6 986 theses take about
+  25 ms. Run again only when the list changes, not when filters do (the matrix
+  is counted on the main thread from the positions).
+- **Storage:** a pasted or opened list is parsed (the `yaml` package is a
+  separate chunk, read only then), then kept as text in `localStorage`
+  (`teps-termlist`) and used as `terms=own`; the URL never holds the list.
 
 ## Export, "Last ned utvalget" (#49)
 

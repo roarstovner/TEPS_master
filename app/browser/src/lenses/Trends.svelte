@@ -10,6 +10,7 @@
      the tokens in app.css. -->
 <script>
   import DownloadButton from '../lib/DownloadButton.svelte'
+  import TermLists from '../lib/TermLists.svelte'
   import { t, num } from '../data/i18n.js'
   import { data, ensureCoverage } from '../data/data.svelte.js'
   import { app, view, showList } from '../data/state.svelte.js'
@@ -127,6 +128,15 @@
 <h2>{t('trend.heading')}</h2>
 {#if !meta || !data.theses.length}
   <p class="loading">{t('load.theses')}</p>
+{:else}
+  <!-- two ways to look at the trends: the search as a line chart, or a term list as a heatmap (#55) -->
+  <div role="group" aria-label={t('tl.mode')} class="seg trend-controls">
+    <span class="note">{t('tl.mode')}</span>
+    <button aria-pressed={!app.terms} onclick={() => (app.terms = '')}>{t('tl.mode.chart')}</button>
+    <button aria-pressed={!!app.terms} onclick={() => (app.terms ||= 'lk20')}>{t('tl.mode.terms')}</button>
+  </div>
+{#if app.terms}
+  <TermLists />
 {:else}
   <p class="dl-row"><DownloadButton /></p>
   <div class="trend-controls">
@@ -279,4 +289,5 @@
     {/if}
     <p><button class="toggle" aria-pressed={asTable} onclick={() => (asTable = !asTable)}>{asTable ? t('trend.tableHide') : t('trend.table')}</button></p>
   {/if}
+{/if}
 {/if}

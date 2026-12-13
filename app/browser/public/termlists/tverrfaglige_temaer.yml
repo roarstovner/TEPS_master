@@ -1,0 +1,14 @@
+# Eksempel: tverrfaglige temaer (LK20) - en liten liste å starte fra.
+# Hvert begrep har et `query:` i leserens søkesyntaks: ord (finner bøyningsformer
+# og sammensetninger), "fraser", OR, prefiks*. Bytt ut og legg til egne.
+name: "Eksempel: tverrfaglige temaer"
+terms:
+  - id: folkehelse
+    label: "Folkehelse og livsmestring"
+    query: 'folkehelse OR livsmestring OR livsmeistring OR "psykisk helse"'
+  - id: demokrati
+    label: "Demokrati og medborgerskap"
+    query: 'demokrati OR medborgerskap OR medborgarskap OR "demokratisk dannelse"'
+  - id: baerekraft
+    label: "Bærekraftig utvikling"
+    query: 'bærekraftig* OR berekraftig* OR "FNs bærekraftsmål"'

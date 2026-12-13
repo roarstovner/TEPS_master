@@ -16,6 +16,9 @@
 //   off=<term>:<form>  an unticked word form, repeated
 //   split=prog|inst  Trends: one line per programme or institution (default: one line)
 //   measure=count    Trends: counts instead of shares (default: share)
+//   terms=lk20|eks|own  Trends: show a term list (a bundled one, or "own" = the one
+//                   the visitor loaded, kept in localStorage; default: the line chart)
+//   termsby=inst    Trends, term list: columns are institutions (default: years)
 //   colour=prog|year|inst  Map: colour the dots by programme, year or institution (default: cluster)
 //   seed=<text>     Screening: the seed of the random sample (a new one is made when missing)
 //   sample=20|50|100  Screening: the size of the sample (default 50)
@@ -39,11 +42,12 @@ export const LENSES = ['front', 'list', 'trends', 'map', 'compare', 'screening',
 export const SORTS = ['relevance', 'year', 'title']
 export const SPLITS = ['all', 'prog', 'inst']
 export const MEASURES = ['share', 'count']
+export const TERM_LISTS = ['lk20', 'eks', 'own']
 export const COLOURS = ['cluster', 'prog', 'year', 'inst']
 export const MODES = ['words', 'meaning']
 export const B_MODES = ['rest', 'all', 'own']
 export const B_PREFIX = 'b_'
-const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour', 'mode', 'n', 'seed', 'sample', 'b']
+const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'terms', 'termsby', 'colour', 'mode', 'n', 'seed', 'sample', 'b']
 
 /** The state of a bare URL: Front, empty selection. */
 export const emptyState = () => ({
@@ -51,6 +55,8 @@ export const emptyState = () => ({
   id: null,
   split: 'all', // Trends: one line, or one per programme / institution
   measure: 'share', // Trends: share of the theses, or counts
+  terms: '', // Trends: the term list shown ('' = the line chart)
+  termsBy: 'year', // Trends, term list: columns are years or institutions ('inst')
   colour: 'cluster', // Map: what the dots are coloured by
   seed: '', // Screening: the seed of the sample ('' = make one)
   sample: DEFAULT_SAMPLE, // Screening: the size of the sample
@@ -66,6 +72,10 @@ export function encodeState(s) {
   if (s.lens === 'trends') {
     if (s.split !== 'all') p.set('split', s.split)
     if (s.measure !== 'share') p.set('measure', s.measure)
+    if (s.terms) {
+      p.set('terms', s.terms)
+      if (s.termsBy === 'inst') p.set('termsby', 'inst')
+    }
   }
   if (s.lens === 'map' && s.colour !== 'cluster') p.set('colour', s.colour)
   if (s.lens === 'screening') {
@@ -101,6 +111,8 @@ export function decodeState(search) {
   s.id = p.get('id') || null
   if (SPLITS.includes(p.get('split'))) s.split = p.get('split')
   if (MEASURES.includes(p.get('measure'))) s.measure = p.get('measure')
+  if (TERM_LISTS.includes(p.get('terms'))) s.terms = p.get('terms')
+  if (p.get('termsby') === 'inst') s.termsBy = 'inst'
   if (COLOURS.includes(p.get('colour'))) s.colour = p.get('colour')
   s.seed = cleanSeed(p.get('seed'))
   if (SAMPLE_SIZES.includes(Number(p.get('sample')))) s.sample = Number(p.get('sample'))

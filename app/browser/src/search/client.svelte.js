@@ -128,6 +128,13 @@ export async function findTheses(q, off = {}) {
   return r ? r.hits : null
 }
 
+/** Many queries at once (a term list): { hits: Int32Array[] (positions in
+ *  data.theses, one per query; an empty query has none), ms, phase }, or null
+ *  if the worker is gone. */
+export function findMany(qs) {
+  return askOnce({ type: 'findmany', qs })
+}
+
 /** The typical words of two groups of theses given as lists of positions in
  *  data.theses (see search/compare.js): { nA, nB, a, b, words, ms, phase }. */
 export function compareWords(rowsA, rowsB) {

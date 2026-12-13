@@ -17,6 +17,8 @@
 //   { type: 'compare', id, a, b }   the typical words of two groups of
 //                              theses (positions, Int32Array): { type:
 //                              'compared', id, phase, nA, nB, a, b, words, ms }
+//   { type: 'findmany', id, qs }    many searches at once (a term list): { type:
+//                              'foundmany', id, hits (one Int32Array of positions per query) }
 // Messages out:
 //   { type: 'ready', phase: 'titles' | 'full', stats }   an index is built
 //   { type: 'result', id, phase, hits, scores, terms, warnings, ms }
@@ -77,7 +79,11 @@ function answerOnce(m) {
   try {
     const t0 = performance.now()
     if (!index) {
-      postMessage({ type: m.type === 'find' ? 'found' : 'compared', id: m.id, phase, hits: new Int32Array(0), nA: 0, nB: 0, a: [], b: [], words: 0, ms: 0 })
+      postMessage({ type: m.type === 'find' ? 'found' : m.type === 'findmany' ? 'foundmany' : 'compared', id: m.id, phase, hits: m.type === 'findmany' ? m.qs.map(() => new Int32Array(0)) : new Int32Array(0), nA: 0, nB: 0, a: [], b: [], words: 0, ms: 0 })
+    } else if (m.type === 'findmany') {
+      // an unusable query (empty) gives no hits; each is run as a single search
+      const hits = m.qs.map((q) => (q.trim() ? runQuery(index, parseQuery(q), {}).hits : new Int32Array(0)))
+      postMessage({ type: 'foundmany', id: m.id, phase, hits, ms: performance.now() - t0 }, hits.map((h) => h.buffer))
     } else if (m.type === 'find') {
       const r = runQuery(index, parseQuery(m.q), m.off ?? {})
       postMessage({ type: 'found', id: m.id, phase, hits: r.hits }, [r.hits.buffer])
@@ -98,7 +104,7 @@ onmessage = (e) => {
   } else if (m.type === 'texts') {
     texts = m.texts
     if (docs) build()
-  } else if (m.type === 'find' || m.type === 'compare') {
+  } else if (m.type === 'find' || m.type === 'findmany' || m.type === 'compare') {
     answerOnce(m)
   } else if (m.type === 'query') {
     waiting = m
