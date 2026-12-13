@@ -15,6 +15,8 @@
   import { signalsOf } from '../data/filters.js'
   import { citeParts, citeText } from '../data/cite.js'
   import Marked from '../lib/Marked.svelte'
+  import { risRecord, bibEntry } from '../download/refs.js'
+  import { saveFile } from '../download/save.js'
 
   const METHODS = 'https://github.com/roarstovner/TEPS_master/blob/main/methods.qmd'
   const ISSUES = 'https://github.com/roarstovner/TEPS_master/issues/new'
@@ -81,6 +83,14 @@
       said = t('thesis.copyFailed')
     }
     setTimeout(() => (said = ''), 3000)
+  }
+
+  /** One reference as a file: RIS or BibTeX (for the reference manager). */
+  function reference(kind) {
+    const name = (code) => data.meta?.institutions.find((i) => i.code === code)?.name ?? code
+    const stem = `oppgave_${th.id.slice(0, 12)}`
+    if (kind === 'ris') saveFile(`${stem}.ris`, risRecord(th, texts, name) + '\r\n', 'application/x-research-info-systems')
+    else saveFile(`${stem}.bib`, bibEntry(th, texts, name) + '\n', 'application/x-bibtex')
   }
 
   const keyword = (e, k) => {
@@ -183,6 +193,10 @@
           <button type="button" onclick={() => copy(citeText(th, inst.label), t('thesis.citeCopied'))}>{t('thesis.citeCopy')}</button>
         {/if}
       </details>
+      <p class="refs">
+        <button type="button" onclick={() => reference('ris')}>{t('dl.refRis')}</button>
+        <button type="button" onclick={() => reference('bibtex')}>{t('dl.refBib')}</button>
+      </p>
       <p class="note" role="status">{said}</p>
     </section>
 

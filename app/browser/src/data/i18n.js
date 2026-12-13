@@ -326,6 +326,32 @@ const STRINGS = {
     'trend.meaning':
       'Betydningssøk: tallene er antall av de {n} mest like oppgavene hvert år. Andeler er ikke meningsfulle for et slikt utvalg (utvalget er alltid like stort), så Trender viser bare antall.',
 
+    'dl.button': 'Last ned utvalget',
+    'dl.heading': 'Last ned utvalget',
+    'dl.count': '{n} oppgaver lastes ned',
+    'dl.meaningNote': 'Betydningssøk: bare de {n} mest like oppgavene er med.',
+    'dl.format': 'Format',
+    'dl.f.csv': 'Tabell (CSV)',
+    'dl.f.csv.about': 'Én rad per oppgave, med sammendrag. UTF-8 med BOM, til Excel og R.',
+    'dl.f.parquet': 'Parquet',
+    'dl.f.parquet.about': 'Samme tabell i Parquet, til R (arrow) og Python.',
+    'dl.f.ris': 'Referanser (RIS)',
+    'dl.f.ris.about': 'Til Zotero, EndNote og Mendeley.',
+    'dl.f.bibtex': 'BibTeX',
+    'dl.f.bibtex.about': 'Til LaTeX, JabRef og Zotero.',
+    'dl.f.qda': 'QDA (NVivo, MAXQDA, ATLAS.ti)',
+    'dl.f.qda.about': 'En tekstfil per oppgave og klassifisering.csv til import.',
+    'dl.zip': 'Alt lastes ned som én ZIP-fil med manifest.json (søk og filtre), variabler.csv, ider.csv, rebuild.R (R-kode som bygger utvalget på nytt) og LESMEG.txt.',
+    'dl.go': 'Last ned',
+    'dl.close': 'Lukk',
+    'dl.waiting': 'Venter på at sammendragene skal laste, så starter nedlastingen …',
+    'dl.busy': 'Lager filen …',
+    'dl.done': 'Lastet ned: {file}',
+    'dl.failed': 'Kunne ikke lage filen: {message}',
+    'dl.refRis': 'Last ned referanse (RIS)',
+    'dl.refBib': 'Last ned referanse (BibTeX)',
+
+
     'programme.unknown': 'Ukjent program',
   },
 }

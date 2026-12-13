@@ -9,6 +9,7 @@
      available as a table ("Vis som tabell"). Hand-built SVG; colours from
      the tokens in app.css. -->
 <script>
+  import DownloadButton from '../lib/DownloadButton.svelte'
   import { t, num } from '../data/i18n.js'
   import { data, ensureCoverage } from '../data/data.svelte.js'
   import { app, view, showList } from '../data/state.svelte.js'
@@ -127,6 +128,7 @@
 {#if !meta || !data.theses.length}
   <p class="loading">{t('load.theses')}</p>
 {:else}
+  <p class="dl-row"><DownloadButton /></p>
   <div class="trend-controls">
     <div role="group" aria-label={t('trend.split')} class="seg">
       <span class="note">{t('trend.split')}</span>

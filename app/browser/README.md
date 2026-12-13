@@ -261,3 +261,43 @@ has arrived.
   "elever som ikke vil gå på skolen" two of the top 8 are skolevegring
   theses (and 8 more in the top 330); a query with the right word
   ("skolevegring") puts them on top. Say so when presenting it.
+
+
+## Export, "Last ned utvalget" (#49)
+
+A button on the List, Trends and Map lenses (`lib/DownloadButton.svelte`)
+sets `ui.download`, which opens the native dialog in
+`lib/DownloadDialog.svelte` (mounted once in `App.svelte`). The dialog shows
+how many theses go in (`view.hits`, in the order on screen; in meaning mode
+the N most similar) and the format: **Tabell (CSV, UTF-8 with BOM)**,
+**Parquet**, **RIS**, **BibTeX**, **QDA**. If the abstracts are still loading
+the click waits for them and says so.
+
+Every download is one ZIP, `masteroppgaver_<date>_<n>.zip`, made in
+`download/bundle.js`; fflate and hyparquet-writer are imported only then (own
+chunks of 9 and 59 kB, not in the main bundle):
+
+- the data file: `masteroppgaver.csv` / `.parquet` / `.ris` / `.bib`, or
+  `tekster/<institusjon>_<år>_<id>.txt` (one per thesis) with
+  `klassifisering.csv` for QDA programs;
+- `manifest.json` (query, `mode` ord/betydning, filters, unticked word forms,
+  sort, `n_theses`, `data_version`, `url` of the view, `created`, app name),
+  `variabler.csv` (every column with a Norwegian description), `ider.csv`
+  (the ids in order), `rebuild.R` and `LESMEG.txt` (the files, the citation
+  from `meta.citation`, the link).
+
+Columns are those of `theses.parquet` plus `abstract`, `abstract_alt`,
+`rank` and, with a search, `score` (word search) or `similarity` (meaning
+search); several values are joined with "; ". `rebuild.R` is plain tidyverse:
+it reads `ider.csv`, takes `data/nva_masters.RDS` from GitHub (or a path given
+as argument), keeps those ids in the exported order and warns if some are
+missing (another data version). The filters are also written as a commented
+dplyr pipeline; the text search is the browser's, so only the id list
+reproduces the selection exactly.
+
+Files: `download/csv.js` (CSV + reader), `columns.js` (columns and rows),
+`refs.js` (RIS, BibTeX; a name with a comma is taken as "Etternavn, Fornavn",
+otherwise the last word is the surname), `manifest.js`, `rebuild.js`,
+`bundle.js`, `save.js` (the formats list and the browser download). The
+thesis page has "Last ned referanse (RIS)" and "(BibTeX)" next to "Siter". Tests:
+`download/download.test.js`.

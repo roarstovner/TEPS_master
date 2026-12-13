@@ -8,6 +8,7 @@
   import { app, view, ui, startUrlSync, startSearch } from './data/state.svelte.js'
   import { watchMedia } from './lib/media.svelte.js'
   import Header from './lib/Header.svelte'
+  import DownloadDialog from './lib/DownloadDialog.svelte'
   import Thesis from './lenses/Thesis.svelte'
   import { LENS_LIST } from './lenses/index.js'
 
@@ -67,4 +68,5 @@
   {/if}
   {#if data.status === 'texts'}<p class="note">{t('load.texts')}</p>{/if}
 </main>
+<DownloadDialog />
 <div class="sr-only" role="status" aria-live="polite">{live}</div>

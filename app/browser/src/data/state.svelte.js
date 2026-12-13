@@ -36,7 +36,7 @@ export const app = $state(decodeState(typeof location === 'undefined' ? '' : loc
  *  ("Vis flere") and for which selection, so that going to a thesis and back
  *  keeps it, and a new selection starts again at the first page. */
 export const PAGE = 50
-export const ui = $state({ shown: PAGE, key: '', scroll: 0 })
+export const ui = $state({ shown: PAGE, key: '', scroll: 0, download: false }) // download: the download dialog is open
 
 /** Replace the whole state (used for back/forward). */
 function applyState(s) {

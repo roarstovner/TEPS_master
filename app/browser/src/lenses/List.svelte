@@ -20,6 +20,7 @@
   import Marked from '../lib/Marked.svelte'
   import FilterPanel from '../lib/FilterPanel.svelte'
   import ActiveFilters from '../lib/ActiveFilters.svelte'
+  import DownloadButton from '../lib/DownloadButton.svelte'
 
   // a new selection starts again at the first page (not when coming back
   // from a thesis: the key is the same then)
@@ -134,6 +135,7 @@
           {#each SORTS as s (s)}<option value={s}>{t(`list.sort.${s}`)}</option>{/each}
         </select>
       </label>
+      <DownloadButton />
       {#if !media.wide}
         <button type="button" onclick={() => dialog.showModal()}>{nFilters ? t('filter.button', { n: nFilters }) : t('filter.button0')}</button>
       {/if}

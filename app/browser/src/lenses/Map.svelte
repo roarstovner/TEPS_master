@@ -18,6 +18,7 @@
        map/colours.js palettes       map/labels.js  label collisions
        map/grid.js    fast picking    map/geometry.js lasso polygon + URL text -->
 <script>
+  import DownloadButton from '../lib/DownloadButton.svelte'
   import { onMount } from 'svelte'
   import { t, num } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
@@ -588,6 +589,7 @@
   <ActiveFilters />
   <p class="map-counts"><strong>{app.selection.mode === 'meaning' ? view.counts : t('map.counts', { n: num(view.hits.length), total: num(data.theses.length) })}</strong>{#if play.on}<span>&nbsp;· {t('map.playCount', { year: play.year, n: num(playCount), total: num(data.theses.length) })}</span>{/if}</p>
 
+  <p class="dl-row"><DownloadButton /></p>
   <div class="map-controls">
     <div role="group" aria-label={t('map.colour')} class="seg">
       <span class="note">{t('map.colour')}</span>
