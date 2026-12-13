@@ -1,0 +1,119 @@
+/* Styles for the whole app: colour tokens (light and dark), base typography,
+   focus rings, skip link, and the few shared pieces (header, cards). The
+   palette is copied from the emneplan browser: its categorical colours are
+   WCAG-checked (3:1 on the background in graphics, 4.5:1 for text). */
+:root {
+  --bg: #fdfdfc;
+  --bg-2: #f3f3f0;
+  --fg: #1d1d1b;
+  --fg-2: #5d5d58;
+  --line: #deded8;
+  /* borders of form controls: 3:1 on --bg and --bg-2 (WCAG 1.4.11) */
+  --ctl: #85857f;
+  --accent: #1f5fa8;
+  --accent-bg: #e3edf9;
+  /* year strip and coverage bars: --cell-plan, --cell-none-edge (the outline
+     of a year without a plan) and --cell-match at 3:1 on --bg, --bg-2 and
+     --accent-bg (WCAG 1.4.11) */
+  --cell-plan: #7e8792;
+  --cell-none: #e8d9cf;
+  --cell-none-edge: #bd7446;
+  --cell-match: #1f5fa8;
+  --error: #b3261e;
+  /* warnings and low values, not errors (4.5:1 on --bg, --bg-2, --accent-bg) */
+  --warn: #8f4a00;
+  /* screening tags as text (4.5:1); the trend colours are too light for it */
+  --tag-include: #1e7a4f; --tag-exclude: var(--error); --tag-maybe: #8a6100;
+  /* the darkest heatmap cell, as a share of --cell-match over --bg, so that
+     --fg on any cell stays at 4.5:1 or more */
+  --cell-max: 0.72;
+  --m0: #fde68a;
+  --m1: #bfdbfe;
+  --m2: #bbf7d0;
+  --m3: #fbcfe8;
+  --m4: #ddd6fe;
+  --m5: #fed7aa;
+  /* trend lines, in order (a validated categorical palette, with --c3, --c4,
+     --c5 and --c-other darkened to 3:1 on --bg, WCAG 1.4.11); others grey */
+  --c1: #2a78d6; --c2: #eb6834; --c3: #00a672; --c4: #cc8200;
+  --c5: #db6f98; --c6: #008300; --c7: #6250d6; --c8: #e34948; --c-other: #92928c;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #18191b;
+    --bg-2: #222326;
+    --fg: #e6e6e3;
+    --fg-2: #a2a29c;
+    --line: #36373b;
+    --ctl: #76777c;
+    --accent: #7fb0ec;
+    --accent-bg: #23344a;
+    --cell-plan: #737e8d;
+    --cell-none: #5a4436;
+    --cell-none-edge: #b07a58;
+    --cell-match: #7fb0ec;
+    --error: #f2948c;
+    --warn: #e8a25a;
+    --tag-include: var(--c3); --tag-exclude: var(--c8); --tag-maybe: var(--c4);
+    --cell-max: 0.48;
+    --m0: #6b5a12;
+    --m1: #1e3a66;
+    --m2: #14532d;
+    --m3: #6b2148;
+    --m4: #3f2f7a;
+    --m5: #7a3a10;
+    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500;
+    --c5: #d55181; --c6: #0ca30c; --c7: #9085e9; --c8: #e66767; --c-other: #6f6f69;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* calm reading: 16px, generous line height for long abstracts */
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); }
+button, input, select { font: inherit; color: inherit; }
+input, select { background: var(--bg); border: 1px solid var(--ctl); border-radius: 4px; padding: 4px 8px; }
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.3; }
+/* a visible focus on everything that takes it (WCAG 2.4.7) */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+main:focus { outline: none; } /* the skip link's target */
+.skip { position: absolute; left: 8px; top: -60px; z-index: 10; background: var(--bg); color: var(--accent); padding: 6px 12px; border: 2px solid var(--accent); border-radius: 4px; }
+.skip:focus { top: 8px; }
+/* text for screen readers only (the live counts line) */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+mark { background: var(--m0); color: inherit; border-radius: 2px; }
+small, .note { color: var(--fg-2); }
+.fail { color: var(--error); }
+.hint, .loading { color: var(--fg-2); }
+
+/* page: header on top, one lens below, centred and not too wide */
+.header { background: var(--bg-2); border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.masthead { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.masthead h1 { margin: 0; font-size: 18px; }
+.masthead h1 a { color: var(--fg); text-decoration: none; }
+.dataver { font-size: 13px; color: var(--fg-2); }
+.nav { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+.nav a { padding: 3px 10px; border: 1px solid transparent; border-radius: 4px; color: var(--fg); text-decoration: none; }
+.nav a:hover { border-color: var(--ctl); }
+.nav a[aria-current='page'] { background: var(--accent-bg); border-color: var(--accent); }
+.lens { max-width: 62rem; margin: 0 auto; padding: 24px 16px 64px; }
+.lens h2 { margin-top: 0; }
+
+/* Front */
+.front { text-align: center; padding-top: 6vh; }
+.front h2 { font-size: 28px; }
+.bigsearch { width: 100%; max-width: 40rem; font-size: 20px; padding: 10px 14px; }
+
+/* List */
+.thesis-list { list-style: none; padding: 0; margin: 0; }
+.thesis-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.thesis-list .title { font-weight: 600; }
+.thesis-list .meta { color: var(--fg-2); font-size: 14px; }
+
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+dl.facts dt { color: var(--fg-2); }
+dl.facts dd { margin: 0; }
