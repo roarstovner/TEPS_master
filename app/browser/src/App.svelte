@@ -2,10 +2,11 @@
      that announces counts and loading to screen readers. Starts the data
      loading, the search worker and the URL sync. -->
 <script>
-  import { onMount } from 'svelte'
-  import { t, num } from './data/i18n.js'
+  import { onMount, tick } from 'svelte'
+  import { t } from './data/i18n.js'
   import { data, startLoading } from './data/data.svelte.js'
-  import { app, view, startUrlSync, startSearch } from './data/state.svelte.js'
+  import { app, view, ui, startUrlSync, startSearch } from './data/state.svelte.js'
+  import { watchMedia } from './lib/media.svelte.js'
   import Header from './lib/Header.svelte'
   import Thesis from './lenses/Thesis.svelte'
   import { LENS_LIST } from './lenses/index.js'
@@ -14,9 +15,29 @@
     startLoading()
     const stopSearch = startSearch()
     const stopSync = startUrlSync()
+    const stopMedia = watchMedia()
     return () => {
       stopSearch()
       stopSync()
+      stopMedia()
+    }
+  })
+
+  // Scroll: remember where the list was when a thesis opens (before the page
+  // changes), start the thesis at the top, and put the list back where it was
+  // when the thesis closes (Esc, the back link or the browser's Back).
+  let wasOpen = false
+  $effect.pre(() => {
+    const open = !!app.id
+    if (open && !wasOpen) ui.scroll = window.scrollY
+    wasOpen = open
+  })
+  $effect(() => {
+    if (app.id) {
+      window.scrollTo(0, 0)
+    } else {
+      const y = ui.scroll
+      tick().then(() => window.scrollTo(0, y))
     }
   })
 
@@ -24,7 +45,7 @@
 
   // One sentence for the live region: loading progress, then the count.
   const live = $derived(
-    data.status === 'theses' ? t('load.theses') : data.status === 'texts' ? t('load.texts') : app.lens === 'list' ? t('list.live', { n: num(view.hits.length) }) : '',
+    data.status === 'theses' ? t('load.theses') : data.status === 'texts' ? t('load.texts') : app.lens === 'list' && !app.id ? view.counts : '',
   )
 </script>
 

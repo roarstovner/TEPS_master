@@ -1,14 +1,178 @@
-<!-- One thesis (?id=). A stub: the full page comes in #46. -->
+<!-- One thesis (?id=<nva id>), also as a permalink opened directly: it shows
+     what the theses table holds at once and the abstracts when they have
+     loaded. Title, authors (plain text, no student pages), institution,
+     programme, year, language, both abstracts with the search hits marked,
+     keywords (a click searches), supervisors (a click filters), department,
+     course, the signals that found it, links to NVA and Brage, a permalink,
+     a citation, a link for reporting a wrong classification, and a place for
+     "similar theses" (later). Esc goes back to the list. -->
 <script>
+  import { t } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
-  import { app, closeThesis } from '../data/state.svelte.js'
+  import { app, view, closeThesis, hrefFor, searchFor, filterSupervisor } from '../data/state.svelte.js'
+  import { highlight } from '../search/snippet.js'
+  import { splitMulti } from '../data/load.js'
+  import { signalsOf } from '../data/filters.js'
+  import { citeParts, citeText } from '../data/cite.js'
+  import Marked from '../lib/Marked.svelte'
+
+  const METHODS = 'https://github.com/roarstovner/TEPS_master/blob/main/methods.qmd'
+  const ISSUES = 'https://github.com/roarstovner/TEPS_master/issues/new'
+
   const th = $derived(data.theses.find((x) => x.id === app.id))
+  const texts = $derived(data.texts?.get(app.id))
+  const inst = $derived(data.meta?.institutions.find((i) => i.code === th?.institution))
+  const programme = $derived(th?.programme === 'unknown' ? t('programme.unknown') : th?.programme)
+  const handles = $derived(splitMulti(th?.handle))
+  const signals = $derived(th ? signalsOf(th).map((c) => ({ code: c, label: data.meta?.signals.find((s) => s.code === c)?.label ?? c })) : [])
+  const lang = $derived(th && th.language !== 'other' ? t(`lang.${th.language}`).toLowerCase() : null)
+
+  // the back link keeps the selection; a direct link has none, so the List
+  const backHref = $derived(hrefFor({ ...app, lens: app.lens === 'front' ? 'list' : app.lens, id: null }))
+  const permalink = $derived(`${location.origin}${location.pathname}?id=${encodeURIComponent(app.id)}`)
+  const keywordHref = (k) => hrefFor({ ...app, lens: 'list', id: null, selection: { ...app.selection, q: keywordQuery(k), off: {} } })
+  const supHref = (name) => hrefFor({ ...app, lens: 'list', id: null, selection: { ...app.selection, filters: { ...app.selection.filters, sup: [name] } } })
+
+  /** A keyword as a search: several words become a phrase. */
+  const keywordQuery = (k) => (/\s/.test(k.trim()) ? `"${k.trim()}"` : k.trim())
+
+  const reportHref = $derived.by(() => {
+    if (!th) return ISSUES
+    const p = {
+      title: th.title,
+      id: th.id,
+      institution: inst?.name ?? th.institution,
+      year: th.year,
+      programme,
+      signals: signals.map((s) => s.code).join(', '),
+      link: permalink,
+    }
+    const q = `title=${encodeURIComponent(t('thesis.reportTitle', p))}&body=${encodeURIComponent(t('thesis.reportBody', p))}`
+    return `${ISSUES}?${q}`
+  })
+
+  // short messages after "Kopier lenke" and "Kopier sitatet" (read out by the live region)
+  let said = $state('')
+  async function copy(text, ok) {
+    try {
+      await navigator.clipboard.writeText(text)
+      said = ok
+    } catch {
+      said = t('thesis.copyFailed')
+    }
+    setTimeout(() => (said = ''), 3000)
+  }
+
+  const keyword = (e, k) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    searchFor(keywordQuery(k))
+  }
+  const supervisor = (e, name) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    filterSupervisor(name)
+  }
+  const back = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    closeThesis()
+  }
+
+  /** Esc closes the page (not while a field or the citation box has the key). */
+  function keys(e) {
+    if (e.key !== 'Escape' || e.defaultPrevented) return
+    if (e.target?.closest?.('details[open]')) return
+    closeThesis()
+  }
 </script>
 
-<button onclick={closeThesis}>←</button>
+<svelte:window onkeydown={keys} />
+
+<p><a class="backlink" href={backHref} onclick={back}>← {t('thesis.back')}</a></p>
+
 {#if th}
-  <h2>{th.title}</h2>
-  <p><a href={th.url}>NVA</a></p>
+  <article class="thesis">
+    <h2><Marked segments={highlight(th.title, view.marker)} /></h2>
+    {#if th.title_alt}<p class="alt-title"><span class="note">{t('thesis.altTitle')}:</span> <Marked segments={highlight(th.title_alt, view.marker)} /></p>{/if}
+
+    <dl class="facts">
+      {#if th.authors.length}<dt>{t('thesis.authors')}</dt><dd>{th.authors.join(', ')}</dd>{/if}
+      <dt>{t('thesis.institution')}</dt><dd>{inst?.name ?? th.institution}</dd>
+      <dt>{t('thesis.programme')}</dt><dd>{programme}</dd>
+      <dt>{t('thesis.year')}</dt><dd>{th.year}</dd>
+      <dt>{t('thesis.language')}</dt><dd>{t(`lang.${th.language}`)}</dd>
+      {#if th.department}<dt>{t('thesis.department')}</dt><dd>{th.department}</dd>{/if}
+      {#if th.course}<dt>{t('thesis.course')}</dt><dd>{th.course}</dd>{/if}
+      {#if th.supervisors.length}
+        <dt>{t('thesis.supervisors')}</dt>
+        <dd>
+          {#each th.supervisors as name, i (name)}{i ? ', ' : ''}<a href={supHref(name)} title={t('thesis.supervisorHint')} onclick={(e) => supervisor(e, name)}>{name}</a>{/each}
+        </dd>
+      {/if}
+    </dl>
+
+    <section aria-labelledby="h-abs">
+      <h3 id="h-abs">{lang ? t('thesis.abstractIn', { lang }) : t('thesis.abstract')}</h3>
+      {#if !data.texts}
+        <p class="loading">{t('thesis.abstractLoading')}</p>
+      {:else if texts?.abstract}
+        <p class="abstract"><Marked segments={highlight(texts.abstract, view.marker)} /></p>
+      {:else}
+        <p class="hint">{t('thesis.abstractNone')}</p>
+      {/if}
+    </section>
+    {#if texts?.abstract_alt}
+      <section aria-labelledby="h-alt">
+        <h3 id="h-alt">{t('thesis.abstractAlt')}</h3>
+        <p class="abstract"><Marked segments={highlight(texts.abstract_alt, view.marker)} /></p>
+      </section>
+    {/if}
+
+    {#if th.keywords.length}
+      <section aria-labelledby="h-kw">
+        <h3 id="h-kw">{t('thesis.keywords')}</h3>
+        <ul class="chips">
+          {#each th.keywords as k (k)}
+            <li><a class="chip" href={keywordHref(k)} title={t('thesis.keywordHint')} onclick={(e) => keyword(e, k)}>{k}</a></li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    <section aria-labelledby="h-found">
+      <h3 id="h-found">{t('thesis.found')}</h3>
+      <p>
+        {#each signals as s, i (s.code)}{i ? ', ' : ''}<span class="signal" title={s.code}>{s.label}</span>{/each}
+      </p>
+      <p class="note">{t('thesis.foundExplain')} <a href={METHODS}>{t('thesis.foundMore')}</a>.</p>
+    </section>
+
+    <section aria-labelledby="h-links">
+      <h3 id="h-links">{t('thesis.links')}</h3>
+      <ul class="plain">
+        {#if th.url}<li><a href={th.url}>{t('thesis.nva')}</a></li>{/if}
+        {#each handles as h (h)}<li><a href={`https://hdl.handle.net/${h}`}>{t('thesis.brage', { handle: h })}</a></li>{/each}
+        <li><button type="button" onclick={() => copy(permalink, t('thesis.copied'))}>{t('thesis.copy')}</button></li>
+        <li><a href={reportHref}>{t('thesis.report')}</a></li>
+      </ul>
+      <details class="cite">
+        <summary>{t('thesis.cite')}</summary>
+        {#if inst}
+          <p class="citation">{#each citeParts(th, inst.label) as p, i (i)}{#if p.italic}<i>{p.text}</i>{:else}{p.text}{/if}{/each}</p>
+          <button type="button" onclick={() => copy(citeText(th, inst.label), t('thesis.citeCopied'))}>{t('thesis.citeCopy')}</button>
+        {/if}
+      </details>
+      <p class="note" role="status">{said}</p>
+    </section>
+
+    <section aria-labelledby="h-sim">
+      <h3 id="h-sim">{t('thesis.similar')}</h3>
+      <p class="note">{t('thesis.similarSoon')}</p>
+    </section>
+  </article>
+{:else if data.status === 'done' || data.status === 'texts'}
+  <p class="hint">{t('thesis.notFound')}</p>
 {:else}
-  <p class="loading">…</p>
+  <p class="loading">{t('thesis.loading')}</p>
 {/if}

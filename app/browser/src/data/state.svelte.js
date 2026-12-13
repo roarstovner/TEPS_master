@@ -10,14 +10,28 @@
 //   app.selection.off       { term: [unticked word forms] }
 //   app.selection.sort      'relevance' | 'year' | 'title'
 //   view.result             the latest answer of the search (search/rank.js)
-//   view.hits               the theses matching the selection, in order
+//   view.ranked             the search hits, best first, filters not applied
+//   view.hits               the theses matching the selection (search AND
+//                           filters), in the chosen order: "the current hits"
+//   view.universe           all theses under the filters, without the search
+//                           (the denominator for trends: hits / universe)
+//   view.facets             counts per filter value (data/filters.js)
+//   view.counts             the "N av M oppgaver" sentence
 //   view.marker             what to mark in titles and snippets (search/snippet.js)
 import { data } from './data.svelte.js'
 import { decodeState, encodeState, emptyState } from './url.js'
 import { engine, startEngine, indexTheses, indexTexts, searchTheses } from '../search/client.svelte.js'
 import { makeMarker } from '../search/snippet.js'
+import { t, num } from './i18n.js'
+import { filterTheses, facetCounts, toggleValue, activeKeys } from './filters.js'
 
 export const app = $state(decodeState(typeof location === 'undefined' ? '' : location.search))
+
+/** The list's view state that is not in the URL: how many cards are shown
+ *  ("Vis flere") and for which selection, so that going to a thesis and back
+ *  keeps it, and a new selection starts again at the first page. */
+export const PAGE = 50
+export const ui = $state({ shown: PAGE, key: '', scroll: 0 })
 
 /** Replace the whole state (used for back/forward). */
 function applyState(s) {
@@ -36,8 +50,48 @@ export function openThesis(id) {
   app.id = id
 }
 
+/** Close the thesis page. A thesis opened by a direct link has no list
+ *  behind it (the lens is the Front), so the List is shown then. */
 export function closeThesis() {
+  if (app.lens === 'front') app.lens = 'list'
   app.id = null
+}
+
+/** Set the list of values of one filter (an empty list removes the filter). */
+export function setFilter(key, values) {
+  const f = { ...app.selection.filters }
+  if (values.length) f[key] = values
+  else delete f[key]
+  app.selection.filters = f
+}
+
+/** Add or remove one value of a filter (a checkbox, a chip, a supervisor name). */
+export function toggleFilter(key, value) {
+  app.selection.filters = toggleValue($state.snapshot(app.selection.filters), key, value)
+}
+
+/** Remove all filters; the search and sort stay. */
+export function clearFilters() {
+  app.selection.filters = {}
+}
+
+/** How many filters are in use (a year range counts as one). */
+export const filterCount = () => activeKeys(app.selection.filters).length
+
+/** Show the List with a new search text (a keyword was clicked), keeping
+ *  the filters; unticked word forms belong to the old query and go. */
+export function searchFor(q) {
+  app.selection.q = q
+  app.selection.off = {}
+  app.id = null
+  app.lens = 'list'
+}
+
+/** Show the List filtered on one supervisor (a name was clicked). */
+export function filterSupervisor(name) {
+  app.selection.filters = { ...app.selection.filters, sup: [name] }
+  app.id = null
+  app.lens = 'list'
 }
 
 export function resetSelection() {
@@ -59,24 +113,39 @@ export function setFormTicked(term, form, on) {
 
 const collator = new Intl.Collator('nb')
 
-/** The hits as thesis objects, in the order the user chose: relevance (the
- *  search's order; newest first for an empty query), year (newest first,
- *  then relevance) or title. Filters (#45) belong here too, applied to the
- *  full ranked list after the search, so that the order is kept. */
-function orderHits(result, theses, sort) {
+/** The search hits as thesis objects, in the search's order (relevance;
+ *  newest first for an empty query), before any filter. */
+function rankedHits(result, theses) {
   if (!result) return []
   const list = []
   for (const i of result.hits) if (theses[i]) list.push(theses[i])
-  if (sort === 'year') list.sort((a, b) => b.year - a.year) // a stable sort: relevance within a year
-  else if (sort === 'title') list.sort((a, b) => collator.compare(a.title, b.title) || b.year - a.year)
   return list
 }
 
-/** Derived values shared by the lenses. */
+/** Put the (already filtered) hits in the order the user chose: relevance
+ *  (as they come), year (newest first, then relevance) or title. */
+function sortHits(list, sort) {
+  if (sort === 'year') return [...list].sort((a, b) => b.year - a.year) // a stable sort: relevance within a year
+  if (sort === 'title') return [...list].sort((a, b) => collator.compare(a.title, b.title) || b.year - a.year)
+  return list
+}
+
+/** Derived values shared by the lenses. Filters are applied to the full
+ *  ranked list after the search, so the ranking is kept. */
 class View {
   result = $state.raw(null) // null until the first answer
-  hits = $derived(orderHits(this.result, data.theses, app.selection.sort))
+  ranked = $derived(rankedHits(this.result, data.theses))
+  hits = $derived(sortHits(filterTheses(this.ranked, app.selection.filters), app.selection.sort))
+  universe = $derived(filterTheses(data.theses, app.selection.filters))
+  facets = $derived(facetCounts(this.ranked, app.selection.filters))
   marker = $derived(makeMarker(this.result?.terms))
+  /** "N av M oppgaver", and with a search and filters also how many the
+   *  search found before the filters. */
+  counts = $derived.by(() => {
+    const base = { n: num(this.hits.length), total: num(data.theses.length) }
+    const searching = app.selection.q.trim() !== ''
+    return filterCount() && searching ? t('list.counts.search', { ...base, m: num(this.ranked.length) }) : t('list.counts', base)
+  })
 }
 export const view = new View()
 

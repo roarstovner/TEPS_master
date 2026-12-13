@@ -146,3 +146,58 @@ code { font-family: var(--mono); font-size: 0.92em; }
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
 dl.facts dt { color: var(--fg-2); }
 dl.facts dd { margin: 0; }
+
+/* List layout (#45, #46): filters in a sidebar on wide screens, a dialog on
+   phones; cards; chips; keyboard focus */
+.list-layout.wide { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 24px; align-items: start; }
+.sidebar { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; padding-right: 4px; font-size: 14px; }
+.list-main { min-width: 0; }
+.filters-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.filters-head h2 { font-size: 16px; margin: 0; }
+.filters button, .list-bar button, .more button, dialog.sheet button { padding: 3px 10px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; }
+.filters button:disabled { opacity: 0.5; cursor: default; }
+.filters fieldset { border: 0; border-top: 1px solid var(--line); margin: 8px 0 0; padding: 6px 0 0; min-width: 0; }
+.filters legend { font-weight: 600; padding: 0; }
+.checklist label { display: flex; align-items: baseline; gap: 6px; padding: 1px 0; }
+.checklist .lab { flex: 1; }
+.checklist small { font-variant-numeric: tabular-nums; }
+/* a value with no hits stays, but quieter (still 4.5:1 for the text: --fg-2 on --bg is 6:1, the opacity applies to a muted colour only) */
+.dim .lab, .dim { color: var(--fg-2); }
+.dim small { opacity: 0.8; }
+.years label { display: inline-block; margin-right: 8px; }
+.yearcounts { margin: 4px 0 0; font-size: 13px; }
+.supsearch { width: 100%; margin-top: 4px; }
+.suggest { list-style: none; margin: 4px 0 0; padding: 0; }
+.suggest button { width: 100%; text-align: left; }
+.suggest button.dim { background: var(--bg); }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 6px 0; }
+button.chip { cursor: pointer; }
+a.chip { text-decoration: none; color: var(--fg); }
+a.chip:hover { border-color: var(--accent); }
+.wf-fold { margin: 6px 0; font-size: 14px; }
+.wf-fold summary { cursor: pointer; color: var(--accent); width: max-content; }
+
+dialog.sheet { margin: auto 0 0; width: 100%; max-width: none; max-height: 85vh; border: 0; border-top: 2px solid var(--ctl); border-radius: 12px 12px 0 0; background: var(--bg); color: var(--fg); padding: 12px 16px 16px; }
+dialog.sheet::backdrop { background: rgb(0 0 0 / 0.45); }
+dialog.sheet .primary { position: sticky; bottom: 0; width: 100%; margin-top: 12px; padding: 8px; background: var(--accent-bg); border-color: var(--accent); }
+
+.thesis-list .authors { font-size: 14px; }
+.thesis-list li:has(.title:focus-visible) { background: var(--accent-bg); }
+.thesis-list .title:focus-visible { outline-offset: 3px; }
+.thesis-list .sups { font-size: 14px; color: var(--fg-2); margin-top: 2px; }
+.thesis-list .sups .linkish { font-size: 14px; padding: 0; }
+.more { margin: 12px 0 0; }
+.keys { font-size: 13px; }
+
+/* Thesis page */
+.thesis { max-width: 46rem; }
+.thesis h2 { font-size: 24px; }
+.thesis h3 { font-size: 17px; margin: 24px 0 4px; }
+.thesis .abstract { white-space: pre-line; line-height: 1.7; max-width: 42rem; }
+.thesis .alt-title { margin-top: -8px; }
+.thesis ul.plain { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.thesis button { padding: 3px 10px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; }
+.signal { border-bottom: 1px dotted var(--fg-2); }
+.cite summary { cursor: pointer; color: var(--accent); width: max-content; }
+.citation { background: var(--bg-2); padding: 8px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+.backlink { text-decoration: none; }

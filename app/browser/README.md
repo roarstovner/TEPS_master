@@ -65,6 +65,31 @@ src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
 - **Accessibility:** keep the skip link, focus rings, the live region in
   `App.svelte` and 3:1 contrast in graphics (tokens in `app.css`).
 
+## Filters, list and thesis page
+
+Filters (`data/filters.js`, panel in `lib/FilterPanel.svelte`) are keys in
+`selection.filters`, so they are in the URL: `y=2022-2025` (`2023-` and
+`-2024` leave one end open), `inst=ntnu`, `prog=MGLU 5-10` (`unknown` = Ukjent
+program), `lang=nob|nno|eng|other`, `authors2=1`, `abstract=1`,
+`signal=exam` (a thesis's `course+exam` counts for both), `sup=<name>`.
+Several values of one key are OR, different keys AND. Each value's count is
+the number of search hits that would remain given the *other* filters
+(`facetCounts`, one pass). For later lenses:
+
+- `view.hits`: the current hits (search and filters), in the chosen order.
+- `view.ranked`: the search hits before filters; `view.facets`: the counts.
+- `view.universe` = `filterTheses(data.theses, selection.filters)`: all
+  theses under the filters without the search (the denominator for trends).
+- `setFilter`, `toggleFilter`, `clearFilters`, `searchFor`, `filterSupervisor`
+  in `state.svelte.js` change the selection.
+
+The List shows 50 cards and "Vis flere" (`ui.shown`). Keyboard on the list:
+`/` focuses the search box, `j`/`k` move between cards, Enter opens, and
+on the thesis page Esc goes back (the scroll position is restored). The thesis
+page (`lenses/Thesis.svelte`) works as a permalink; the citation is made by
+`data/cite.js`. Wide screens (`lib/media.svelte.js`) get a sidebar, phones a
+dialog and a folded word-forms panel.
+
 ## Search
 
 The search box (Front and List) sets `app.selection.q`. Syntax (help under
