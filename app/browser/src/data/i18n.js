@@ -22,7 +22,6 @@ const STRINGS = {
     'nav.screening': 'Utvalg',
     'nav.about': 'Om dataene',
 
-    'soon.text': 'Kommer.',
 
     'map.heading': 'Kart',
     'map.intro': 'Hver prikk er en oppgave. Oppgaver som ligner hverandre ligger nær hverandre.',
@@ -67,7 +66,6 @@ const STRINGS = {
 
     'load.theses': 'Laster oppgaver …',
     'load.texts': 'Laster sammendrag …',
-    'load.done': 'Alle data er lastet.',
 
     'front.heading': 'Hva skriver lærerstudentene om?',
     'front.sentence':
@@ -147,6 +145,8 @@ const STRINGS = {
     'about.cov.total': 'Alle institusjoner',
     'about.cov.cell': '{a} forfattere funnet av {g} kandidater i DBH. Vis oppgavene.',
     'about.cov.cellNone': 'Ingen tall fra DBH',
+    'about.cov.over': '† Dekning over 100 %. Tallet er beholdt som det er. Det kan skje når en student leverer oppgaven et annet år enn vedkommende er registrert som kandidat i DBH, eller når en oppgave er feilklassifisert som lærerutdanning.',
+    'about.cov.overMark': 'Over 100 %',
     'about.cov.why': 'Dekningen er under 100 % fordi ikke alle oppgaver er publisert i NVA, og fordi noen oppgaver ikke kan gjenkjennes som lærerutdanning. Svært lave tall betyr at oppgavene for den institusjonen og det året i hovedsak ikke er funnet i NVA, ikke at ingen skrev oppgave. En dekning over 100 % kan skyldes at DBH og NVA regner avgangsåret litt ulikt.',
     'about.cov.incomplete': 'Siste år ({year}) er ikke komplett: høstens oppgaver er ikke levert og lagt ut ennå.',
     'about.cov.loading': 'Laster dekningstall …',
@@ -205,6 +205,8 @@ const STRINGS = {
     'trend.incomplete': 'Siste år ({year}) er ikke komplett.',
     'trend.cov.title': 'Dekning',
     'trend.cov.note': 'Dekning: forfattere funnet delt på kandidater i DBH, for institusjonene i utvalget. Et fall her kan lages av dekningen, ikke av temaet.',
+    'trend.cov.over': 'Dekning over 100 % (†) kan komme av at studenter leverer et annet år enn de er registrert som kandidater, eller at en oppgave er feilklassifisert. Under 100 % betyr at oppgaver ikke er publisert eller ikke gjenkjent.',
+    'trend.cov.overTip': 'Over 100 %: se forklaringen under figuren.',
     'trend.cov.year': '{a} forfattere av {g} kandidater i DBH',
     'trend.cov.none': 'ingen tall',
     'trend.click': 'Trykk for å vise oppgavene.',
@@ -264,6 +266,8 @@ const STRINGS = {
     'thesis.abstractIn': 'Sammendrag ({lang})',
     'thesis.abstractAlt': 'Alternativt sammendrag',
     'thesis.abstractLoading': 'Laster sammendrag …',
+    'thesis.embargo': 'Sammendraget er ikke publisert ennå. Det publiseres ifølge NVA {date}.',
+    'list.embargo': 'Sammendrag publiseres {date}.',
     'thesis.abstractNone': 'Oppgaven har ikke sammendrag i dataene.',
     'thesis.keywords': 'Emneord',
     'thesis.keywordHint': 'Klikk på et emneord for å søke på det.',
@@ -311,6 +315,7 @@ const STRINGS = {
     'meaning.error': 'Betydningssøket kunne ikke starte: {message}',
     'meaning.retry': 'Prøv igjen',
     'meaning.counts': 'De {n} mest like av {m} oppgaver (betydningssøk)',
+    'meaning.counts.filtered': '{n} av de {k} mest like oppgavene (betydningssøk) passer med filtrene',
     'meaning.counts.none': 'Skriv eller lim inn en tekst for å finne lignende oppgaver.',
     'meaning.counts.wait': 'Venter på språkmodellen og søket …',
     'meaning.busy': 'Søker …',
@@ -329,7 +334,6 @@ const STRINGS = {
     'tl.mode': 'Visning',
     'tl.mode.chart': 'Søk',
     'tl.mode.terms': 'Begrepslister',
-    'tl.heading': 'Begrepslister',
     'tl.intro': 'Hvert begrep er et søkeuttrykk (med de samme reglene som søkeboksen: bøyningsformer, «fraser», OR, prefiks*). Tallene er andelen av oppgavene i utvalget der ordene står i tittel, emneord eller sammendrag. De er ordtreff, ikke koding: en oppgave som nevner «folkehelse» handler ikke nødvendigvis om folkehelse. Søket i søkeboksen brukes ikke her; utvalget er filtrene.',
     'tl.list': 'Liste',
     'tl.own': 'Egen liste: {name}',
@@ -485,7 +489,6 @@ const STRINGS = {
     'cmp.words.building': 'Bygger søkeindeks … typiske ord kommer når sammendragene er lastet.',
     'cmp.words.busy': 'Regner ut typiske ord …',
     'cmp.words.time': '{n} ord sjekket på {ms} ms.',
-    'cmp.words.word': 'Ord',
     'cmp.words.ratio': 'Ganger',
     'cmp.words.times': '{r} ×',
     'cmp.words.cellA': '{df} av {n}',
@@ -503,7 +506,7 @@ const STRINGS = {
     'front.go.compare': 'Sammenlign to grupper og se hvilke ord som er typiske for hver.',
     'front.go.about': 'Hva dataene er, hvordan de er funnet og hva som mangler.',
     'front.voices': 'Stemmer fra oppgavene',
-    'front.voices.intro': 'Titler som siterer informantene. {n} av oppgavene har et sitat i tittelen.',
+    'front.voices.intro': 'Titler med et sitat – ofte fra informantene. {n} av oppgavene har et sitat i tittelen.',
     'front.voices.more': 'Vis flere stemmer',
     'front.voices.from': '{inst}, {year}',
 
@@ -521,4 +524,10 @@ export function t(key, params) {
 }
 
 /** Numbers in the Norwegian way (thin spaces between thousands). */
+/** An ISO date (2030-05-15) as "15. mai 2030". */
+export const longDate = (iso) => {
+  const d = new Date(`${iso}T00:00:00Z`)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
 export const num = (n) => new Intl.NumberFormat('nb-NO').format(n)

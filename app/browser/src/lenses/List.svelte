@@ -7,7 +7,7 @@
      the cards, Enter opens one. -->
 <script>
   import { tick } from 'svelte'
-  import { t, num } from '../data/i18n.js'
+  import { t, num, longDate } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
   import { meaning } from '../meaning/client.svelte.js'
   import { barWidth } from '../meaning/rank.js'
@@ -161,6 +161,8 @@
               {/if}</div>
             {#if snip}
               <p class="snippet" title={snip.alt ? t('list.altAbstract') : undefined}><Marked segments={snip.segments} /></p>
+            {:else if th.embargo}
+              <p class="note embargo">{t('list.embargo', { date: longDate(th.embargo) })}</p>
             {/if}
             {#if th.supervisors.length}
               <div class="sups">

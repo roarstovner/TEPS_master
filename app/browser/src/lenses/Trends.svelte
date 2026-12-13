@@ -232,7 +232,7 @@
               {@const bwid = Math.max(6, Math.min(40, bw - 8))}
               <rect class="track" x={x(i) - bwid / 2} y={H + 26} width={bwid} height="40" rx="2" />
               <rect class="cov" class:dashed={isLast(c.year)} x={x(i) - bwid / 2} y={H + 26 + 40 - 40 * covBar(c)} width={bwid} height={40 * covBar(c)} rx="2" />
-              <text class="axis" x={x(i)} y={H + 80} text-anchor="middle">{fmtPct(c.share)}<title>{c.graduates ? t('trend.cov.year', { a: num(c.authors), g: num(c.graduates) }) : t('trend.cov.none')}</title></text>
+              <text class="axis" x={x(i)} y={H + 80} text-anchor="middle">{fmtPct(c.share)}{Math.round(c.share * 100) > 100 ? ' †' : ''}<title>{c.graduates ? t('trend.cov.year', { a: num(c.authors), g: num(c.graduates) }) : t('trend.cov.none')}{Math.round(c.share * 100) > 100 ? '. ' + t('trend.cov.overTip') : ''}</title></text>
             {/each}
           {/if}
         </svg>
@@ -251,12 +251,12 @@
                 {/each}
               </tbody>
             </table>
-            {#if cov?.[hover]}<div class="note">{t('trend.cov.title')}: {fmtPct(cov[hover].share)} ({t('trend.cov.year', { a: num(cov[hover].authors), g: num(cov[hover].graduates) })})</div>{/if}
+            {#if cov?.[hover]}<div class="note">{t('trend.cov.title')}: {fmtPct(cov[hover].share)}{Math.round(cov[hover].share * 100) > 100 ? ' †' : ''} ({t('trend.cov.year', { a: num(cov[hover].authors), g: num(cov[hover].graduates) })})</div>{/if}
             <div class="note">{t('trend.click')}</div>
           </div>
         {/if}
       </div>
-      <p class="note">{t('trend.cov.note')}</p>
+      <p class="note">{t('trend.cov.note')} {t('trend.cov.over')}</p>
     {:else}
       <div class="scroll">
         <table class="trendtable">
@@ -279,13 +279,13 @@
                     <br /><small class="note">{measure === 'share' ? t('trend.table.cell', { n: num(p.n), d: num(p.d) }) : ''}{#if measure === 'share' && p.small && p.d > 0} · {t('trend.small', { limit: SMALL_N })}{/if}</small>
                   </td>
                 {/each}
-                <td class="num">{#if cov}{fmtPct(cov[i].share)}<br /><small class="note">{t('trend.cov.year', { a: num(cov[i].authors), g: num(cov[i].graduates) })}</small>{/if}</td>
+                <td class="num">{#if cov}{fmtPct(cov[i].share)}{Math.round(cov[i].share * 100) > 100 ? ' †' : ''}<br /><small class="note">{t('trend.cov.year', { a: num(cov[i].authors), g: num(cov[i].graduates) })}</small>{/if}</td>
               </tr>
             {/each}
           </tbody>
         </table>
       </div>
-      <p class="note">{t('trend.cov.note')}</p>
+      <p class="note">{t('trend.cov.note')} {t('trend.cov.over')}</p>
     {/if}
     <p><button class="toggle" aria-pressed={asTable} onclick={() => (asTable = !asTable)}>{asTable ? t('trend.tableHide') : t('trend.table')}</button></p>
   {/if}

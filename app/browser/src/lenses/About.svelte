@@ -29,6 +29,10 @@
   /** Background of a coverage cell: more coverage, more colour. The text
    *  stays --fg and the percentage is printed, so colour is never the only
    *  cue. */
+  // a coverage above 100 % is kept as printed but marked with a dagger
+  const over = (c) => c?.share != null && Math.round(c.share * 100) > 100
+  const dagger = (c) => (over(c) ? ' †' : '')
+  const anyOver = $derived(table ? [...table.rows.flatMap((r) => r.cells), ...table.totals, table.grand, ...table.rows.map((r) => r.total)].some(over) : false)
   const shade = (share) => (share == null ? '' : `background: color-mix(in srgb, var(--cell-match) calc(var(--cell-max) * ${Math.round(Math.min(share, 1) * 100)}%), var(--bg))`)
 
   function go(e, patch) {
@@ -117,28 +121,29 @@
                       <a
                         href={href(cellPatch(r.code, years[i]))}
                         onclick={(e) => go(e, cellPatch(r.code, years[i]))}
-                        aria-label="{instLabel(r.code)} {years[i]}: {pct(c.share)}. {t('about.cov.cell', { a: num(c.authors), g: num(c.graduates) })}"
-                        title={t('about.cov.cell', { a: num(c.authors), g: num(c.graduates) })}>{pct(c.share)}</a
+                        aria-label="{instLabel(r.code)} {years[i]}: {pct(c.share)}{over(c) ? `, ${t('about.cov.overMark')}` : ''}. {t('about.cov.cell', { a: num(c.authors), g: num(c.graduates) })}"
+                        title={t('about.cov.cell', { a: num(c.authors), g: num(c.graduates) })}>{pct(c.share)}{dagger(c)}</a
                       >
                     </td>
                   {:else}
                     <td class="num none" title={t('about.cov.cellNone')}>–</td>
                   {/if}
                 {/each}
-                <td class="num tot" style={shade(r.total.share)}>{pct(r.total.share)}</td>
+                <td class="num tot" style={shade(r.total.share)}>{pct(r.total.share)}{dagger(r.total)}</td>
               </tr>
             {/each}
           </tbody>
           <tfoot>
             <tr>
               <th scope="row">{t('about.cov.total')}</th>
-              {#each table.totals as c, i (years[i])}<td class="num" style={shade(c.share)} title={t('about.cov.cell', { a: num(c.authors), g: num(c.graduates) })}>{pct(c.share)}</td>{/each}
-              <td class="num tot" style={shade(table.grand.share)}>{pct(table.grand.share)}</td>
+              {#each table.totals as c, i (years[i])}<td class="num" style={shade(c.share)} title={t('about.cov.cell', { a: num(c.authors), g: num(c.graduates) })}>{pct(c.share)}{dagger(c)}</td>{/each}
+              <td class="num tot" style={shade(table.grand.share)}>{pct(table.grand.share)}{dagger(table.grand)}</td>
             </tr>
           </tfoot>
         </table>
       </div>
       <p>{t('about.cov.why')}</p>
+      {#if anyOver}<p class="note">{t('about.cov.over')}</p>{/if}
       {#if m.last_year_incomplete}<p class="note">* {t('about.cov.incomplete', { year: m.years[1] })}</p>{/if}
     {/if}
   </section>

@@ -7,7 +7,7 @@
      a citation, a link for reporting a wrong classification, and the 10 most
      similar theses (neighbours.bin, #53). Esc goes back to the list. -->
 <script>
-  import { t } from '../data/i18n.js'
+  import { t, longDate } from '../data/i18n.js'
   import { data, ensureNeighbours } from '../data/data.svelte.js'
   import { app, view, closeThesis, openThesis, hrefFor, searchFor, filterSupervisor } from '../data/state.svelte.js'
   import { highlight } from '../search/snippet.js'
@@ -113,6 +113,7 @@
   function keys(e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return
     if (e.target?.closest?.('details[open]')) return
+    if (document.querySelector('dialog[open]')) return // Esc belongs to the dialog
     closeThesis()
   }
 </script>
@@ -148,6 +149,8 @@
         <p class="loading">{t('thesis.abstractLoading')}</p>
       {:else if texts?.abstract}
         <p class="abstract"><Marked segments={highlight(texts.abstract, view.marker)} /></p>
+      {:else if th.embargo}
+        <p class="hint">{t('thesis.embargo', { date: longDate(th.embargo) })}</p>
       {:else}
         <p class="hint">{t('thesis.abstractNone')}</p>
       {/if}
