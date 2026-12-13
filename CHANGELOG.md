@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Screening lens: seeded sample, i/e/m tags, precision (#50)
+- Export: ZIP with manifest and rebuild.R; RIS, BibTeX, QDA (#49)
 - More like this and meaning search (#53)
 - Map lens (#52)
 - Embeddings: vectors, neighbours, map layout and clusters (#51)
