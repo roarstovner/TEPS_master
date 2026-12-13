@@ -26,8 +26,11 @@ coverage <- read_csv("data/nva_coverage.csv", col_types = cols(institution = "c"
 
 # Parquet files ------------------------------------------------------------
 
+# zstd at level 19 through arrow: about a quarter of the size nanoparquet's
+# default gives for the abstracts (4.6 MB against 18.5 MB).
 write_zstd <- function(x, name) {
-  nanoparquet::write_parquet(x, file.path(out_dir, name), compression = "zstd")
+  arrow::write_parquet(x, file.path(out_dir, name),
+                       compression = "zstd", compression_level = 19)
 }
 
 theses <- browser_theses(nva_masters)

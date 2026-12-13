@@ -9,3 +9,10 @@ test_that("browser_language() keeps nob, nno and eng and calls the rest \"other\
 test_that("has_text() is FALSE for NA, empty and blank text", {
   expect_equal(has_text(c("a", "", "  ", NA)), c(TRUE, FALSE, FALSE, FALSE))
 })
+
+test_that("browser_keywords() drops subject and course codes", {
+  expect_equal(
+    browser_keywords(c("lesing||LER-3903||VDP::Samfunnsvitenskap: 200", "KH501", NA)),
+    c("lesing", NA, NA)
+  )
+})

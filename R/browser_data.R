@@ -8,6 +8,19 @@ browser_programme <- function(programme) if_else(is.na(programme), "unknown", pr
 # missing one, is "other".
 browser_language <- function(language) if_else(language %in% c("nob", "nno", "eng"), language, "other")
 
+# The keywords the browser shows: the authors' own words only. Drops subject
+# codes from the Norwegian classification (VDP::…) and course codes such as
+# LER-3903 or KH501, which some institutions put among the keywords.
+browser_keywords <- function(keywords) {
+  map_chr(keywords, function(k) {
+    if (is.na(k)) return(NA_character_)
+    words <- str_split_1(k, fixed("||"))
+    words <- words[!str_detect(words, "::") &
+                   !str_detect(words, "^[A-ZÆØÅ]{2,}-?[0-9]{3,}[A-Z0-9-]*$")]
+    if (length(words) == 0) NA_character_ else str_c(words, collapse = "||")
+  })
+}
+
 # TRUE when a text has any content (not NA, not empty, not only spaces).
 has_text <- function(x) !is.na(x) & str_trim(x) != ""
 
@@ -53,7 +66,8 @@ browser_theses <- function(x) {
       programme = browser_programme(programme),
       title, title_alt,
       language = browser_language(language),
-      authors, n_authors, supervisors, department, keywords,
+      authors, n_authors, supervisors, department,
+      keywords = browser_keywords(keywords),
       url, handle, course,
       signals = evidence,
       has_abstract = has_text(abstract)
