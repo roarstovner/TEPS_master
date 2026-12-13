@@ -17,6 +17,8 @@
 //   split=prog|inst  Trends: one line per programme or institution (default: one line)
 //   measure=count    Trends: counts instead of shares (default: share)
 //   colour=prog|year|inst  Map: colour the dots by programme, year or institution (default: cluster)
+//   seed=<text>     Screening: the seed of the random sample (a new one is made when missing)
+//   sample=20|50|100  Screening: the size of the sample (default 50)
 //   <anything else>=<value>, repeated   a filter: `inst=ntnu&inst=hvl`; the map's
 //     `cluster=3&cluster=7` and `lasso=<text>` are filters like any other
 // A filter is any key not named above; its value is a list of strings. So
@@ -25,6 +27,7 @@
 // (a year range) converts them where it uses them.
 
 import { SIZES, DEFAULT_SIZE, MAX_QUERY } from '../meaning/rank.js'
+import { SAMPLE_SIZES, DEFAULT_SAMPLE, cleanSeed } from './screening.js'
 export { SIZES, DEFAULT_SIZE, MAX_QUERY }
 
 export const LENSES = ['front', 'list', 'trends', 'map', 'compare', 'screening', 'about']
@@ -33,7 +36,7 @@ export const SPLITS = ['all', 'prog', 'inst']
 export const MEASURES = ['share', 'count']
 export const COLOURS = ['cluster', 'prog', 'year', 'inst']
 export const MODES = ['words', 'meaning']
-const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour', 'mode', 'n']
+const RESERVED = ['lens', 'id', 'q', 'sort', 'off', 'split', 'measure', 'colour', 'mode', 'n', 'seed', 'sample']
 
 /** The state of a bare URL: Front, empty selection. */
 export const emptyState = () => ({
@@ -42,6 +45,8 @@ export const emptyState = () => ({
   split: 'all', // Trends: one line, or one per programme / institution
   measure: 'share', // Trends: share of the theses, or counts
   colour: 'cluster', // Map: what the dots are coloured by
+  seed: '', // Screening: the seed of the sample ('' = make one)
+  sample: DEFAULT_SAMPLE, // Screening: the size of the sample
   selection: { q: '', filters: {}, off: {}, sort: 'relevance', mode: 'words', n: DEFAULT_SIZE },
 })
 
@@ -55,6 +60,10 @@ export function encodeState(s) {
     if (s.measure !== 'share') p.set('measure', s.measure)
   }
   if (s.lens === 'map' && s.colour !== 'cluster') p.set('colour', s.colour)
+  if (s.lens === 'screening') {
+    if (s.seed) p.set('seed', s.seed)
+    if (s.sample !== DEFAULT_SAMPLE) p.set('sample', String(s.sample))
+  }
   const { q, filters, off, sort, mode, n } = s.selection
   if (mode === 'meaning') {
     p.set('mode', 'meaning')
@@ -78,6 +87,8 @@ export function decodeState(search) {
   if (SPLITS.includes(p.get('split'))) s.split = p.get('split')
   if (MEASURES.includes(p.get('measure'))) s.measure = p.get('measure')
   if (COLOURS.includes(p.get('colour'))) s.colour = p.get('colour')
+  s.seed = cleanSeed(p.get('seed'))
+  if (SAMPLE_SIZES.includes(Number(p.get('sample')))) s.sample = Number(p.get('sample'))
   s.selection.q = p.get('q') ?? ''
   if (p.get('mode') === 'meaning') {
     s.selection.mode = 'meaning'

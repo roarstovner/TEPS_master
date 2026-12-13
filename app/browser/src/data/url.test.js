@@ -105,3 +105,22 @@ describe('meaning search (mode and n)', () => {
     expect(s.selection.q).toHaveLength(2000)
   })
 })
+
+describe('screening seed and sample size', () => {
+  it('are written only on the Screening lens', () => {
+    const s = emptyState()
+    s.seed = '1234'
+    s.sample = 100
+    expect(encodeState(s)).toBe('')
+    s.lens = 'screening'
+    expect(encodeState(s)).toBe('lens=screening&seed=1234&sample=100')
+    s.sample = 50
+    expect(encodeState(s)).toBe('lens=screening&seed=1234')
+  })
+  it('are read back, cleaned, and are not filters', () => {
+    const s = decodeState('lens=screening&seed=12%2034&sample=20&inst=ntnu')
+    expect(s).toMatchObject({ seed: '1234', sample: 20 })
+    expect(s.selection.filters).toEqual({ inst: ['ntnu'] })
+    expect(decodeState('sample=77').sample).toBe(50)
+  })
+})

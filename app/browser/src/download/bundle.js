@@ -115,3 +115,17 @@ const BIB_COLUMNS = [
   ['school', 'Institusjonens fulle navn'], ['year', 'År'], ['type', 'Masteroppgave'], ['url', 'Lenke til NVA'],
   ['keywords', 'Nøkkelord, atskilt med komma'], ['abstract', 'Sammendrag'],
 ].map(([name, description]) => ({ name, type: 'BibTeX-felt', description }))
+
+/**
+ * The download of a screening: the CSV of the sample with its tags, in a ZIP
+ * with the same explaining files as any download. The ids in ider.csv are the
+ * sample's (rebuild.R rebuilds the sample, not the whole selection).
+ * @param {object} o { sample, summary, sentence, selection, seed, url, version, citation, date, csv, columns }
+ */
+export async function buildScreeningExport({ sample, summary, sentence, selection, seed, url, version, citation, date, csv, columns }) {
+  const extra = { screening: { seed, sample_size: sample.length, tags: { include: summary.i, exclude: summary.e, maybe: summary.m }, precision: summary.precision, ci95: summary.precision == null ? null : [summary.low, summary.high], sentence } }
+  const files = [{ path: 'utvalg.csv', data: csv, about: 'Det trukne utvalget med vurderinger (CSV, UTF-8 med BOM)' }]
+  const ids = sample.map((th) => th.id)
+  const bytes = await zipBundle({ files, columns, ids, ctx: { selection, url, version, citation, date, format: 'screening', extra } })
+  return { name: zipName(date, sample.length, 'utvalg'), bytes }
+}

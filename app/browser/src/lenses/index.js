@@ -6,6 +6,7 @@ import List from './List.svelte'
 import Trends from './Trends.svelte'
 import MapLens from './Map.svelte'
 import About from './About.svelte'
+import Screening from './Screening.svelte'
 import Soon from './Soon.svelte'
 
 export const LENS_LIST = [
@@ -14,6 +15,6 @@ export const LENS_LIST = [
   { id: 'trends', label: 'nav.trends', component: Trends },
   { id: 'map', label: 'nav.map', component: MapLens },
   { id: 'compare', label: 'nav.compare', component: Soon },
-  { id: 'screening', label: 'nav.screening', component: Soon },
+  { id: 'screening', label: 'nav.screening', component: Screening },
   { id: 'about', label: 'nav.about', component: About },
 ]

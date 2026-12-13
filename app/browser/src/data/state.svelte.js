@@ -6,6 +6,7 @@
 //   app.lens                'front' | 'list' | 'trends' | ...
 //   app.id                  the open thesis (NVA id) or null
 //   app.split, app.measure  Trends: 'all'|'prog'|'inst', 'share'|'count'
+//   app.seed, app.sample    Screening: the sample's seed ('' until made) and size
 //   app.colour              Map: 'cluster'|'prog'|'year'|'inst'
 //   app.selection.q         the search text
 //   app.selection.filters   { key: [values] }, any keys (see url.js)
@@ -45,6 +46,8 @@ function applyState(s) {
   app.split = s.split
   app.measure = s.measure
   app.colour = s.colour
+  app.seed = s.seed
+  app.sample = s.sample
   app.selection = s.selection
 }
 

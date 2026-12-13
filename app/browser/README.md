@@ -301,3 +301,33 @@ otherwise the last word is the surname), `manifest.js`, `rebuild.js`,
 `bundle.js`, `save.js` (the formats list and the browser download). The
 thesis page has "Last ned referanse (RIS)" and "(BibTeX)" next to "Siter". Tests:
 `download/download.test.js`.
+
+
+## Screening, "Utvalg" (#50)
+
+`lenses/Screening.svelte` (logic in `data/screening.js`, tests in
+`screening.test.js`) draws a random sample of the current hits (`view.hits`)
+to estimate how precise the search is.
+
+- **Sample:** 20, 50 or 100 (`sample=`, default 50) drawn with a seeded
+  generator (`seed=`, six digits; a new one is made when the URL has none,
+  "Nytt tilfeldig utvalg" makes another; both only written on this lens). The
+  ids are sorted before the draw, so the same seed, selection and data
+  version give the same sample whatever order the hits are in. Fewer hits
+  than N: all are in.
+- **Card:** one thesis at a time (title and abstract with the search hits
+  marked by `highlight`), a progress list of numbered buttons (tag letter
+  shown as text, not only colour). Keys `i` inkluder, `e` ekskluder, `m`
+  kanskje (the same key again removes the tag; a tag moves on to the next
+  thesis), left and right arrows move; buttons do the same; a note per thesis.
+- **Storage:** `localStorage` under `teps-screening:<data version>:<seed>:<selection>`
+  (`storeKey`: mode, query, meaning `n`, filters and unticked forms; not the
+  sort). "Nullstill" asks first. If storage is blocked the page says so.
+- **Result:** counts, precision = inkluder / (inkluder + ekskluder) with the
+  95 % Wilson interval (`wilson`), and a sentence to copy ("Presisjon for
+  søket «…» med filtrene …: 0,84 (95 % KI 0,71–0,92; n = 50 trukket, 45
+  vurdert, frø 1234, dataversjon …)"). "Kanskje" is left out; the page says
+  it estimates precision only, not recall.
+- **Export:** a CSV (BOM; id, title, institution, year, tag, note, seed,
+  query, data_version, in the drawn order) and a ZIP with the same
+  manifest/rebuild.R files as the export (`ider.csv` holds the sample).

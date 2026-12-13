@@ -302,3 +302,28 @@ dialog.modal legend { font-weight: 600; padding: 0; }
 .refs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 .refs button { padding: 3px 10px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; }
 
+/* Screening lens (#50) */
+.scr-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; }
+.seed { font-variant-numeric: tabular-nums; }
+.scr-progress ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 8px 0; }
+.scr-progress .cell { min-width: 2.4rem; padding: 2px 4px; display: flex; gap: 2px; justify-content: center; font-size: 13px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; color: var(--fg); }
+.scr-progress .cell[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 1px; font-weight: 700; }
+.scr-progress .cell b { font-weight: 700; }
+.t-i { background: var(--accent-bg) !important; }
+.t-e { text-decoration: line-through; }
+.t-m { border-style: dashed !important; }
+.scr-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px 12px; margin: 8px 0; }
+.scr-card h3 { margin: 4px 0; }
+.scr-card .abstract { line-height: 1.55; max-width: 70ch; }
+.scr-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.scr-tags .tagbtn { padding: 6px 14px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; color: var(--fg); }
+.scr-tags .tagbtn[aria-pressed="true"] { border: 2px solid var(--accent); font-weight: 700; }
+kbd { font-family: inherit; border: 1px solid var(--ctl); border-radius: 3px; padding: 0 4px; font-size: 12px; }
+.scr-note textarea { display: block; width: 100%; max-width: 70ch; }
+.scr-nav { display: flex; gap: 8px; }
+.scr-nav button, .scr-result button, .scr-controls button { padding: 4px 12px; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg-2); cursor: pointer; color: var(--fg); }
+.scr-nav button:disabled, .scr-result button:disabled { opacity: 0.5; cursor: default; }
+.scr-result { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 4px; }
+.scr-p strong { font-size: 1.3em; }
+.scr-sentence { background: var(--bg-2); border: 1px solid var(--line); padding: 8px 10px; border-radius: 4px; max-width: 70ch; }
+.scr-export { display: flex; flex-wrap: wrap; gap: 8px; }
