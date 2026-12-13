@@ -16,3 +16,11 @@ test_that("browser_keywords() drops subject and course codes", {
     c("lesing", NA, NA)
   )
 })
+
+test_that("an embargo notice is not an abstract, but its date is kept", {
+  notices <- c("--- Sammendrag vil publiseres: 2030-05-15",
+               "--- Abstract and files will be published: 2027-05-15",
+               "Oppgaven undersøker lesing. Den vil publiseres: 2027-05-15 i et tidsskrift.")
+  expect_equal(embargo_date(notices), c("2030-05-15", "2027-05-15", NA))
+  expect_equal(browser_abstract(notices), c(NA, NA, notices[3]))
+})
