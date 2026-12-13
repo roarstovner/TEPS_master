@@ -4,6 +4,7 @@
   import { t, num } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
   import { app, setLens, hrefFor } from '../data/state.svelte.js'
+  import SearchBox from '../lib/SearchBox.svelte'
 
   const meta = $derived(data.meta)
   const aboutHref = $derived(hrefFor({ ...app, lens: 'about', id: null }))
@@ -19,18 +20,11 @@
     e.preventDefault()
     setLens('about')
   }
-
-  function submit(e) {
-    e.preventDefault()
-    setLens('list')
-  }
 </script>
 
 <section class="front">
   <h2>{t('front.heading')}</h2>
-  <form onsubmit={submit} role="search">
-    <input class="bigsearch" type="search" aria-label={t('front.search')} placeholder={t('front.placeholder')} bind:value={app.selection.q} />
-  </form>
+  <SearchBox big onsubmit={() => setLens('list')} />
   {#if meta}
     <p class="note">{before}<a href={aboutHref} onclick={goAbout}>{t('front.aboutLink')}</a>{after}</p>
   {/if}

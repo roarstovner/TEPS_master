@@ -106,13 +106,42 @@ small, .note { color: var(--fg-2); }
 /* Front */
 .front { text-align: center; padding-top: 6vh; }
 .front h2 { font-size: 28px; }
-.bigsearch { width: 100%; max-width: 40rem; font-size: 20px; padding: 10px 14px; }
+.front .searchbox { max-width: 40rem; margin: 0 auto; text-align: left; }
+
+/* Search box (lib/SearchBox.svelte): the box, its status lines and help */
+.searchbox input[type='search'] { width: 100%; max-width: 40rem; }
+.searchbox.big input[type='search'] { font-size: 20px; padding: 10px 14px; }
+.search-status p { margin: 4px 0; font-size: 14px; }
+.warn { color: var(--warn); }
+.search-help { margin: 6px 0; font-size: 14px; }
+.search-help summary { cursor: pointer; color: var(--accent); width: max-content; }
+.search-help dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; }
+.search-help dd { margin: 0; }
+.search-help p { max-width: 40rem; }
+code { font-family: var(--mono); font-size: 0.92em; }
+
+/* Word forms (lib/WordForms.svelte): chips with checkboxes, per term */
+.wordforms { margin: 8px 0 12px; font-size: 14px; }
+.wf-term { border-top: 1px solid var(--line); padding: 6px 0; }
+.wf-head { margin: 0 0 2px; }
+.wf-not { color: var(--warn); margin-right: 4px; }
+.wf-group { border: 0; padding: 0; margin: 2px 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.wf-group legend { float: left; margin-right: 6px; color: var(--fg-2); padding: 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 4px; border: 1px solid var(--ctl); border-radius: 12px; background: var(--bg); }
+.chip small { color: var(--fg-2); }
+.chip.off { text-decoration: line-through; color: var(--fg-2); border-style: dashed; }
+.chip input { margin: 0; }
+.linkish { background: none; border: 0; padding: 0 4px; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 14px; }
 
 /* List */
+.list-bar { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+.list-bar p { margin: 6px 0; }
+.list-bar label { font-size: 14px; color: var(--fg-2); }
 .thesis-list { list-style: none; padding: 0; margin: 0; }
 .thesis-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .thesis-list .title { font-weight: 600; }
 .thesis-list .meta { color: var(--fg-2); font-size: 14px; }
+.thesis-list .snippet { margin: 4px 0 0; font-size: 15px; }
 
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
 dl.facts dt { color: var(--fg-2); }

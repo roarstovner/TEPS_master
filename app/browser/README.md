@@ -34,9 +34,11 @@ src/main.js, App.svelte, app.css   entry, shell (skip link, header, live region)
 src/data/    i18n.js (all UI text), load.js (fetch, cache, parquet),
              data.svelte.js (what is loaded), state.svelte.js (selection, lens),
              url.js (state <-> URL)
-src/search/  search code (naive.js is a placeholder until #44)
+src/search/  the search (below): text.js, query.js, index.js, forms.js,
+             rank.js, snippet.js (pure, tested in node), worker.js (holds the
+             index), client.svelte.js (talks to the worker)
 src/lenses/  one file per lens; index.js lists them
-src/lib/     small shared components (Header, ...)
+src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
 ```
 
 ## Conventions
@@ -62,3 +64,48 @@ src/lib/     small shared components (Header, ...)
   functions with a comment on why.
 - **Accessibility:** keep the skip link, focus rings, the live region in
   `App.svelte` and 3:1 contrast in graphics (tokens in `app.css`).
+
+## Search
+
+The search box (Front and List) sets `app.selection.q`. Syntax (help under
+the box, `query.js`): words are ANDed; `motivasjon OR mestring` (OR binds
+tighter than AND); `-barnehage` or `NOT barnehage`; `"tilpasset opplæring"`
+(also «…»), an exact phrase; `"lesing"`, only that word; `digital*`, words
+that begin with it. Odd input never fails: an unclosed quote runs to the end,
+a stray OR is ignored, each with a warning under the box.
+
+- **Words** (`text.js`): letters and digits, lower case, NFC. Hyphens split
+  words, so *LK20-fag* is found by `LK20`; a query word with a hyphen is a
+  phrase of its parts.
+- **Word forms** (`forms.js`): the index is over the forms as written. A word
+  matches its *inflections*, the forms with the same stem (Snowball
+  Norwegian from `@orama/stemmers`, without Snowball's last step, which would
+  make *kunstig* a form of *kunst*; plus *lærere*, *lærerne* for *lærer*), and,
+  for words of 5 letters or more, its *compounds*, the forms that contain the
+  word (or its stem, if that has 5 letters or more). `word*`: the forms that
+  begin with it, and compounds that contain it. The word-forms panel
+  (`lib/WordForms.svelte`) lists both groups with the number of theses; an
+  unticked form goes in the URL as `off=term:form` and no longer matches.
+  The counts are over all theses (not the filters).
+- **Ranking** (`rank.js`): BM25 (k1 1.2, b 0.75) in each field, added with
+  the weights title 3, title_alt 2, keywords 2, abstracts 1; compounds count
+  0.7. Ties: newest first. Empty query: all theses, newest first. The sort
+  (`sort=year|title`) is applied on the main thread (`state.svelte.js`).
+- **Worker** (`worker.js`, `client.svelte.js`): builds the index from the
+  titles and keywords at once and again with the abstracts (0.8 s, ~40 MB;
+  until then the box says "Bygger søkeindeks …"). Each query returns the
+  full ranked list: `{ hits` (Int32Array of positions in `data.theses`, best
+  first)`, scores, terms` (per term: key, kind, words, negated, number of
+  theses, and the groups of forms with counts and ticks)`, warnings, ms }`.
+  Only the latest answer is applied. `view.result` holds it, `view.hits`
+  turns it into thesis objects in the chosen order: **filters (#45) go
+  there**, on the full list after the search, so the ranking is kept.
+- **Highlighting** (`snippet.js`): `view.marker` (from the result's terms);
+  `highlight(title, marker)` and `snippet(abstract, abstract_alt, marker)`
+  give segments `[{ text, hit }]` that `lib/Marked.svelte` renders as text
+  and `<mark>` (never as HTML). The snippet is the best one or two sentences
+  (most terms hit, then the earliest), from the other abstract when that
+  one hits more terms.
+- **Speed** (`realdata.test.js` on the real data): typical queries take
+  0.1–4 ms in the worker; the target is under 100 ms per keystroke.
+

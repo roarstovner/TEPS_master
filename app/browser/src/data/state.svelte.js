@@ -9,10 +9,13 @@
 //   app.selection.filters   { key: [values] }, any keys (see url.js)
 //   app.selection.off       { term: [unticked word forms] }
 //   app.selection.sort      'relevance' | 'year' | 'title'
-//   view.hits               the theses matching the selection
+//   view.result             the latest answer of the search (search/rank.js)
+//   view.hits               the theses matching the selection, in order
+//   view.marker             what to mark in titles and snippets (search/snippet.js)
 import { data } from './data.svelte.js'
 import { decodeState, encodeState, emptyState } from './url.js'
-import { searchTheses } from '../search/naive.js'
+import { engine, startEngine, indexTheses, indexTexts, searchTheses } from '../search/client.svelte.js'
+import { makeMarker } from '../search/snippet.js'
 
 export const app = $state(decodeState(typeof location === 'undefined' ? '' : location.search))
 
@@ -41,11 +44,68 @@ export function resetSelection() {
   app.selection = emptyState().selection
 }
 
+/** Tick or untick a word form of a search term (the word-forms panel).
+ *  Unticked forms of terms that are no longer in the query are dropped at
+ *  the same time, so that the URL does not collect them; while typing they
+ *  are kept (a term typed again gets its unticked forms back). */
+export function setFormTicked(term, form, on) {
+  const keys = new Set(view.result?.terms.map((x) => x.key) ?? [])
+  const off = {}
+  for (const [k, forms] of Object.entries(app.selection.off)) if (keys.has(k)) off[k] = forms.filter((f) => f !== form || k !== term)
+  if (!on) (off[term] ??= []).push(form)
+  for (const k of Object.keys(off)) if (!off[k].length) delete off[k]
+  app.selection.off = off
+}
+
+const collator = new Intl.Collator('nb')
+
+/** The hits as thesis objects, in the order the user chose: relevance (the
+ *  search's order; newest first for an empty query), year (newest first,
+ *  then relevance) or title. Filters (#45) belong here too, applied to the
+ *  full ranked list after the search, so that the order is kept. */
+function orderHits(result, theses, sort) {
+  if (!result) return []
+  const list = []
+  for (const i of result.hits) if (theses[i]) list.push(theses[i])
+  if (sort === 'year') list.sort((a, b) => b.year - a.year) // a stable sort: relevance within a year
+  else if (sort === 'title') list.sort((a, b) => collator.compare(a.title, b.title) || b.year - a.year)
+  return list
+}
+
 /** Derived values shared by the lenses. */
 class View {
-  hits = $derived(searchTheses(data.theses, app.selection))
+  result = $state.raw(null) // null until the first answer
+  hits = $derived(orderHits(this.result, data.theses, app.selection.sort))
+  marker = $derived(makeMarker(this.result?.terms))
 }
 export const view = new View()
+
+/** Start the search: the worker gets the theses and the abstracts as they
+ *  load, and the search runs again whenever the query, the unticked forms
+ *  or the index change. Call once from App; returns a stop function. */
+export function startSearch() {
+  const stopEngine = startEngine()
+  const stop = $effect.root(() => {
+    $effect(() => {
+      if (data.theses.length) indexTheses(data.theses)
+    })
+    $effect(() => {
+      if (data.texts) indexTexts(data.theses, data.texts)
+    })
+    $effect(() => {
+      const q = app.selection.q
+      const off = $state.snapshot(app.selection.off)
+      if (engine.phase === 'none') return
+      searchTheses(q, off).then((r) => {
+        if (r) view.result = r
+      })
+    })
+  })
+  return () => {
+    stop()
+    stopEngine()
+  }
+}
 
 /** The URL for a state, for links ("?lens=list&q=lesing"). */
 export const hrefFor = (s) => '?' + encodeState(s)

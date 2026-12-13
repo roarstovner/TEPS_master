@@ -80,8 +80,9 @@ app/browser/
     main.js  App.svelte  app.css
     data/     load.js (fetch + cache by version), url.js (state ⇄ URL),
               filters.js, stats.js, i18n.js (nb strings)
-    search/   worker.js, text.js (tokenise, fold, stem), query.js (parse),
-              index.js (inverted index, BM25), forms.js (word forms), snippet.js
+    search/   worker.js, client.svelte.js (main thread <-> worker), text.js
+              (tokenise, fold, stem), query.js (parse), index.js (inverted
+              index), forms.js (word forms), rank.js (match, BM25), snippet.js
     lenses/   Front.svelte, List.svelte, Thesis.svelte, Trends.svelte,
               Map.svelte, Compare.svelte, Screening.svelte, About.svelte
     lib/      small shared components (Header, FilterPanel, CheckList, …)
@@ -117,13 +118,16 @@ short commented functions) and is run after `data-raw/nva_masters.R`.
   abstract_alt 1.
 - **Tokens:** lower case, letters and digits (æøå kept), Snowball Norwegian
   stem for matching inflections (bokmål; check the nynorsk forms -inga,
-  -ane, -ar in tests).
+  -ane, -ar in tests). Without Snowball's last step, which cuts derivational
+  endings and would make *kunstig* a form of *kunst*, *faglig* of *fag*
+  (#44). Hyphens split words (*LK20-fag* is found by `LK20`).
 - **Query syntax** (as close to the emneplan browser as makes sense):
   words AND by default, `OR`, `-word`, `"phrase"`, `word*`. Help text under
   the box.
 - **Word forms panel:** for each term, the corpus word forms it matches, in
   two groups: inflections (same stem) and compounds (forms that contain the
-  term, for terms of 5 letters or more). Each group shows counts, and each
+  term, or its stem if that has 5 letters or more, for terms of 5 letters
+  or more; they count 0.7 in the ranking). Each group shows counts, and each
   form can be unticked; the unticked forms go in the URL. A thesis matches a
   term if it contains any ticked form.
 - **Ranking:** BM25 over the ticked forms, with field weights. Ties broken by

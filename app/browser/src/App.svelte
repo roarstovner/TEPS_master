@@ -1,18 +1,23 @@
 <!-- The app shell: skip link, header, the current lens, and a live region
      that announces counts and loading to screen readers. Starts the data
-     loading and the URL sync. -->
+     loading, the search worker and the URL sync. -->
 <script>
   import { onMount } from 'svelte'
   import { t, num } from './data/i18n.js'
   import { data, startLoading } from './data/data.svelte.js'
-  import { app, view, startUrlSync } from './data/state.svelte.js'
+  import { app, view, startUrlSync, startSearch } from './data/state.svelte.js'
   import Header from './lib/Header.svelte'
   import Thesis from './lenses/Thesis.svelte'
   import { LENS_LIST } from './lenses/index.js'
 
   onMount(() => {
     startLoading()
-    return startUrlSync()
+    const stopSearch = startSearch()
+    const stopSync = startUrlSync()
+    return () => {
+      stopSearch()
+      stopSync()
+    }
   })
 
   const Lens = $derived(LENS_LIST.find((l) => l.id === app.lens)?.component)
