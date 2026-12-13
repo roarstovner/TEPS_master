@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- List lens and thesis page (#46)
+- Filters with live counts, all in the URL (#45)
+- Search: Norwegian stemming, BM25, query syntax, word-forms panel, snippets (#44)
 - App skeleton: Svelte 5 + Vite in app/browser (replaces Shiny) (#43)
 - Data: data-raw/browser_data.R writes the browser's data files (#42)
 - Data: carry supervisors, department and keywords into the output (#41)
