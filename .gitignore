@@ -7,3 +7,11 @@ reports/
 # NVA harvests and DBH extracts (archived with the published data, see methods.qmd)
 data/nva/
 data/dbh/
+
+# Local to this machine: the chainlink issue database, Claude Code's local
+# settings and MCP config, private instructions, scratch files
+.chainlink/
+.claude/
+.mcp.json
+CLAUDE.local.md
+.local/
