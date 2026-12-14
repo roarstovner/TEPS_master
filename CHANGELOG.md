@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Browser: tab Utvalg renamed Sjekk søket; sample texts without 'utvalg' (#63)
 - Browser: search and filters on every view (workspace with tabs) (#62)
 - Reinvent the master's browser (#37)
 - Docs and publishing setup (#58)
