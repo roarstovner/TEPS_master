@@ -6,6 +6,13 @@
     <link rel="icon" href="data:," />
     <link rel="preload" as="fetch" crossorigin href="./data/theses.parquet" />
     <title>Masteroppgaver fra lærerutdanningene</title>
+    <script>
+      // The colour theme before the page is drawn (no flash of the wrong one):
+      // the visitor's choice, else the system setting. lib/theme.svelte.js
+      // takes over once the app runs.
+      try { var saved = localStorage.getItem('teps-theme') } catch (e) {}
+      document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    </script>
   </head>
   <body>
     <div id="app"></div>

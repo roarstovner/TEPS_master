@@ -30,13 +30,14 @@
   import { decodeLasso, encodeLasso, simplifyPolygon } from '../map/geometry.js'
   import { meaning } from '../meaning/client.svelte.js'
   import { nearest, markerPosition } from '../meaning/rank.js'
+  import { theme as colourTheme } from '../lib/theme.svelte.js'
 
   const map = $derived(data.map)
   const mode = $derived(app.colour)
   const meta = $derived(data.meta)
 
   // --- the user's settings that the page cannot tell us by itself ---
-  let dark = $state(false)
+  const dark = $derived(colourTheme.dark) // the light or the dark theme (lib/theme.svelte.js)
   let reduce = $state(false) // prefers-reduced-motion: no easing, no autoplay
   let theme = { bg: '#fff', fg: '#000', accent: '#1f5fa8' } // read from the CSS at draw time
   function readTheme() {
@@ -550,13 +551,9 @@
   const legendRows = $derived(bins && mode !== 'cluster' ? bins.entries.map((e, i) => ({ key: e.key, label: e.label, colour: colours[i], n: binSel[i] ?? 0 })) : [])
 
   onMount(() => {
-    const dq = matchMedia('(prefers-color-scheme: dark)')
     const rq = matchMedia('(prefers-reduced-motion: reduce)')
-    dark = dq.matches
     reduce = rq.matches
-    const onDark = () => (dark = dq.matches)
     const onReduce = () => (reduce = rq.matches)
-    dq.addEventListener('change', onDark)
     rq.addEventListener('change', onReduce)
     const ro = new ResizeObserver(resize)
     ro.observe(stage)
@@ -565,7 +562,6 @@
     addEventListener('keydown', onKey)
     play.year = years[1]
     return () => {
-      dq.removeEventListener('change', onDark)
       rq.removeEventListener('change', onReduce)
       ro.disconnect()
       stage.removeEventListener('wheel', onWheel)

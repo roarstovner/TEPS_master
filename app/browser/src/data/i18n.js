@@ -14,6 +14,9 @@ const STRINGS = {
     'app.nav': 'Hovedmeny',
     'app.error': 'Kunne ikke laste dataene: {message}',
     'app.retry': 'Prøv igjen',
+    'theme.label': 'Fargetema',
+    'theme.light': 'Lys',
+    'theme.dark': 'Mørk',
 
     'nav.front': 'Forside',
     'nav.search': 'Søk',

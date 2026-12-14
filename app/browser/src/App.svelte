@@ -10,6 +10,7 @@
   import { data, startLoading, ensureMap } from './data/data.svelte.js'
   import { app, view, ui, startUrlSync, startSearch } from './data/state.svelte.js'
   import { watchMedia } from './lib/media.svelte.js'
+  import { watchTheme } from './lib/theme.svelte.js'
   import Header from './lib/Header.svelte'
   import DownloadDialog from './lib/DownloadDialog.svelte'
   import Workspace from './lib/Workspace.svelte'
@@ -21,10 +22,12 @@
     const stopSearch = startSearch()
     const stopSync = startUrlSync()
     const stopMedia = watchMedia()
+    const stopTheme = watchTheme()
     return () => {
       stopSearch()
       stopSync()
       stopMedia()
+      stopTheme()
     }
   })
 
@@ -83,6 +86,8 @@
 
   const Lens = $derived(LENS_LIST.find((l) => l.id === app.lens)?.component)
   const inWorkspace = $derived(isView(app.lens) && !app.id)
+  // the front page's board runs the full width, under the header
+  const onFront = $derived(app.lens === 'front' && !app.id && data.status !== 'error')
 
   // the header's Søk goes back to the view seen last
   $effect(() => {
@@ -118,7 +123,7 @@
 
 <a class="skip" href="#main">{t('app.skip')}</a>
 <Header />
-<main id="main" class="lens" class:workspace-page={inWorkspace} tabindex="-1">
+<main id="main" class="lens" class:workspace-page={inWorkspace} class:front-page={onFront} tabindex="-1">
   {#if data.status === 'error'}
     <p class="fail">{t('app.error', { message: data.error })} <button onclick={startLoading}>{t('app.retry')}</button></p>
   {:else if app.id}

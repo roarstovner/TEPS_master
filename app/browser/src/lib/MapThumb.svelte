@@ -9,6 +9,7 @@
   import { data, ensureMap } from '../data/data.svelte.js'
   import { app, setLens, hrefFor } from '../data/state.svelte.js'
   import { categorical } from '../map/colours.js'
+  import { theme } from './theme.svelte.js'
 
   const W = 360
   const H = 240
@@ -43,7 +44,7 @@
     canvas.height = H * dpr
     const ctx = canvas.getContext('2d')
     ctx.scale(dpr, dpr)
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches
+    const dark = theme.dark // redrawn when the theme changes
     const colours = categorical(map.clusters.length, dark)
     const colourOf = new Map(map.clusters.map((c, i) => [c.id, colours[i]]))
     const pad = 8
@@ -52,7 +53,7 @@
     const groups = new Map()
     for (let i = 0; i < n; i++) {
       if (Number.isNaN(map.x[i])) continue
-      const colour = map.cluster[i] < 0 ? (dark ? '#6f6f69' : '#92928c') : colourOf.get(map.cluster[i])
+      const colour = map.cluster[i] < 0 ? (dark ? '#7f8a85' : '#8f9892') : colourOf.get(map.cluster[i])
       let g = groups.get(colour)
       if (!g) groups.set(colour, (g = []))
       g.push(i)

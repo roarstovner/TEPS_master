@@ -48,6 +48,28 @@ List tab is called "Liste" (a view, like Trender and Kart). The views' own
 headings are for screen readers only, since the tab names the view. On a
 phone the search is on top and the filters are in a dialog, as before.
 
+## Decision (user, 2026-12-14): a friendlier look, and a theme switch
+
+On review the user found the look technical and colourless and the dark
+theme very hard, and asked for a button to choose between the light and
+the dark theme. The design was left to us (chainlink #64). Built so:
+
+- **A classroom, not a dashboard.** The header is a blackboard (dark green,
+  chalk-white text) with a wooden chalk tray under it, in both themes; on
+  the front page the board runs on into the question, the search box and the
+  examples. The dark theme is the board itself: soft slate green with warm
+  chalk-white text, 10:1 instead of 14:1, so less glare.
+- **Three colours, one job each:** board green frames the page (header,
+  filter panel, tabs), ink blue is what can be clicked, chalk yellow marks
+  what the search found.
+- **Softer controls:** buttons have a soft fill and a quiet edge (their text
+  names them); text fields, selects and checkboxes keep an edge at 3:1;
+  rounder corners. No new font (a self-hosted one would need an npm
+  package; ask first).
+- **Lys | Mørk** at the right of the header. Until the visitor chooses, the
+  page follows the system setting; the choice is kept in the browser, and
+  choosing the system's own theme again forgets it.
+
 ## Users
 
 1. **The topic seeker:** "What do teacher students' theses say about X?"
@@ -229,11 +251,15 @@ classification sheet).
 
 ## Design language
 
-Copy the palette, tokens and light/dark themes from the emneplan browser
-(`src/app.css`) and the i18n pattern; keep its accessibility rules (focus
-rings, a skip link, 3:1 contrast in graphics, native dialogs, a live counts
-line). Charts are hand-built SVG, as there; the map uses canvas. Calm and
-readable: generous line height for abstracts, and no dashboard clutter.
+The palette and tokens are in `src/app.css`, with the light and the dark
+theme side by side ("A friendlier look" above: board, chalk, ink). The theme
+is `data-theme` on `<html>` (`lib/theme.svelte.js`). The i18n pattern and the
+accessibility rules come from the emneplan browser (focus rings, a skip
+link, 4.5:1 for text, 3:1 in graphics and edges of form fields, native
+dialogs, a live counts line). Charts are hand-built SVG; the map uses canvas
+and reads the theme from `theme.dark` (its colours are in `map/colours.js`,
+checked against `--bg`). Calm and readable: generous line height for
+abstracts, and no dashboard clutter.
 
 ## Tests and smoke test
 

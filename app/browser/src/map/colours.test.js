@@ -21,7 +21,7 @@ describe('categorical', () => {
 
 const hslParts = (c) => /hsl\((\d+) (\d+)% (\d+)%\)/.exec(c).slice(1).map(Number)
 const rgbParts = (c) => c.match(/\d+/g).map(Number)
-const BG = { light: [253, 253, 252], dark: [24, 25, 27] }
+const BG = { light: [251, 252, 251], dark: [36, 51, 47] } // --bg in app.css
 
 describe('contrast with the background (WCAG 1.4.11: graphics 3:1)', () => {
   for (const theme of ['light', 'dark']) {

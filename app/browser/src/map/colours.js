@@ -10,7 +10,7 @@
 //  - fadedGrey(dark): the dots outside the selection.
 
 const LIGHTNESS = { light: [40, 54, 30], dark: [62, 74, 52] }
-const BACKGROUND = { light: [253, 253, 252], dark: [24, 25, 27] } // --bg in app.css
+const BACKGROUND = { light: [251, 252, 251], dark: [36, 51, 47] } // --bg in app.css
 const MIN_CONTRAST = 3.1 // dots are graphics: WCAG 1.4.11 asks 3:1 against the background
 
 // relative luminance and contrast ratio (WCAG), for colours as [r, g, b] 0-255
@@ -68,7 +68,7 @@ export function sequential(n, dark = false) {
 }
 
 /** The colour of dots outside the selection (with the alpha it is drawn at). */
-export const fadedGrey = (dark = false) => (dark ? '#8a8b90' : '#9a9a94')
+export const fadedGrey = (dark = false) => (dark ? '#8d9893' : '#98a19c')
 
 /** The colours of the bins for a colouring mode: 'cluster' and 'inst' and
  *  'prog' are categorical, 'year' is sequential. */

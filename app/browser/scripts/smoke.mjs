@@ -9,8 +9,9 @@
 //      error: Front, search "lesing", untick a word form, filter on an
 //      institution, open a thesis and Esc back, Trends split by programme
 //      (the search and the filters still shown beside it), Map cluster, the
-//      header's Søk back to the last view, Compare preset, Sjekk søket tag, About, Hjelp, and an export (CSV
-//      ZIP, its file list is checked);
+//      header's Søk back to the last view, Compare preset, Sjekk søket tag, About, Hjelp, the
+//      switch between the light and the dark theme (kept over a reload), and an
+//      export (CSV ZIP, its file list is checked);
 //   5. runs axe-core on every lens in the light and the dark theme and fails
 //      on serious or critical violations (--axe-all lists the minor ones too);
 //   6. stops the preview server and Chromium and removes the temporary files.
@@ -227,6 +228,18 @@ async function main() {
     const names = Object.keys(unzipSync(new Uint8Array(fs.readFileSync(path.join(downloads, zipFile))))).sort()
     for (const want of ['masteroppgaver.csv', 'manifest.json', 'variabler.csv', 'ider.csv', 'rebuild.R', 'LESMEG.txt']) check(names.includes(want), `Export: ZIP has ${want}`)
   }
+  // Lys | Mørk in the header: the choice is kept over a reload; choosing the
+  // system's own theme again forgets it (the system here is light)
+  const theme = () => ev('document.documentElement.dataset.theme')
+  const saved = () => ev(`localStorage.getItem('teps-theme')`)
+  await click('.theme-switch button', 'Mørk')
+  check((await theme()) === 'dark' && (await saved()) === 'dark', 'Theme: Mørk makes the page dark and is kept')
+  check(await ev(`getComputedStyle(document.body).backgroundColor !== 'rgb(251, 252, 251)'`), 'Theme: the dark colours are used')
+  await go('?lens=list&q=lesing')
+  await waitFor(`document.querySelector('.thesis-list li')`, 'the list after a reload')
+  check((await theme()) === 'dark' && (await ev(`document.querySelector('.theme-switch button[aria-pressed=true]')?.textContent.trim()`)) === 'Mørk', 'Theme: still dark after a reload, Mørk pressed')
+  await click('.theme-switch button', 'Lys')
+  check((await theme()) === 'light' && (await saved()) === null, 'Theme: Lys goes back to light and follows the system again')
   check(errors.length === 0, `no console errors during the flows${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`)
   errors.length = 0
 

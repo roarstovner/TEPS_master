@@ -119,7 +119,8 @@ src/lenses/  one file per lens (Front, List, Thesis, Trends, Map, Compare,
              Screening, About, Help); index.js lists them
 src/map/     pure helpers of the Map lens: geometry.js (lasso), colours.js,
              labels.js, grid.js (picking), bins.js (colour groups, draw order)
-src/lib/     small shared components (Header, Workspace, SearchBox, WordForms, Marked, ...)
+src/lib/     small shared components (Header, ThemeSwitch, Workspace, SearchBox, WordForms, Marked, ...)
+             and theme.svelte.js (light or dark), media.svelte.js (wide or narrow)
 src/download/ the export (bundle.js, csv.js, refs.js, rebuild.js, ...)
 scripts/     embed.mjs (+ embed-helpers.mjs), smoke.mjs
 public/      data/ (above) and termlists/ (LK20_terms.yml, a small example)
@@ -136,6 +137,11 @@ dist/        the built site (git-ignored)
   of strings in `app.selection.filters.<key>`. Changing lens or opening a
   thesis adds a history entry; typing replaces. Never keep view state
   elsewhere unless it should not survive a reload.
+- **Colours only from the tokens** at the top of `app.css` (light and dark
+  side by side); the theme is `data-theme` on `<html>`, set by `index.html`
+  before the page is drawn and kept by `lib/theme.svelte.js` (the header's
+  Lys | Mørk, else the system setting). A canvas cannot read the tokens:
+  use `theme.dark` and `map/colours.js`, whose `BACKGROUND` is `--bg`.
 - **All text through `t('key')`** from `data/i18n.js` (Norwegian bokmål now;
   English can be added as a second language in that file).
 - **Lenses** are `src/lenses/<Name>.svelte`. Register one in
