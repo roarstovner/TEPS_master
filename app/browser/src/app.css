@@ -164,9 +164,9 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .thesis-list .meta { color: var(--fg-2); font-size: 14px; }
 .thesis-list .snippet { margin: 4px 0 0; font-size: 15px; }
 
-dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; }
 dl.facts dt { color: var(--fg-2); }
-dl.facts dd { margin: 0; }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; } /* long links and versions wrap on a phone */
 
 /* List layout (#45, #46): filters in a sidebar on wide screens, a dialog on
    phones; cards; chips; keyboard focus */
@@ -231,7 +231,7 @@ dialog.sheet .primary { position: sticky; bottom: 0; width: 100%; margin-top: 12
 .scroll { background: linear-gradient(to right, var(--bg) 30%, transparent) 0 0 / 24px 100% no-repeat local, linear-gradient(to left, var(--bg) 30%, transparent) 100% 0 / 24px 100% no-repeat local, linear-gradient(to right, rgb(0 0 0 / 0.18), transparent) 0 0 / 10px 100% no-repeat scroll, linear-gradient(to left, rgb(0 0 0 / 0.18), transparent) 100% 0 / 10px 100% no-repeat scroll; }
 .scroll-hint { display: none; margin: 4px 0; font-size: 13px; }
 @media (max-width: 56rem) { .scroll-hint { display: block; } }
-dl.signals { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+dl.signals { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; }
 dl.signals dd, dl.signals dt { margin: 0; }
 table.covtable, table.filltable, table.trendtable { border-collapse: collapse; font-size: 14px; }
 .covtable th, .covtable td, .filltable th, .filltable td, .trendtable th, .trendtable td { padding: 4px 10px; border: 1px solid var(--line); text-align: left; font-weight: normal; }
@@ -378,6 +378,7 @@ figure.paired td { width: 38%; }
 .cmp-explain { max-width: 70ch; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 14px; }
 @media (max-width: 700px) {
   figure.paired td { width: auto; }
+  figure.paired tbody th { white-space: normal; overflow-wrap: anywhere; } /* long cluster words wrap */
   .paired .bar { display: block; width: 100%; margin: 0 0 2px; }
 }
 .sw-a, .sw-b { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
@@ -445,3 +446,32 @@ table.heat { border-collapse: separate; border-spacing: 2px; font-size: 13px; }
 .heat.plain td.tinted, .heat.plain td { background: none; }
 .heat.plain td .cellbtn { color: var(--accent); text-decoration: underline; }
 @media (max-width: 640px) { .heat th.tl-term { min-width: 8rem; max-width: 9rem; } .heat td { min-width: 3rem; } }
+
+/* Touch and small screens: targets of at least 44 x 44 px (WCAG 2.5.5, and
+   comfortable for a thumb). Only where it matters: buttons, links that are
+   buttons, rows of checkboxes, nav, cells that can be tapped. */
+@media (pointer: coarse), (max-width: 48rem) {
+  button, select, .nav a, .tl-file { min-height: 44px; }
+  button:not(.linkish):not(.cellbtn):not(.cell) { min-width: 44px; }
+  input[type='text'], input[type='search'], .tl-pick select { min-height: 44px; }
+  input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; flex: none; }
+  .nav a { display: inline-flex; align-items: center; padding: 3px 12px; }
+  .checklist label, .fmt, .wf-group .chip, .years label, .cmp-edit .checklist label, .cmp-box .seg label { min-height: 44px; align-items: center; }
+  .chip { min-height: 44px; }
+  .wf-group .chip { padding-right: 12px; }
+  .front .chip { padding: 8px 16px; }
+  summary { min-height: 44px; display: flex; align-items: center; }
+  .thesis-list .title { display: block; padding: 10px 0; }
+  .linkish { min-height: 44px; padding: 0 8px; }
+  .thesis-list .sups .linkish { padding: 0 6px; }
+  .scr-progress .cell { min-width: 44px; min-height: 44px; }
+  .heat .cellbtn { min-height: 44px; min-width: 44px; }
+  .heat td { min-width: 44px; }
+  .cluster-list button { min-height: 44px; }
+  .covtable td a { padding: 12px 6px; min-width: 44px; text-align: right; }
+  .cmp-words a, .voice-list a { display: inline-block; padding: 10px 0; }
+  .voice-list a { display: block; padding: 10px 14px; }
+  .suggest button { min-height: 44px; }
+  .backlink { display: inline-block; padding: 10px 0; }
+  .goto a { display: inline-block; padding: 10px 0; }
+}
