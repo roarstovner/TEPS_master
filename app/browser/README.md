@@ -13,6 +13,7 @@ npm run dev      # development server
 npm test         # vitest
 npm run build    # static site in dist/ (relative paths: works under /TEPS_master/)
 npm run preview  # serve dist/ to check the build
+npm run smoke    # walk the main flows in a real browser and run axe (see "Smoke test")
 ```
 
 Needs Node 22.12 or later. Nothing is deployed from here.
@@ -82,8 +83,17 @@ src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
 - **Tests** sit next to the code as `*.test.js` and test logic, not looks.
 - **Comments:** every file starts with a comment saying what it does; short
   functions with a comment on why.
-- **Accessibility:** keep the skip link, focus rings, the live region in
-  `App.svelte` and 3:1 contrast in graphics (tokens in `app.css`).
+- **Accessibility** (WCAG 2.1 AA, chainlink #57): keep the skip link, focus
+  rings, the live region in `App.svelte` (counts are said 0.8 s after they
+  stop changing) and 3:1 contrast in graphics (tokens in `app.css`, map
+  colours in `map/colours.js`, which darken or lighten a colour until it has
+  3:1). A button's accessible name must contain its visible text (cells of the
+  heatmap, cluster rows). A new lens: focus moves to its `h2`, a thesis moves
+  it to its title, Esc gives it back to the card; the page title names the
+  lens. One-key shortcuts (`/ j k`, `i e m`) can be switched off
+  (`lib/ShortcutsToggle.svelte`). Wide tables scroll inside a focusable
+  `.scroll` region with a hint on small screens. On touch or under 48 rem,
+  targets are at least 44 px (end of `app.css`).
 
 ## Filters, list and thesis page
 
@@ -415,3 +425,29 @@ screen and the browser idle; canvas, cluster colours, click opens the Map).
 least three words in «…», “…”, „…“ or "…"; 12 are shown at random, "Vis flere
 stemmer" adds 12; the page says how many there are (811 in the data of
 2026-12-09).
+
+
+## Smoke test, `npm run smoke` (#57)
+
+`scripts/smoke.mjs` checks the built site in a real browser. It is not CI: it
+needs a Chromium on the machine, looked for in `$CHROME`, then `chromium`,
+`chromium-browser`, `google-chrome(-stable)`, `chrome`, `microsoft-edge` on the
+PATH, then the usual macOS and Windows places. It uses `dist/` (builds it if
+missing, or with `--build`), starts a preview server on a free port and a
+headless Chromium with a temporary profile, and removes both at the end.
+
+It walks: Front, search "lesing", untick a word form, filter on an
+institution, open a thesis and Esc back (focus must return to the card),
+Trends split by programme, Map cluster, Compare preset, Utvalg tag, About, and
+a CSV export (the ZIP's file list is checked); no console errors may appear.
+Then it runs axe-core (devDependency) on Front, List, Trends, Begrepslister,
+Map, Compare, Utvalg and About in the light and the dark theme and fails on
+serious or critical violations (`--axe-all` also lists the minor ones).
+Exit code 0 = green. About 1 minute.
+
+Measured with Chrome DevTools throttling (Fast 4G: 9 Mbit/s, 150 ms, CPU 4x,
+phone width), first visit with empty caches: first paint 0.9 s, the List shows
+results after 1.8 s, the full search index (abstracts) is ready after 7.4 s
+(5.6 MB, mostly `texts.parquet`); a cached revisit: first paint 0.6 s, list
+2.7 s (parsing, not network), 2 kB transferred. `index.html` preloads
+`data/theses.parquet`, which made the List appear 0.5 s sooner.
