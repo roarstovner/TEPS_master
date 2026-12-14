@@ -18,7 +18,6 @@
        map/colours.js palettes       map/labels.js  label collisions
        map/grid.js    fast picking    map/geometry.js lasso polygon + URL text -->
 <script>
-  import DownloadButton from '../lib/DownloadButton.svelte'
   import { onMount } from 'svelte'
   import { t, num } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
@@ -31,7 +30,6 @@
   import { decodeLasso, encodeLasso, simplifyPolygon } from '../map/geometry.js'
   import { meaning } from '../meaning/client.svelte.js'
   import { nearest, markerPosition } from '../meaning/rank.js'
-  import ActiveFilters from '../lib/ActiveFilters.svelte'
 
   const map = $derived(data.map)
   const mode = $derived(app.colour)
@@ -578,7 +576,7 @@
   })
 </script>
 
-<h2>{t('map.heading')}</h2>
+<h2 class="view-title">{t('map.heading')}</h2>
 {#if data.mapError}
   <p class="fail">{t('map.error', { message: data.mapError })}</p>
 {:else if !map}
@@ -587,10 +585,6 @@
 
 <div class="map-lens" hidden={!map}>
   <p class="hint">{t('map.intro')}{#if marker}{' '}{t('map.youNote')}{/if}</p>
-  <ActiveFilters />
-  <p class="map-counts"><strong>{app.selection.mode === 'meaning' ? view.counts : t('map.counts', { n: num(view.hits.length), total: num(data.theses.length) })}</strong>{#if play.on}<span>&nbsp;· {t('map.playCount', { year: play.year, n: num(playCount), total: num(data.theses.length) })}</span>{/if}</p>
-
-  <p class="dl-row"><DownloadButton /></p>
   <div class="map-controls">
     <div role="group" aria-label={t('map.colour')} class="seg">
       <span class="note">{t('map.colour')}</span>
@@ -616,6 +610,7 @@
   {#if lassoMode}<p class="note" role="status">{t('map.lassoHelp')}</p>{/if}
 
   {#if play.on}
+    <p class="map-counts">{t('map.playCount', { year: play.year, n: num(playCount), total: num(data.theses.length) })}</p>
     <div class="map-play">
       {#if !reduce}
         <button type="button" onclick={() => (play.running = !play.running)}>{play.running ? t('map.pause') : t('map.play')}</button>

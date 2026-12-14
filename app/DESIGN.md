@@ -32,6 +32,22 @@ The open questions for the owner are at the end.
 - Work happens on the branch `browser-v2`; the old Shiny app is deleted (it
   stays in git history).
 
+## Decision (user, 2026-12-14): search and filters on every view
+
+On review the user found that the search still applied on Trender and Kart,
+but the search box and the filters were only on Oppgaver, so it looked as if
+it did not. The user suggested keeping the search and the filters at the
+side on every tab, and changing only the view, and left the design to us.
+Built so (chainlink #62): the views of the selection (Liste, Trender, Kart,
+Sammenlign, Utvalg) share one workspace (`lib/Workspace.svelte`): a grey
+panel with the search, the word forms (folded under "Ordformer") and the
+filters, which stays put; tabs above the view; and one shared line with the
+count, the filters in use and "Last ned utvalget". The header has only the
+pages: Forside, Søk (back to the view seen last), Om dataene, Hjelp. The
+List tab is called "Liste" (a view, like Trender and Kart). The views' own
+headings are for screen readers only, since the tab names the view. On a
+phone the search is on top and the filters are in a dialog, as before.
+
 ## Users
 
 1. **The topic seeker:** "What do teacher students' theses say about X?"
@@ -43,8 +59,9 @@ The open questions for the owner are at the end.
 ## Concepts
 
 - **Selection:** search + filters. It is the whole state and lives in the URL.
-- **Lens:** a way of looking at the selection: List, Trends, Map, Compare,
-  Screening. Switching lenses keeps the selection.
+- **Lens:** a page. The **views** of the selection are List, Trends, Map,
+  Compare and Screening; they share the workspace (search and filters at the
+  side, a tab per view). Switching lenses keeps the selection.
 - Project words (README "Words") apply: **programme**, **signal**,
   `"unknown"`. In the interface: "Ukjent program", and signals in plain
   Norwegian ("emnekode", "eksamen", "Brage-samling", "emneord", "filnavn"),
@@ -91,7 +108,7 @@ app/browser/
     lenses/   Front.svelte, List.svelte, Thesis.svelte, Trends.svelte,
               Map.svelte, Compare.svelte, Screening.svelte, About.svelte,
               Help.svelte
-    lib/      small shared components (Header, FilterPanel, CheckList, …)
+    lib/      small shared components (Header, Workspace, FilterPanel, CheckList, …)
     download/ bundle.js (ZIP), csv.js, columns.js, refs.js (RIS, BibTeX),
               manifest.js, rebuild.js (the rebuild.R template), save.js
     meaning/  meaning search: rank.js, client.svelte.js, worker.js
@@ -165,9 +182,12 @@ short commented functions) and is run after `data-raw/nva_masters.R`.
   om?"), one honest sentence about the data (N theses, years, institutions,
   "omtrent X % av kandidatene", link to About), example searches, a random
   thesis, a small map, and the voices wall (#56).
-- **List:** cards (title, authors, institution, programme, year, snippet,
-  supervisors), counts line "N av M oppgaver", sort, and filters at the side
-  (bottom sheet on a phone).
+- **Workspace** (around every view): the search, the word forms and the
+  filters in a panel at the side (on a phone: search on top, filters in a
+  bottom sheet); tabs Liste, Trender, Kart, Sammenlign, Utvalg; the counts
+  line "N av M oppgaver", the filters in use and "Last ned utvalget".
+- **List (Liste):** cards (title, authors, institution, programme, year,
+  snippet, supervisors) and sort.
 - **Thesis (`?id=`):** everything about one thesis, both abstracts, links,
   signals in plain words, "more like this" (#53), permalink, "Siter",
   "Feil klassifisering?".

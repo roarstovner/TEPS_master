@@ -196,7 +196,7 @@
   const full = $derived(engine.phase === 'full')
 </script>
 
-<h2>{t('cmp.heading')}</h2>
+<h2 class="view-title">{t('cmp.heading')}</h2>
 {#if !meta || !data.theses.length}
   <p class="loading">{t('load.theses')}</p>
 {:else}
@@ -216,7 +216,7 @@
     <section class="cmp-box" aria-labelledby="cmp-a">
       <h3 id="cmp-a"><i class="sw-a"></i>{t('cmp.a')}</h3>
       <p>{aText}</p>
-      <p>{num(A.length)} {t('cmp.unit')}. <a href={hrefFor({ ...app, lens: 'list', id: null })} onclick={(e) => { e.preventDefault(); openList({ ...sel }) }}>{t('cmp.aEdit')}</a></p>
+      <p>{num(A.length)} {t('cmp.unit')}. <span class="note">{t('cmp.aEdit')}</span></p>
     </section>
     <section class="cmp-box" aria-labelledby="cmp-b">
       <h3 id="cmp-b"><i class="sw-b"></i>{t('cmp.b')}</h3>

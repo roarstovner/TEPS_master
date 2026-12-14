@@ -7,8 +7,9 @@
 //      temporary profile, driven over the DevTools protocol;
 //   4. walks the main flows and checks key texts and that nothing logs an
 //      error: Front, search "lesing", untick a word form, filter on an
-//      institution, open a thesis and Esc back, Trends split by programme,
-//      Map cluster, Compare preset, Utvalg tag, About, Hjelp, and an export (CSV
+//      institution, open a thesis and Esc back, Trends split by programme
+//      (the search and the filters still shown beside it), Map cluster, the
+//      header's Søk back to the last view, Compare preset, Utvalg tag, About, Hjelp, and an export (CSV
 //      ZIP, its file list is checked);
 //   5. runs axe-core on every lens in the light and the dark theme and fails
 //      on serious or critical violations (--axe-all lists the minor ones too);
@@ -124,7 +125,8 @@ async function main() {
   const text = (selector) => ev(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? ''`)
   const search = () => ev('location.search')
   const key = async (k, vk) => { await send('Input.dispatchKeyEvent', { type: k === 'Enter' ? 'keyDown' : 'rawKeyDown', key: k, code: k, windowsVirtualKeyCode: vk, text: k === 'Enter' ? '\r' : undefined }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: vk }); await sleep(200) }
-  const nav = (label) => click('.nav a', label)
+  const nav = (label) => click('.nav a', label) // the header: Forside, Søk, Om dataene, Hjelp
+  const tab = (label) => click('.view-tabs a', label) // the views of the selection
 
   console.log('\nFlows')
   // Front
@@ -137,7 +139,7 @@ async function main() {
   await send('Input.insertText', { text: 'lesing' })
   await key('Enter', 13)
   await waitFor(`document.querySelector('.thesis-list li')`, 'the list after a search')
-  check(/\bav\b.*oppgaver/.test(await text('.list-bar p')), 'List: counts line "N av M oppgaver"')
+  check(/\bav\b.*oppgaver/.test(await text('.ws-count')), 'List: counts line "N av M oppgaver"')
   check((await search()).includes('q=lesing'), 'List: query in the URL')
   // untick a word form
   await waitFor(`document.querySelector('.wordforms input[type=checkbox]')`, 'the word forms')
@@ -160,19 +162,27 @@ async function main() {
   check(!(await search()).includes('id='), 'Thesis: Esc goes back to the list')
   check(await ev(`document.activeElement?.classList.contains('title')`), 'Thesis: focus is back on the card')
   // Trends split by programme
-  await nav('Trender')
+  await tab('Trender')
   await waitFor(`document.querySelector('.chart svg')`, 'the trend chart')
+  check((await text('.view-tabs a[aria-current=page]')) === 'Trender', 'Trends: its tab is the current one')
+  check(await ev(`document.querySelector('.searchbox input[type=search]')?.value === 'lesing' && document.querySelector('.filters input:checked') !== null`), 'Trends: the search and the filter are still shown')
   await click('.seg button', 'Program')
   await sleep(500)
   check((await search()).includes('split=prog'), 'Trends: split=prog in the URL')
   check((await ev(`document.querySelectorAll('.legend li').length`)) > 1, 'Trends: one line per programme')
   // Map
-  await nav('Kart')
+  await tab('Kart')
   await waitFor(`document.querySelector('.cluster-list button')`, 'the map clusters', 40000)
   await click('.cluster-list button')
   await sleep(500)
   check((await search()).includes('cluster='), 'Map: cluster in the URL')
   check(await ev(`document.querySelector('.cluster-list button[aria-pressed=true]') !== null`), 'Map: cluster button pressed')
+  // the header's Søk goes back to the view seen last
+  await nav('Om dataene')
+  await waitFor(`document.querySelector('.covtable')`, 'About from the header')
+  await nav('Søk')
+  await waitFor(`document.querySelector('.cluster-list button')`, 'the Map again')
+  check((await search()).includes('lens=map') && (await search()).includes('q=lesing'), 'Header: Søk goes back to the last view, with the selection')
   // Compare preset
   await go('?lens=compare&q=lesing')
   await waitFor(`document.querySelector('.cmp-presets button')`, 'the Compare lens')

@@ -8,9 +8,14 @@ is in `../../methods.qmd`.
 
 Two words are used throughout. The **selection** is the search plus the
 filters; it is the whole state of the app and lives in the URL. A **lens** is
-a way of looking at the selection: Front, List (Oppgaver), Trends, Map,
-Compare, Screening (Utvalg), About (Om dataene) and Help (Hjelp). Switching
-lens keeps the selection. The project's own words (programme, signal,
+a page: Front, List (Liste), Trends, Map, Compare, Screening (Utvalg), About
+(Om dataene) and Help (Hjelp). Switching lens keeps the selection. List,
+Trends, Map, Compare and Screening are the **views** of the selection: they
+are shown in the workspace (`lib/Workspace.svelte`), with the search and the
+filters in a panel at the side whichever view is open, a tab for each view,
+and one shared line with the count, the filters in use and "Last ned
+utvalget". The header links to Forside, Søk (the workspace, at the view seen
+last), Om dataene and Hjelp. The project's own words (programme, signal,
 `"unknown"`) are in the root `README.md`.
 
 ## Run
@@ -114,7 +119,7 @@ src/lenses/  one file per lens (Front, List, Thesis, Trends, Map, Compare,
              Screening, About, Help); index.js lists them
 src/map/     pure helpers of the Map lens: geometry.js (lasso), colours.js,
              labels.js, grid.js (picking), bins.js (colour groups, draw order)
-src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
+src/lib/     small shared components (Header, Workspace, SearchBox, WordForms, Marked, ...)
 src/download/ the export (bundle.js, csv.js, refs.js, rebuild.js, ...)
 scripts/     embed.mjs (+ embed-helpers.mjs), smoke.mjs
 public/      data/ (above) and termlists/ (LK20_terms.yml, a small example)
@@ -182,12 +187,16 @@ The List shows 50 cards and "Vis flere" (`ui.shown`). Keyboard on the list:
 `/` focuses the search box, `j`/`k` move between cards, Enter opens, and
 on the thesis page Esc goes back (the scroll position is restored). The thesis
 page (`lenses/Thesis.svelte`) works as a permalink; the citation is made by
-`data/cite.js`. Wide screens (`lib/media.svelte.js`) get a sidebar, phones a
-dialog and a folded word-forms panel.
+`data/cite.js`. The search box, the word forms and the filters are not
+the List's but the workspace's (`lib/Workspace.svelte`), so they stay when
+the view changes: on wide screens (`lib/media.svelte.js`) a panel at the
+side, on phones the search on top and the filters in a dialog. The word
+forms are folded under "Ordformer" with the number of forms (and how many
+are unticked).
 
 ## Search
 
-The search box (Front and List) sets `app.selection.q`. Syntax (help under
+The search box (Front and the workspace) sets `app.selection.q`. Syntax (help under
 the box, `query.js`): words are ANDed; `motivasjon OR mestring` (OR binds
 tighter than AND); `-barnehage` or `NOT barnehage`; `"tilpasset opplæring"`
 (also «…»), an exact phrase; `"lesing"`, only that word; `digital*`, words
@@ -400,7 +409,7 @@ share; BOM). The counts are word matches, not coding; the page says so.
 
 ## Export, "Last ned utvalget" (#49)
 
-A button on the List, Trends and Map lenses (`lib/DownloadButton.svelte`)
+A button above every view of the selection (`lib/DownloadButton.svelte`, in the workspace)
 sets `ui.download`, which opens the native dialog in
 `lib/DownloadDialog.svelte` (mounted once in `App.svelte`). The dialog shows
 how many theses go in (`view.hits`, in the order on screen; in meaning mode
@@ -523,7 +532,10 @@ WCAG 2.1 AA is the target. Keep the skip link, focus rings, the live region in `
   stop changing) and 3:1 contrast in graphics (tokens in `app.css`, map
 colours in `map/colours.js`, which darken or lighten a colour until it has
 3:1). A button's accessible name must contain its visible text (cells of the
-heatmap, cluster rows). A new lens: focus moves to its `h2`, a thesis moves
+heatmap, cluster rows). A new lens: focus moves to its `h2` (in a view of
+the selection the `h2` is for screen readers only, as the tab names the view;
+a click on a tab leaves the focus on the tab, and the live region says the
+view and the count), a thesis moves
 it to its title, Esc gives it back to the card; the page title names the
 lens. One-key shortcuts (`/ j k`, `i e m`) can be switched off
 (`lib/ShortcutsToggle.svelte`). Wide tables scroll inside a focusable

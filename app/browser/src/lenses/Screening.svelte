@@ -9,14 +9,13 @@
 <script>
   import { t, num } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
-  import { app, view, ui, setLens, hrefFor } from '../data/state.svelte.js'
+  import { app, view, ui } from '../data/state.svelte.js'
   import ShortcutsToggle from '../lib/ShortcutsToggle.svelte'
   import { highlight } from '../search/snippet.js'
-  import ActiveFilters from '../lib/ActiveFilters.svelte'
   import Marked from '../lib/Marked.svelte'
   import {
     SAMPLE_SIZES, TAGS, newSeed, sampleIds, summarize, storeKey, loadTags, saveTags,
-    precisionSentence, screeningCsv, describeQuery, dec2, CSV_COLUMNS,
+    precisionSentence, screeningCsv, dec2, CSV_COLUMNS,
   } from '../data/screening.js'
   import { saveFile } from '../download/save.js'
 
@@ -138,16 +137,10 @@
 
 <svelte:window onkeydown={keys} />
 
-<h2>{t('nav.screening')}</h2>
+<h2 class="view-title">{t('nav.screening')}</h2>
 <p class="hint">{t('screen.intro')}</p>
 
 <div class="scr">
-  <p class="scr-selection">
-    <strong>{t('screen.selection', { n: num(view.hits.length) })}</strong>
-    {t('screen.forQuery', { q: describeQuery(app.selection) })}
-    <a href={hrefFor({ ...app, lens: 'list', id: null })} onclick={(e) => { e.preventDefault(); setLens('list') }}>{t('screen.change')}</a>
-  </p>
-  <ActiveFilters />
 
   <div class="scr-controls">
     <label>

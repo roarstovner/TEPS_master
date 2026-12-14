@@ -3,20 +3,21 @@
 // To add English later: put a second language in STRINGS (STRINGS.en) and set
 // `lang`; nothing else needs to change. Keys are grouped by place: app.*,
 // nav.*, front.*, list.*, about.*, load.*, search.* (the search box and its
-// help), wf.* (the word-forms panel).
+// help), wf.* (the word-forms panel), ws.* (the workspace: the panel with
+// the search and the filters, and the tabs of the views).
 
 const STRINGS = {
   nb: {
     'app.title': 'Masteroppgaver fra lærerutdanningene',
-    'list.skipFilters': 'Hopp over filtrene til oppgavene',
     'app.skip': 'Hopp til innholdet',
     'app.version': 'Data: versjon {version}',
-    'app.nav': 'Visninger',
+    'app.nav': 'Hovedmeny',
     'app.error': 'Kunne ikke laste dataene: {message}',
     'app.retry': 'Prøv igjen',
 
     'nav.front': 'Forside',
-    'nav.list': 'Oppgaver',
+    'nav.search': 'Søk',
+    'nav.list': 'Liste',
     'nav.trends': 'Trender',
     'nav.map': 'Kart',
     'nav.compare': 'Sammenlign',
@@ -24,9 +25,16 @@ const STRINGS = {
     'nav.about': 'Om dataene',
 
 
+    'ws.panel': 'Søk og filtre',
+    'ws.search': 'Søk',
+    'ws.views': 'Visninger av utvalget',
+    'ws.skipPanel': 'Hopp over søket og filtrene til visningen',
+    'ws.forms': 'Ordformer: {list}',
+    'ws.formsOff': '{n} tatt bort',
+    'ws.searchUnused': 'Begrepslistene søker med sine egne begreper, ikke med søket over. Filtrene gjelder.',
+
     'map.heading': 'Kart',
     'map.intro': 'Hver prikk er en oppgave. Oppgaver som ligner hverandre ligger nær hverandre.',
-    'map.counts': '{n} av {total} oppgaver i utvalget',
     'map.loading': 'Laster kartet …',
     'map.error': 'Kunne ikke laste kartet: {message}',
     'map.note': 'Klyngene og ordene er laget automatisk ut fra hvilke oppgaver som ligner hverandre – de er ikke en faglig kategorisering.',
@@ -73,12 +81,11 @@ const STRINGS = {
       '{n} oppgaver fra {inst} institusjoner, {y0}–{y1}. Tallene dekker ikke alle kandidater – se {about}.',
     'front.aboutLink': 'Om dataene',
 
-    'list.heading': 'Oppgaver',
+    'list.heading': 'Liste',
     'list.counts': '{n} av {total} oppgaver',
     'list.counts.search': '{n} av {total} oppgaver ({m} treff på søket før filtrene)',
     'list.showing': 'Viser {shown} av {n}',
     'list.more': 'Vis flere',
-    'list.formsSummary': '{term}: {n} former',
     'shortcuts.on': 'Snarveier med én tast',
     'list.keys': 'Tastatur: / søker, j og k flytter mellom oppgavene, Enter åpner, Esc lukker oppgaven.',
     'list.supervisors': 'Veiledere: ',
@@ -136,10 +143,10 @@ const STRINGS = {
     'help.search.h': 'Slik søker du',
     'help.search.p1': 'Skriv ord i søkefeltet. Alle ordene må være med (OG). Skriv OR med store bokstaver for ett av flere ord, minustegn foran et ord for å utelukke det, anførselstegn for en nøyaktig frase («tilpasset opplæring») og stjerne for ord som begynner slik (digital*). Søketips under søkefeltet har eksempler.',
     'help.search.p2': 'Det søkes i tittel, engelsk tittel, emneord og sammendrag. Treffene sorteres etter relevans: treff i tittelen teller mest, så emneord og engelsk tittel, så sammendragene. Du kan også sortere etter år eller tittel.',
-    'help.search.p3': 'Til venstre (på mobil under «Filtre») kan du avgrense på år, institusjon, program, språk og flere ting. Tallet ved hvert valg er hvor mange oppgaver du ville fått hvis du valgte det, med de andre filtrene på plass.',
+    'help.search.p3': 'Søket og filtrene gjelder i alle visningene: Liste, Trender, Kart, Sammenlign og Utvalg. De står til venstre uansett hvilken visning du ser på (på mobil står søket øverst og filtrene under «Filtre»), og fanene over visningen bytter bare visning. Med filtrene kan du avgrense på år, institusjon, program, språk og flere ting. Tallet ved hvert valg er hvor mange oppgaver du ville fått hvis du valgte det, med de andre filtrene på plass.',
     'help.search.p4': 'Tastatur på listen: / går til søkefeltet, j og k flytter mellom oppgavene, Enter åpner, Esc går tilbake. Snarveiene kan slås av.',
     'help.forms.h': 'Ordformer',
-    'help.forms.p1': 'Et ord finner også bøyningsformene sine (lesing, lesinga, lesingen) og, når ordet har minst fem bokstaver, sammensatte ord (høytlesing). Under søkefeltet ser du formene med antall oppgaver. Fjern haken ved en form du ikke vil ha med, for eksempel et sammensatt ord som betyr noe annet. Søker du «ordet», med anførselstegn, får du bare akkurat det ordet.',
+    'help.forms.p1': 'Et ord finner også bøyningsformene sine (lesing, lesinga, lesingen) og, når ordet har minst fem bokstaver, sammensatte ord (høytlesing). Under søkefeltet, under «Ordformer», ser du formene med antall oppgaver. Fjern haken ved en form du ikke vil ha med, for eksempel et sammensatt ord som betyr noe annet. Søker du «ordet», med anførselstegn, får du bare akkurat det ordet.',
     'help.meaning.h': 'Ord eller betydning',
     'help.meaning.p1': 'Ord (standard) leter etter ordene du skriver. Betydning leter etter oppgaver som handler om det samme som en tekst du skriver eller limer inn (en idé, en problemstilling eller et sammendrag), også når de bruker andre ord.',
     'help.meaning.p2': 'Første gang du slår på Betydning, må nettleseren laste ned en liten språkmodell fra Hugging Face (omtrent 135 MB, pluss 14 MB fra denne siden). Du blir spurt først. Den lagres i nettleseren, så neste gang går det raskt. Teksten du skriver sendes ikke noe sted, og modellen skriver ingen tekst; den måler bare hvor like tekster er.',
@@ -153,7 +160,7 @@ const STRINGS = {
     'help.lens.screening': 'Et tilfeldig utvalg av treffene du kan vurdere én og én (se under).',
     'help.lens.about': 'Hva dataene er, hvordan oppgavene er funnet, dekning per institusjon og år, og hva som mangler.',
     'help.export.h': 'Last ned utvalget',
-    'help.export.p1': 'Knappen «Last ned utvalget» (Oppgaver, Trender og Kart) lager én ZIP-fil med oppgavene du ser, som tabell (CSV), Parquet, referanser (RIS eller BibTeX) eller tekstfiler til QDA-programmer. Du kan også laste ned én referanse fra oppgavesiden.',
+    'help.export.p1': 'Knappen «Last ned utvalget» over hver visning lager én ZIP-fil med oppgavene du ser, som tabell (CSV), Parquet, referanser (RIS eller BibTeX) eller tekstfiler til QDA-programmer. Du kan også laste ned én referanse fra oppgavesiden.',
     'help.export.p2': 'ZIP-filen har også en beskrivelse av søket og filtrene (manifest.json), en forklaring av kolonnene og et R-skript, rebuild.R. Skriptet henter hele datasettet fra GitHub og velger ut akkurat de oppgavene du lastet ned, så andre kan gjenskape utvalget. Selve tekstsøket gjenskapes ikke; det er lista med id-er som gjelder.',
     'help.export.p3': 'Sammendragene er forfatternes egne tekster. Oppgi forfatterne når du siterer fra dem.',
     'help.screening.h': 'Utvalg og presisjon',
@@ -450,9 +457,6 @@ const STRINGS = {
     'dl.refBib': 'Last ned referanse (BibTeX)',
 
     'screen.intro': 'Trekk et tilfeldig utvalg av treffene, les dem én og én og merk dem som relevante eller ikke. Så får du et anslag på hvor presist søket er.',
-    'screen.selection': '{n} oppgaver i utvalget',
-    'screen.forQuery': 'for søket {q}.',
-    'screen.change': 'Endre søk og filtre',
     'screen.noQuery': 'alle oppgaver (uten søk)',
     'screen.meaningQuery': '«{q}» (betydningssøk, de {n} mest like)',
     'screen.noFilters': 'ingen',
@@ -498,7 +502,7 @@ const STRINGS = {
     'cmp.a': 'A: utvalget ditt',
     'cmp.b': 'B: sammenlignes med',
     'cmp.unit': 'oppgaver',
-    'cmp.aEdit': 'Endre A i oppgavelisten',
+    'cmp.aEdit': 'A endrer du med søket og filtrene.',
     'cmp.aAll': 'alle oppgaver',
     'cmp.aQuery': 'søket «{q}»',
     'cmp.aNoFilters': 'uten filtre',
