@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Browser: remove 'Oppgaver per år' under the year filter and the data version beside the title (#66)
 - Browser: friendlier self-hosted font (#65)
 - Browser: friendlier look, softer dark mode (#64)
 - Browser: tab Utvalg renamed Sjekk søket; sample texts without 'utvalg' (#63)
