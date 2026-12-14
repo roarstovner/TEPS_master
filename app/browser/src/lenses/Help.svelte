@@ -1,6 +1,6 @@
 <!-- Help ("Hjelp", chainlink #58): a plain-Norwegian guide for visitors. What
      the site contains and does not, how to search, the lenses, export,
-     Utvalg, Begrepslister, the map's clusters, how to cite and how to report
+     Sjekk søket, Begrepslister, the map's clusters, how to cite and how to report
      a wrong classification. The text is in i18n.js (help.*); this file only
      lays it out and links to the lenses. -->
 <script>

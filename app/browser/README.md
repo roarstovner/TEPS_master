@@ -8,7 +8,7 @@ is in `../../methods.qmd`.
 
 Two words are used throughout. The **selection** is the search plus the
 filters; it is the whole state of the app and lives in the URL. A **lens** is
-a page: Front, List (Liste), Trends, Map, Compare, Screening (Utvalg), About
+a page: Front, List (Liste), Trends, Map, Compare, Screening (Sjekk søket), About
 (Om dataene) and Help (Hjelp). Switching lens keeps the selection. List,
 Trends, Map, Compare and Screening are the **views** of the selection: they
 are shown in the workspace (`lib/Workspace.svelte`), with the search and the
@@ -447,7 +447,7 @@ particles such as "van der", is the surname), `manifest.js`, `rebuild.js`,
 thesis page has "Last ned referanse (RIS)" and "(BibTeX)" next to "Siter". Tests:
 `download/download.test.js`.
 
-## Screening, "Utvalg" (#50)
+## Screening, "Sjekk søket" (#50)
 
 `lenses/Screening.svelte` (logic in `data/screening.js`, tests in
 `screening.test.js`) draws a random sample of the current hits (`view.hits`)
@@ -455,7 +455,7 @@ to estimate how precise the search is.
 
 - **Sample:** 20, 50 or 100 (`sample=`, default 50) drawn with a seeded
   generator (`seed=`, six digits; a new one is made when the URL has none,
-  "Nytt tilfeldig utvalg" makes another; both only written on this lens). The
+  "Trekk nye oppgaver" makes another; both only written on this lens). The
   ids are sorted before the draw, so the same seed, selection and data
   version give the same sample whatever order the hits are in. Fewer hits
   than N: all are in.
@@ -553,10 +553,10 @@ headless Chromium with a temporary profile, and removes both at the end.
 
 It walks: Front, search "lesing", untick a word form, filter on an
 institution, open a thesis and Esc back (focus must return to the card),
-Trends split by programme, Map cluster, Compare preset, Utvalg tag,
+Trends split by programme, Map cluster, Compare preset, Sjekk søket tag,
 About, Hjelp (from the header and from Søketips), and a CSV export (the ZIP's file list is checked); no console errors may appear.
 Then it runs axe-core (devDependency) on Front, List, Trends, Begrepslister,
-Map, Compare, Utvalg, About and Hjelp in the light and the dark theme and fails on
+Map, Compare, Sjekk søket, About and Hjelp in the light and the dark theme and fails on
 serious or critical violations (`--axe-all` also lists the minor ones).
 Exit code 0 = green. About 1 minute.
 

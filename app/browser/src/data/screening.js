@@ -1,4 +1,4 @@
-// Screening (the lens "Utvalg", #50): a seeded random sample of the current
+// Screening (the lens "Sjekk søket", #50): a seeded random sample of the current
 // hits, the tags a reader gives them (i = inkluder, e = ekskluder, m =
 // kanskje, plus a note), and the precision of the search with a 95 %
 // confidence interval. Pure functions, tested in screening.test.js; the lens
@@ -183,7 +183,7 @@ export const CSV_COLUMNS = [
   { name: 'year', type: 'integer', description: 'Publiseringsår.' },
   { name: 'tag', type: 'character', description: 'Vurderingen: include (inkluder), exclude (ekskluder) eller maybe (kanskje); tom når oppgaven ikke er vurdert.' },
   { name: 'note', type: 'character', description: 'Notat fra den som vurderte.' },
-  { name: 'seed', type: 'character', description: 'Frøet som trakk utvalget.' },
+  { name: 'seed', type: 'character', description: 'Frøet som trakk oppgavene.' },
   { name: 'query', type: 'character', description: 'Søketeksten.' },
   { name: 'data_version', type: 'character', description: 'Dataversjonen oppgavene er hentet fra.' },
 ]

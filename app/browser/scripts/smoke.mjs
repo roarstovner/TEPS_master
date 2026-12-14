@@ -9,7 +9,7 @@
 //      error: Front, search "lesing", untick a word form, filter on an
 //      institution, open a thesis and Esc back, Trends split by programme
 //      (the search and the filters still shown beside it), Map cluster, the
-//      header's Søk back to the last view, Compare preset, Utvalg tag, About, Hjelp, and an export (CSV
+//      header's Søk back to the last view, Compare preset, Sjekk søket tag, About, Hjelp, and an export (CSV
 //      ZIP, its file list is checked);
 //   5. runs axe-core on every lens in the light and the dark theme and fails
 //      on serious or critical violations (--axe-all lists the minor ones too);
@@ -189,13 +189,13 @@ async function main() {
   await click('.cmp-presets button')
   await waitFor(`document.querySelector('figure.paired')`, 'Compare results')
   check(true, 'Compare: preset gives paired bars')
-  // Utvalg
+  // Sjekk søket
   await go('?lens=screening&q=lesing&seed=123456')
-  await waitFor(`document.querySelector('.scr-card')`, 'the Utvalg card')
+  await waitFor(`document.querySelector('.scr-card')`, 'the Sjekk søket card')
   await ev(`localStorage.clear()`)
   await click('.tagbtn')
   await sleep(300)
-  check(await ev(`document.querySelector('.scr-progress .cell:not(.t-none)') !== null`), 'Utvalg: a tag is set (the progress list shows it)')
+  check(await ev(`document.querySelector('.scr-progress .cell:not(.t-none)') !== null`), 'Sjekk søket: a tag is set (the progress list shows it)')
   // About
   await go('?lens=about')
   await waitFor(`document.querySelector('.covtable')`, 'About coverage table')
@@ -235,9 +235,9 @@ async function main() {
   const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8')
   const pages = {
     Front: '', List: '?lens=list&q=lesing', Trends: '?lens=trends&q=lesing&split=prog', Begrepslister: '?lens=trends&terms=lk20',
-    Map: '?lens=map', Compare: '?lens=compare&q=lesing', Utvalg: '?lens=screening&q=lesing&seed=123456', About: '?lens=about', Hjelp: '?lens=help',
+    Map: '?lens=map', Compare: '?lens=compare&q=lesing', SjekkSoket: '?lens=screening&q=lesing&seed=123456', About: '?lens=about', Hjelp: '?lens=help',
   }
-  const ready = { Front: '.voice-list li', List: '.thesis-list li', Trends: '.chart svg', Begrepslister: 'table.heat td', Map: '.cluster-list button', Compare: 'figure.paired', Utvalg: '.scr-card', About: '.covtable', Hjelp: '.about h3' }
+  const ready = { Front: '.voice-list li', List: '.thesis-list li', Trends: '.chart svg', Begrepslister: 'table.heat td', Map: '.cluster-list button', Compare: 'figure.paired', SjekkSoket: '.scr-card', About: '.covtable', Hjelp: '.about h3' }
   for (const [name, query] of Object.entries(pages)) {
     await go(query)
     await waitFor(`document.querySelector(${JSON.stringify(ready[name])})`, name, 40000)

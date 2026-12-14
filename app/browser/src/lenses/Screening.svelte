@@ -1,4 +1,4 @@
-<!-- Screening lens ("Utvalg", #50): draws a seeded random sample of the
+<!-- Screening lens ("Sjekk søket", #50): draws a seeded random sample of the
      current hits, shows one thesis at a time (title, metadata, the abstract
      with the search words marked) and lets the reader tag it i (inkluder),
      e (ekskluder) or m (kanskje), with an optional note. The result panel
@@ -113,7 +113,7 @@
   }
 
   const info = () => ({ seed: app.seed, query: app.selection.q, version })
-  const csvName = () => `utvalg_${app.seed}_${new Date().toISOString().slice(0, 10)}`
+  const csvName = () => `vurderinger_${app.seed}_${new Date().toISOString().slice(0, 10)}`
   const downloadCsv = () => saveFile(`${csvName()}.csv`, screeningCsv(sample, tags, info()), 'text/csv;charset=utf-8')
   let building = $state(false)
   async function downloadZip() {

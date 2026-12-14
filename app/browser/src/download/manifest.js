@@ -58,7 +58,7 @@ export function readmeText({ citation, url, version, count, format, files, date 
     ris: 'Referanser i RIS-format. Importeres i Zotero, EndNote og Mendeley.',
     bibtex: 'Referanser i BibTeX-format (@mastersthesis). Importeres i Zotero, JabRef og LaTeX.',
     qda: 'En tekstfil per oppgave (mappen tekster/) og klassifisering.csv med ett rad per oppgave, til import i NVivo, MAXQDA eller ATLAS.ti. Kolonnen «dokument» er filnavnet uten .txt.',
-    screening: 'Vurderingene fra utvalgsvisningen: en rad per oppgave i det trukne utvalget, med valg (inkluder/ekskluder/kanskje) og notat.',
+    screening: 'Vurderingene fra «Sjekk søket»: en rad per trukket oppgave, med valg (inkluder/ekskluder/kanskje) og notat.',
   }[format]
   return `${'﻿'}Nedlasting fra ${APP_NAME}
 ${date.toISOString().slice(0, 10)} - ${count} oppgaver - dataversjon ${version}

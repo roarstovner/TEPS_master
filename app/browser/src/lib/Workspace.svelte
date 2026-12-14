@@ -1,5 +1,5 @@
 <!-- The workspace: the frame around every view of the selection (Liste,
-     Trender, Kart, Sammenlign, Utvalg). The selection (the search, its word
+     Trender, Kart, Sammenlign, Sjekk søket). The selection (the search, its word
      forms and the filters) stays in a panel at the side whichever view is
      open, and only the view changes, so that it is plain that the search
      and the filters apply to every view. On a phone the search is on top and

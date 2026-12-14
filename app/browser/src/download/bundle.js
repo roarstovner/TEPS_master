@@ -124,8 +124,8 @@ const BIB_COLUMNS = [
  */
 export async function buildScreeningExport({ sample, summary, sentence, selection, seed, url, version, citation, date, csv, columns }) {
   const extra = { screening: { seed, sample_size: sample.length, tags: { include: summary.i, exclude: summary.e, maybe: summary.m }, precision: summary.precision, ci95: summary.precision == null ? null : [summary.low, summary.high], sentence } }
-  const files = [{ path: 'utvalg.csv', data: csv, about: 'Det trukne utvalget med vurderinger (CSV, UTF-8 med BOM)' }]
+  const files = [{ path: 'vurderinger.csv', data: csv, about: 'De trukne oppgavene med vurderinger (CSV, UTF-8 med BOM)' }]
   const ids = sample.map((th) => th.id)
   const bytes = await zipBundle({ files, columns, ids, ctx: { selection, url, version, citation, date, format: 'screening', extra } })
-  return { name: zipName(date, sample.length, 'utvalg'), bytes }
+  return { name: zipName(date, sample.length, 'vurderinger'), bytes }
 }

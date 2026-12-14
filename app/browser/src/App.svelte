@@ -1,6 +1,6 @@
 <!-- The app shell: skip link, header, the current lens, and a live region
      that announces counts and loading to screen readers. A view of the
-     selection (Liste, Trender, Kart, Sammenlign, Utvalg) is shown inside the
+     selection (Liste, Trender, Kart, Sammenlign, Sjekk søket) is shown inside the
      workspace, with the search and the filters at the side; the other
      lenses are pages of their own. Starts the data loading, the search
      worker and the URL sync. -->

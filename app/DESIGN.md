@@ -39,7 +39,7 @@ but the search box and the filters were only on Oppgaver, so it looked as if
 it did not. The user suggested keeping the search and the filters at the
 side on every tab, and changing only the view, and left the design to us.
 Built so (chainlink #62): the views of the selection (Liste, Trender, Kart,
-Sammenlign, Utvalg) share one workspace (`lib/Workspace.svelte`): a grey
+Sammenlign, Sjekk søket) share one workspace (`lib/Workspace.svelte`): a grey
 panel with the search, the word forms (folded under "Ordformer") and the
 filters, which stays put; tabs above the view; and one shared line with the
 count, the filters in use and "Last ned utvalget". The header has only the
@@ -184,7 +184,7 @@ short commented functions) and is run after `data-raw/nva_masters.R`.
   thesis, a small map, and the voices wall (#56).
 - **Workspace** (around every view): the search, the word forms and the
   filters in a panel at the side (on a phone: search on top, filters in a
-  bottom sheet); tabs Liste, Trender, Kart, Sammenlign, Utvalg; the counts
+  bottom sheet); tabs Liste, Trender, Kart, Sammenlign, Sjekk søket; the counts
   line "N av M oppgaver", the filters in use and "Last ned utvalget".
 - **List (Liste):** cards (title, authors, institution, programme, year,
   snippet, supervisors) and sort.
@@ -210,7 +210,7 @@ short commented functions) and is run after `data-raw/nva_masters.R`.
   with a confidence interval; tags kept in localStorage, CSV export.
 - **Help (Hjelp, #58):** a plain-Norwegian guide inside the app: what the
   site holds and lacks, search, word forms, Ord vs Betydning and the download,
-  the lenses, export and `rebuild.R`, Utvalg, Begrepslister, the map's
+  the lenses, export and `rebuild.R`, Sjekk søket, Begrepslister, the map's
   automatic clusters, how to cite, how to report an error. Reachable from the
   header and from "Søketips".
 - **About:** what the data are, how they were found (signals), coverage per
@@ -239,7 +239,7 @@ readable: generous line height for abstracts, and no dashboard clutter.
 
 `npm test` (vitest) tests logic. `npm run smoke` (#57) builds or reuses
 `dist/`, opens it in a real Chromium, walks the main flows (search, word
-forms, filters, thesis and Esc, Trends, Map, Compare, Utvalg, About, Hjelp,
+forms, filters, thesis and Esc, Trends, Map, Compare, Sjekk søket, About, Hjelp,
 export) and runs axe-core on every lens in the light and the dark theme. Both
 must be green before a commit that touches the app.
 

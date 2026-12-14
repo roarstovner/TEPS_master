@@ -41,7 +41,7 @@ export const app = $state(decodeState(typeof location === 'undefined' ? '' : loc
 export const PAGE = 50
 export const ui = $state({ shown: PAGE, key: '', scroll: 0, download: false, shortcuts: readShortcuts(), lastView: 'list' }) // download: the download dialog is open; shortcuts: the one-key shortcuts are on; lastView: the view of the selection seen last (the header's Søk goes back to it)
 
-/** One-key shortcuts (/ j k in the List, i e m in Utvalg) can be switched off
+/** One-key shortcuts (/ j k in the List, i e m in Sjekk søket) can be switched off
  *  (WCAG 2.1.4); the choice is kept in this browser only. */
 function readShortcuts() {
   try {
