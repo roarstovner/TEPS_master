@@ -361,7 +361,7 @@ has arrived.
 - **Map and clusters:** only theses with an abstract shape them. The 2D map is a
   seeded UMAP; the clusters are k-means (38, seeded) on a 10-dimensional UMAP of
   the same vectors, so they look like regions on the map. A thesis with only a
-  title (about 470) is placed at the weighted mean position of its 5 nearest
+  title (466 in the data of 2026-12-09) is placed at the weighted mean position of its 5 nearest
   theses with an abstract and gets cluster -1 (drawn hollow). Cluster words:
   class-based TF-IDF on word stems, shown as the most frequent real word of each
   stem, with the stop words of `search/stopwords.js`.

@@ -26,8 +26,9 @@ Two scripts are run only now and then:
   the Brage exports, if the exports or `data-raw/brage_collections.csv`
   change. It needs the `openxlsx2` package (Nord's export is `.xlsx`).
 
-`app/browser` is a Shiny app for browsing the theses:
-`shiny::runApp("app/browser")`.
+`data-raw/browser_data.R` turns `data/nva_masters.RDS` into the files of the
+theses browser (`app/browser/public/data/`). It is run after the pipeline; see
+`app/browser/README.md` for the rest of the update.
 
 ## How the code is organised
 
@@ -58,6 +59,20 @@ DBH table 104                   ──▶  7 coverage.R     theses vs graduates 
 | `deduplicate.R` | Merges the one-record-per-student copies of a group thesis | `nva_deduplicate()` |
 | `output.R` | The columns of the finished table and its checks | `nva_masters_table()`, `validate_nva_masters()` |
 | `coverage.R` | Theses found against DBH graduates; Brage theses found without Brage | `nva_coverage()`, `nva_brage_agreement()` |
+| `browser_data.R` | Helpers for `data-raw/browser_data.R`, outside the pipeline: what the browser shows (programme, language, keywords, abstract, signals in plain words) | `browser_programme()`, `browser_keywords()`, `browser_abstract()` |
+
+### The theses browser
+
+`app/browser/` is a static web app (Svelte + Vite, the one part of the project
+that is not R) for searching and exploring the theses: ranked search with
+Norwegian word forms, filters, trends, a map, comparison of two selections,
+random samples for checking precision, and export with R code that rebuilds
+the selection. It reads files made from `data/nva_masters.RDS` by
+`data-raw/browser_data.R` (helpers in `R/browser_data.R`) and by
+`npm run embed` (meaning vectors, map, clusters), and is meant for GitHub
+Pages. How to run, update and publish it, and how it is built, is in
+`app/browser/README.md`; the design is `app/DESIGN.md`. The old Shiny app is
+gone (it is in git history).
 
 `tests/testthat/` has one test file per file in `R/`. The tests use small
 made-up records, so they double as examples of what each rule does.

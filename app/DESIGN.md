@@ -1,8 +1,12 @@
 # Design: the new theses browser
 
-Chainlink #37 (plan in #40). Builds on `app/BRAINSTORM.md`. This file is the
-brief for everyone who implements a part. Read it in full before starting an
-issue, and keep it up to date when a decision changes.
+Chainlink #37 (plan in #40). Builds on `app/BRAINSTORM.md`.
+
+**This is the design as built** (as of 2026-12-14, chainlink #41-#58). It
+began as the brief for the build and has been updated to what the app does.
+How to run, update and publish the app is in `app/browser/README.md`; this
+file says what it is for and why. Keep it up to date when a decision changes.
+The open questions for the owner are at the end.
 
 ## Decisions (user, 2026-12-13)
 
@@ -71,9 +75,10 @@ issue, and keep it up to date when a decision changes.
 ```
 data-raw/browser_data.R      R: data/ → app/browser/public/data/ (#42)
 app/browser/
-  README.md                  how it is built and maintained (short)
+  README.md                  how it is built, run, updated and published
   package.json  vite.config.js  svelte.config.js  index.html
   scripts/embed.mjs          node: embeddings, neighbours, map, clusters (#51)
+  scripts/smoke.mjs          the smoke test: main flows + axe in a real browser (#57)
   public/data/               built files, committed (they are derived from
                              data/nva_masters.RDS, which is in git too)
   src/
@@ -84,9 +89,13 @@ app/browser/
               (tokenise, fold, stem), query.js (parse), index.js (inverted
               index), forms.js (word forms), rank.js (match, BM25), snippet.js
     lenses/   Front.svelte, List.svelte, Thesis.svelte, Trends.svelte,
-              Map.svelte, Compare.svelte, Screening.svelte, About.svelte
+              Map.svelte, Compare.svelte, Screening.svelte, About.svelte,
+              Help.svelte
     lib/      small shared components (Header, FilterPanel, CheckList, …)
-    download/ bundle.js (ZIP), ris.js, bibtex.js, rebuild.R template
+    download/ bundle.js (ZIP), csv.js, columns.js, refs.js (RIS, BibTeX),
+              manifest.js, rebuild.js (the rebuild.R template), save.js
+    meaning/  meaning search: rank.js, client.svelte.js, worker.js
+    map/      helpers of the Map lens
 ```
 
 Plain, commented code. A comment at the top of each file says what it does.
@@ -101,13 +110,20 @@ browser); `meta.json` is plain JSON.
 | File | One row per | Columns | Loaded |
 |---|---|---|---|
 | `meta.json` | – | version (harvest date + short hash of the data), built, n_theses, years, last_year_incomplete, institutions (code, label, name), programmes, signals (code, label), citation | first |
-| `theses.parquet` | thesis | id, institution, year, programme (`"unknown"` for NA), title, title_alt, language (nob/nno/eng/other), authors (`"||"`-joined), n_authors, supervisors (`"||"`), department, keywords (`"||"`), url, handle, course, signals (from `evidence`), has_abstract | first |
+| `theses.parquet` | thesis | id, institution, year, programme (`"unknown"` for NA), title, title_alt, language (nob/nno/eng/other), authors (`"||"`-joined), n_authors, supervisors (`"||"`), department, keywords (`"||"`, without subject and course codes), url, handle, course, signals (from `evidence`), has_abstract, embargo (date from an embargo notice, which is not shown as an abstract) | first |
 | `texts.parquet` | thesis | id, abstract, abstract_alt | in the background |
 | `coverage.parquet` | institution × year | from `data/nva_coverage.csv` | with About/Trends |
 | `map.parquet` | thesis | id, x, y, cluster (-1 = no abstract, placed by title) | Map lens (#51, #52) |
 | `clusters.json` | cluster | id, words (top distinctive), size | Map lens (#51) |
-| `neighbours.bin` + `neighbours.json` | thesis | 10 neighbours per thesis in `theses.parquet` order: Uint16 row numbers, then Uint8 scores (cosine × 255); layout in the json | thesis page (#53) |
+| `neighbours.bin` + `neighbours.json` | thesis | 10 neighbours per thesis in `theses.parquet` order: Uint16 row numbers, then Uint8 scores (cosine × 255, in the language-centred space); layout in the json. Not a parquet file: 200 kB instead of several MB | thesis page (#53) |
 | `vectors.bin` + `vectors.json` | thesis | raw (not language-centred) int8 vectors, ids hash, model name, scale | meaning search only (#53) |
+
+The map, clusters and neighbours use vectors **centred by language** (each
+language group's mean subtracted, the global mean added back), because the
+model put the English theses on an island. `vectors.bin` keeps the raw
+vectors so that a query embedded in the browser matches them directly. Only
+theses with an abstract shape the map and clusters; the ones without are
+placed by their 5 nearest neighbours with an abstract (cluster -1).
 
 `data-raw/browser_data.R` follows the project's R style (plain tidyverse,
 short commented functions) and is run after `data-raw/nva_masters.R`.
@@ -135,8 +151,13 @@ short commented functions) and is run after `data-raw/nva_masters.R`.
 - **Snippets:** the best sentence or two from the abstract, with hits marked.
 - Runs in a web worker; the index is built from `texts.parquet` on load
   (show "Bygger søkeindeks …" until it's ready; titles can be searched first).
-- Meaning search (#53) is a separate toggle, "Søk på betydning", which
-  uses the vectors.
+- **Meaning search** (#53) is a switch, "Ord | Betydning". The text is
+  embedded in the browser (the model is downloaded once, about 135 MB, after
+  asking) and compared with the raw vectors. **The hits are the top N (50, 100
+  or 200) among the theses under the filters**, so every lens works as usual;
+  facet counts follow the same rule as in word search (under all *other*
+  filters). Trends shows counts only in this mode. The scores are cosines,
+  shown as similarity, not relevance.
 
 ## Lenses
 
@@ -153,24 +174,32 @@ short commented functions) and is run after `data-raw/nva_masters.R`.
 - **Trends:** the share of the selection per year (matching / all theses in
   the same filters), lines by programme or institution (at most 8), coverage
   bars below, last year marked incomplete. Clicking sets the filter and
-  opens the List.
+  opens the List. A second mode, **Begrepslister** (#55), lives inside Trends:
+  a heatmap of a term list (LK20 terms, or the visitor's own YAML list) by year
+  or institution, with counts and denominators; the counts are word matches,
+  not coding.
 - **Map:** every thesis as a dot (canvas), coloured by cluster, programme,
   year or institution. The selection is lit up and the rest greyed. Hover
   shows the title, click opens the thesis, and a lasso sets the selection
   (the polygon goes in the URL). Cluster words sit at the centroids. Play the
   years.
 - **Compare:** the selection A against B (B = the rest, or a second search):
-  counts by year and programme, and distinctive words (smoothed log ratio).
+  counts by year and programme, and distinctive words (a G-test on the number of theses with the word, with the denominators shown; description, not a finding).
 - **Screening:** a seeded random sample of N hits (seed in the URL), tagged
   i/e/m (inkluder/ekskluder/kanskje) with the keyboard, giving the precision
   with a confidence interval; tags kept in localStorage, CSV export.
+- **Help (Hjelp, #58):** a plain-Norwegian guide inside the app: what the
+  site holds and lacks, search, word forms, Ord vs Betydning and the download,
+  the lenses, export and `rebuild.R`, Utvalg, Begrepslister, the map's
+  automatic clusters, how to cite, how to report an error. Reachable from the
+  header and from "Søketips".
 - **About:** what the data are, how they were found (signals), coverage per
   institution and year as a chart, what is missing, how to cite, the data
   version, a link to `methods.qmd` on GitHub.
 
 ## Export (#49)
 
-A ZIP with `oppgaver.csv` (UTF-8 with BOM) or `.parquet`, `manifest.json`
+A ZIP with `masteroppgaver.csv` (UTF-8 with BOM) or `.parquet`, `manifest.json`
 (query, filters, ticked/unticked forms, data version, link to the view,
 time), `variabler.csv` (column descriptions), and `rebuild.R`. `rebuild.R`
 reads `data/nva_masters.RDS` from GitHub and keeps the exported ids; it also
@@ -186,6 +215,14 @@ rings, a skip link, 3:1 contrast in graphics, native dialogs, a live counts
 line). Charts are hand-built SVG, as there; the map uses canvas. Calm and
 readable: generous line height for abstracts, and no dashboard clutter.
 
+## Tests and smoke test
+
+`npm test` (vitest) tests logic. `npm run smoke` (#57) builds or reuses
+`dist/`, opens it in a real Chromium, walks the main flows (search, word
+forms, filters, thesis and Esc, Trends, Map, Compare, Utvalg, About, Hjelp,
+export) and runs axe-core on every lens in the light and the dark theme. Both
+must be green before a commit that touches the app.
+
 ## Working rules for helpers
 
 - One chainlink issue at a time, on the branch `browser-v2`. Read this file
@@ -194,4 +231,26 @@ readable: generous line height for abstracts, and no dashboard clutter.
 - R changes follow `CLAUDE.md` (the pipeline rules, decision log in
   `methods.qmd`).
 - Don't deploy, push, or install anything outside `app/browser/node_modules`.
+  `npm run deploy` (gh-pages) publishes publicly and is run only by the owner.
 - Report what you did, what you left out, and anything the user must decide.
+
+## Open questions for the user
+
+1. **Embargo notices in the dataset (chainlink #61).** The browser treats an
+   embargo notice as "no abstract" and keeps the date. The dataset still holds
+   the notice as the abstract. Should `data/nva_masters.RDS` change too?
+2. **Supervisors before going public.** They are shown by name and can be
+   filtered on ("OK while testing; revisit before going public"). Keep,
+   remove, or show only for theses already public in NVA?
+3. **English-language clustering is only partly fixed.** Language centring
+   reduces the English island, but the clusters still partly follow language.
+   Options: a separate map, a model tuned for it, or accept and say so.
+4. **Word and meaning search together.** Today they are two modes. A hybrid
+   (words first, meaning to re-rank or to add) is possible but not built.
+5. **Links to the course plans (#59).** Linking theses to the course-plan
+   browser is not done.
+6. **Phase-two theme vocabulary (#60).** The map's clusters are only what the
+   data suggest. A principled theme vocabulary belongs to the human-coded
+   phase.
+7. **Publishing.** The one-time GitHub Pages steps and `npm run deploy` are in
+   `app/browser/README.md`; the owner decides when.

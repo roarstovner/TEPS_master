@@ -1,6 +1,6 @@
 ---
 title: "Master's theses from five-year teacher education: method and decisions"
-date-modified: 2026-12-10
+date-modified: 2026-12-14
 ---
 
 This document describes how the dataset is produced and records the
@@ -146,6 +146,31 @@ pipeline finds 1 454 of the 3 333 Brage theses of 2022–24 that are in NVA
 HVL but 0 % at HiOF, INN and Nord, which have no codes before 2025; the
 Brage exports are still needed for 2022–24 there.
 
+## Derived data for the theses browser
+
+The theses browser (`app/browser/`) reads files made from
+`data/nva_masters.RDS` by `data-raw/browser_data.R` and
+`app/browser/scripts/embed.mjs`. The dataset itself does not change; the
+browser's files differ from it in these ways.
+
+- **Keywords** are shown without subject and course codes (see the decision
+  log, 2026-12-13). The dataset keeps them.
+- **Embargo notices** are treated as "no abstract" in the browser, and the
+  date in the notice is kept (2026-12-13). The dataset keeps the notice as
+  the abstract.
+- **Embeddings.** Each thesis is turned into a vector of 384 numbers by the
+  model `Xenova/multilingual-e5-small` (8-bit quantised), from its title,
+  abstract and keywords. The vectors are used to place theses near each other
+  (the map, the clusters, "lignende oppgaver" and meaning search); they are
+  not a classification. Before the map, clusters and neighbours are computed,
+  the vectors are centred by language (2026-12-13).
+- **The map and the clusters** (2026-12-14): the map is a seeded UMAP; the
+  clusters are k-means (38) on a 10-dimensional seeded UMAP of the same
+  vectors, labelled with their most distinctive words (class-based TF-IDF).
+  They are automatic and are not a categorisation of the theses. No language
+  model generates any text. Theses without an abstract are placed by their
+  neighbours and belong to no cluster.
+
 ## Decision log
 
 Newest last. Each entry gives the decision, the reason, the alternatives
@@ -270,6 +295,70 @@ missing nearly everywhere at HVL (2 %), INN, NLA and MF (NVA's records
 for them have none), and partly at Nord (28 %), HiOF (47 %) and UiO
 (52 %). Keywords are mostly missing outside Volda, HVL and UiT (about
 70-90 %).
+
+### 2026-12-13 — Keywords in the browser without subject and course codes
+
+Some institutions put subject codes from the Norwegian classification
+(`VDP::…`) and course codes (such as `LER-3903` or `KH501`) among the
+keywords. The browser's files drop them, so that the keywords it shows and
+searches are the authors' own words. `browser_keywords()` in
+`R/browser_data.R` removes a value that contains `::` or that looks like a
+course code (two or more capital letters, an optional hyphen, three or more
+digits). Of the 1 429 theses with keywords, 403 lose at least one value and
+150 lose all of them (6 956 values become 6 166). The dataset
+`data/nva_masters.RDS` keeps the keywords as NVA has them; nothing else
+changes.
+
+### 2026-12-13 — Embargo notices are "no abstract" in the browser
+
+For an embargoed thesis NVA holds a notice in place of the abstract, such as
+"--- Sammendrag vil publiseres: 2030-05-15" (or the English one in the second
+abstract). In the browser's files the notice is not an abstract: it is not
+searched, not used for the map or the meaning search, and the thesis counts as
+having no abstract. The date is kept in a column of its own (`embargo`) and
+shown on the thesis page. 64 theses are affected. The alternative, leaving the
+notice in the text, would have let the 64 notices resemble each other and be
+found by the word "publiseres". The dataset is unchanged: whether the
+notice should be removed from `abstract` in `data/nva_masters.RDS` is a
+separate decision, not taken yet.
+
+### 2026-12-13 — Embeddings for the map, neighbours and meaning search
+
+The browser places theses near each other with the model
+`Xenova/multilingual-e5-small`, 8-bit quantised, run in `app/browser/` with
+transformers.js. The text of a thesis is its title, abstract (otherwise the
+other-language abstract or title) and keywords, cut at 512 tokens. The model
+is small because it runs in the visitor's browser for meaning search and has
+to handle bokmål, nynorsk and English. It is not tuned to this material, so a
+short query is only as good as the model.
+
+The model puts texts of one language together, so the 786 English theses
+formed an island apart from Norwegian theses on the same topic. Before the
+map, the clusters and the neighbours are computed, each language group
+(Norwegian = nob and nno, English, other) has its mean vector subtracted and
+the global mean added back. Meaning search compares a query with the raw
+vectors, which are kept as they are. Centring reduces the island, but the clusters still partly follow
+language. A model with its own English-language handling, or a separate map
+for English, was not tried. No data in `data/` change.
+
+### 2026-12-14 — Map layout and clusters are automatic, and no text is generated
+
+The 2-dimensional map is a seeded UMAP of the centred vectors. The clusters
+are k-means with 38 clusters (k-means++ start, seeded) on a 10-dimensional
+UMAP of the same vectors, so that a cluster looks like a region of the map but
+is decided with more than two dimensions. Each cluster is labelled with its
+most distinctive words: class-based TF-IDF on word stems of title and
+abstract, with a list of stop words, each stem shown as its most frequent
+real word. The same data and seed give the same map and clusters. The
+number of clusters is a choice, made so that the clusters are specific enough
+to name and few enough to read; 38 is not a finding. Only theses with an
+abstract shape the map: the 466 without one gave a weak, odd vector of their
+own and formed an island, so each is placed at the weighted mean position of
+its 5 nearest theses with an abstract and belongs to no cluster. The browser
+says on the map that the clusters and the words are automatic and are not a
+categorisation. No language model writes any text (no labels, summaries or
+profiles); coding the theses by theme, method or participants is left to a
+later, human-coded phase. No data in `data/` change.
 
 ## Known limitations (as of 2026-12-10)
 

@@ -21,3 +21,8 @@ the method and logs the decisions behind the data.
 - **Run the tests:** `Rscript -e 'testthat::test_dir("tests/testthat")'`.
 - **Raw data stay out of git:** the NVA harvests (`data/nva/`) and DBH
   extracts (`data/dbh/`) are archived with the published dataset instead.
+- **The browser is the one non-R part.** `app/browser/` is a static Svelte +
+  Vite app; its rules are in `app/browser/README.md`. After a change there run
+  `npm test` and `npm run smoke` (in `app/browser`). Its data come from
+  `data-raw/browser_data.R` and `npm run embed`. `npm run deploy` publishes
+  the site on the public repository, so only the owner runs it.
