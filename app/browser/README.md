@@ -1,8 +1,17 @@
 # Theses browser (app/browser)
 
 A static web app for searching and exploring the ~7 000 master's theses in
-`data/nva_masters.RDS`. Svelte 5 + Vite; it runs in the browser from files,
-so it can be hosted on GitHub Pages. The brief is `../DESIGN.md`.
+`data/nva_masters.RDS`. Svelte 5 + Vite; it runs in the browser from files, so
+it is hosted on GitHub Pages without a server. The interface is in Norwegian
+bokmål. The design as built is `../DESIGN.md`; how the dataset itself is made
+is in `../../methods.qmd`.
+
+Two words are used throughout. The **selection** is the search plus the
+filters; it is the whole state of the app and lives in the URL. A **lens** is
+a way of looking at the selection: Front, List (Oppgaver), Trends, Map,
+Compare, Screening (Utvalg), About (Om dataene) and Help (Hjelp). Switching
+lens keeps the selection. The project's own words (programme, signal,
+`"unknown"`) are in the root `README.md`.
 
 ## Run
 
@@ -10,38 +19,84 @@ so it can be hosted on GitHub Pages. The brief is `../DESIGN.md`.
 cd app/browser
 npm install      # once; installs only into app/browser/node_modules
 npm run dev      # development server
-npm test         # vitest
+npm test         # vitest: the logic (search, URL, filters, stats, export ...)
+npm run smoke    # walk the main flows in a real browser and run axe (see "Accessibility and performance")
 npm run build    # static site in dist/ (relative paths: works under /TEPS_master/)
 npm run preview  # serve dist/ to check the build
-npm run smoke    # walk the main flows in a real browser and run axe (see "Smoke test")
 ```
 
-Needs Node 22.12 or later. Nothing is deployed from here.
+Needs Node 22.12 or later. Run `npm test` and `npm run smoke` after every
+change.
+
+## Update after a new harvest
+
+In order, from the project root unless noted:
+
+1. `Rscript data-raw/nva_masters.R` harvests and classifies; writes `data/`.
+   Follow `CLAUDE.md` if a rule changed.
+2. `Rscript data-raw/browser_data.R` turns `data/` into `app/browser/public/data/`
+   (`meta.json`, `theses.parquet`, `texts.parquet`, `coverage.parquet`).
+3. `cd app/browser`, then `npm run embed`: vectors, neighbours, map and
+   clusters (see "Meaning search and embeddings"). First run about 15 minutes;
+   later runs embed only new or changed theses and take about a minute.
+4. `npm test`.
+5. `npm run smoke`.
+6. `npm run build`.
+7. Look at it: `npm run preview`. Check the front page numbers, the map, one
+   search, the data version in the header.
+8. Commit `public/data/` (it is committed, see "Data files").
+9. `npm run deploy` publishes it (next section). Only the owner does this.
+
+The app reads `meta.json` first; its `version` keys the browser cache, so
+visitors get the new data at once.
+
+## Publishing (GitHub Pages)
+
+The repository is public, so **`npm run deploy` publishes to the world**.
+Nothing here runs it by itself.
+
+`npm run deploy` first runs `predeploy` (`npm test && npm run build`), then
+`gh-pages -d dist --nojekyll`: it pushes the contents of `dist/` as a commit
+on the `gh-pages` branch of `origin` (the branch is made if it is missing),
+with an empty `.nojekyll` file so that GitHub serves files that start with `_`.
+It needs push rights to the repository. A small plugin in `vite.config.js`
+leaves the unused 27 MB `asyncify` wasm out of `dist/` (24 MB in all, well
+under GitHub Pages' 1 GB limit).
+
+One-time steps on GitHub, by the owner:
+
+1. Push `main` (and the `browser-v2` work merged into it). `rebuild.R` in
+   every export downloads `data/nva_masters.RDS` from the `main` branch on
+   GitHub (`src/download/rebuild.js`), so it works only once `main` holds the
+   data.
+2. Run `npm run deploy` once, so the `gh-pages` branch exists.
+3. In the repository: Settings, Pages, Build and deployment, Source: *Deploy
+   from a branch*, Branch: `gh-pages`, folder `/ (root)`, Save.
+4. The site is then at <https://roarstovner.github.io/TEPS_master/> (after a
+   minute or two).
+
+Each later `npm run deploy` replaces the published site.
 
 ## Where the data come from
 
-```sh
-Rscript data-raw/nva_masters.R   # harvest and classify -> data/
-Rscript data-raw/browser_data.R  # data/ -> app/browser/public/data/
-```
+`public/data/` is committed. The files are made by `data-raw/browser_data.R`
+(helpers in `R/browser_data.R`) and `scripts/embed.mjs`:
 
-```sh
-npm run embed    # in app/browser: vectors, neighbours, map, clusters (#51)
-```
+| File | One row per | Made by | Loaded |
+|---|---|---|---|
+| `meta.json` | - | browser_data.R: `version` (harvest date + short hash of the data), years, institutions, programmes, signals, citation | first |
+| `theses.parquet` | thesis | browser_data.R: id, institution, year, programme (`"unknown"` for NA), title, title_alt, language, authors, supervisors, department, keywords, url, handle, course, signals, has_abstract, embargo | first |
+| `texts.parquet` | thesis | browser_data.R: id, abstract, abstract_alt | in the background |
+| `coverage.parquet` | institution x year | browser_data.R, from `data/nva_coverage.csv` | About, Trends |
+| `map.parquet`, `clusters.json` | thesis; cluster | embed.mjs: x, y (0-1), cluster (-1 = no abstract); cluster words and sizes | Map |
+| `neighbours.bin`, `.json` | thesis | embed.mjs: 10 neighbours each (Uint16 rows, then Uint8 scores) | thesis page |
+| `vectors.bin`, `.json` | thesis | embed.mjs: raw int8 vectors, model name, scale | meaning search |
 
-`scripts/embed.mjs` turns each thesis into a meaning vector with a small
-multilingual model (`multilingual-e5-small`, downloaded once from Hugging
-Face) and writes `vectors.bin/json`, `neighbours.bin/json`, `map.parquet`
-and `clusters.json` to `public/data/`. Run it after `browser_data.R` has
-changed the theses or texts. First run about 15 minutes (the vectors are
-cached in `scripts/.cache/`, git-ignored); later runs embed only new or
-changed theses and take about a minute. The map and clusters are seeded, so
-the same data give the same result. The cluster words are automatic
-(distinctive words, no generated text). Tests of its helpers:
-`scripts/embed-helpers.test.js`.
-
-`public/data/` is committed (see DESIGN.md, "Data files"). The app reads
-`meta.json` first; its `version` keys the browser cache.
+Parquet is zstd, read with hyparquet. The seeded map and clusters give the same
+result for the same data. The cluster words are automatic (distinctive words,
+no generated text). Tests of the embedding helpers: `scripts/embed-helpers.test.js`.
+`browser_data.R` shows keywords without subject and course codes and treats an
+embargo notice as no abstract (the date is kept in `embargo`); see `methods.qmd`.
 
 ## Folders
 
@@ -49,25 +104,29 @@ the same data give the same result. The cluster words are automatic
 src/main.js, App.svelte, app.css   entry, shell (skip link, header, live region), styles
 src/data/    i18n.js (all UI text), load.js (fetch, cache, parquet),
              data.svelte.js (what is loaded), state.svelte.js (selection, lens),
-             url.js (state <-> URL)
+             url.js (state <-> URL), filters.js, stats.js, cite.js, ...
 src/meaning/ meaning search (below): rank.js (pure, tested), client.svelte.js,
              worker.js (the model; the only place that imports transformers.js)
 src/search/  the search (below): stopwords.js, compare.js (typical words), text.js, query.js, index.js, forms.js,
              rank.js, snippet.js (pure, tested in node), worker.js (holds the
              index), client.svelte.js (talks to the worker)
-src/lenses/  one file per lens; index.js lists them
+src/lenses/  one file per lens (Front, List, Thesis, Trends, Map, Compare,
+             Screening, About, Help); index.js lists them
 src/map/     pure helpers of the Map lens: geometry.js (lasso), colours.js,
              labels.js, grid.js (picking), bins.js (colour groups, draw order)
 src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
+src/download/ the export (bundle.js, csv.js, refs.js, rebuild.js, ...)
+scripts/     embed.mjs (+ embed-helpers.mjs), smoke.mjs
+public/      data/ (above) and termlists/ (LK20_terms.yml, a small example)
+dist/        the built site (git-ignored)
 ```
 
 ## Conventions
 
 - **One state, in the URL.** The selection (`q`, `filters`, unticked word
   forms `off`, `sort`), the lens and the open thesis live in `app`
-  (`state.svelte.js`). `url.js` converts them to and from the query string:
-  `lens`, `id`, `q`, `sort`, `off=term:form`, `mode=meaning`, `n=50|200` (meaning
-  search, see below), and any other key is a filter
+  (`state.svelte.js`). `url.js` converts them to and from the query string
+  (keys below). Any key it does not know is a filter
   (`inst=ntnu&inst=hvl`). A new filter needs no change in `url.js`: put a list
   of strings in `app.selection.filters.<key>`. Changing lens or opening a
   thesis adds a history entry; typing replaces. Never keep view state
@@ -83,17 +142,23 @@ src/lib/     small shared components (Header, SearchBox, WordForms, Marked, ...)
 - **Tests** sit next to the code as `*.test.js` and test logic, not looks.
 - **Comments:** every file starts with a comment saying what it does; short
   functions with a comment on why.
-- **Accessibility** (WCAG 2.1 AA, chainlink #57): keep the skip link, focus
-  rings, the live region in `App.svelte` (counts are said 0.8 s after they
-  stop changing) and 3:1 contrast in graphics (tokens in `app.css`, map
-  colours in `map/colours.js`, which darken or lighten a colour until it has
-  3:1). A button's accessible name must contain its visible text (cells of the
-  heatmap, cluster rows). A new lens: focus moves to its `h2`, a thesis moves
-  it to its title, Esc gives it back to the card; the page title names the
-  lens. One-key shortcuts (`/ j k`, `i e m`) can be switched off
-  (`lib/ShortcutsToggle.svelte`). Wide tables scroll inside a focusable
-  `.scroll` region with a hint on small screens. On touch or under 48 rem,
-  targets are at least 44 px (end of `app.css`).
+
+URL keys (`data/url.js` has the full comments; only values that differ from
+the defaults are written):
+
+| Key | Meaning |
+|---|---|
+| `lens` | `list`, `trends`, `map`, `compare`, `screening`, `about`, `help` (none = Front) |
+| `id` | opens one thesis (its permalink) |
+| `q`, `sort` | the search; `sort=year\|title` (default relevance) |
+| `mode=meaning`, `n=50\|200` | meaning search and how many most similar (default 100) |
+| `off=term:form` | an unticked word form, repeated |
+| `split=prog\|inst`, `measure=count` | Trends |
+| `terms=lk20\|eks\|own`, `termsby=inst` | Trends, term lists |
+| `colour=prog\|year\|inst` | Map colouring |
+| `seed`, `sample=20\|50\|100` | Screening |
+| `b=own\|all`, `b_q`, `b_<filter>` | Compare: group B and its own search and filters |
+| any other key | a filter: `y`, `inst`, `prog`, `lang`, `authors2`, `abstract`, `signal`, `sup`, `cluster`, `lasso` (see next section) |
 
 ## Filters, list and thesis page
 
@@ -164,7 +229,6 @@ a stray OR is ignored, each with a warning under the box.
 - **Speed** (`realdata.test.js` on the real data): typical queries take
   0.1–4 ms in the worker; the target is under 100 ms per keystroke.
 
-
 ## About and Trends
 
 - **Coverage** (`coverage.parquet`, one row per institution and year) is
@@ -182,7 +246,6 @@ a stray OR is ignored, each with a warning under the box.
   counts. Clicking a point calls `showList(patch, keep)` (`state.svelte.js`),
   which shows the List with a year (and the line's institution or programme)
   added to the filters; `listState` is the same as a link target.
-
 
 ## Map
 
@@ -225,8 +288,7 @@ has arrived.
   once a second with a pause button and a slider; with reduced motion there is
   no autoplay, only the slider and the arrow buttons. Not in the URL.
 
-
-## Meaning search and similar theses (#53)
+## Meaning search and embeddings (#53)
 
 - **Lignende oppgaver** (thesis page): the 10 nearest theses from
   `neighbours.bin` (200 kB, loaded by `ensureNeighbours()` when a thesis
@@ -279,6 +341,30 @@ has arrived.
   theses (and 8 more in the top 330); a query with the right word
   ("skolevegring") puts them on top. Say so when presenting it.
 
+### Embeddings, the model and the neighbours (`scripts/embed.mjs`)
+
+- **Model:** `Xenova/multilingual-e5-small` (q8, 384 numbers per thesis; handles
+  bokmål, nynorsk and English), downloaded once from Hugging Face and cached in
+  `scripts/.cache/` (git-ignored). It runs the same way in the browser for a
+  query (`query: ` prefix; theses use `passage: `).
+- **Text per thesis:** title, then the abstract (else the other-language
+  abstract, else the other-language title), then the keywords; cut at 512
+  tokens.
+- **Centring:** the model puts texts of one language together, so English
+  theses formed an island apart from Norwegian ones on the same topic. For the
+  map, clusters and neighbours each language group (Norwegian = nob + nno, eng,
+  other) has its mean vector subtracted and the global mean added back.
+  `vectors.bin` keeps the raw vectors so that a query embedded in the browser
+  matches them directly. `EMBED_CENTRE=off` turns centring off (to compare).
+- **Neighbours:** the 10 most similar theses per thesis, in the centred space
+  (`neighbours.bin`).
+- **Map and clusters:** only theses with an abstract shape them. The 2D map is a
+  seeded UMAP; the clusters are k-means (38, seeded) on a 10-dimensional UMAP of
+  the same vectors, so they look like regions on the map. A thesis with only a
+  title (about 470) is placed at the weighted mean position of its 5 nearest
+  theses with an abstract and gets cluster -1 (drawn hollow). Cluster words:
+  class-based TF-IDF on word stems, shown as the most frequent real word of each
+  stem, with the stop words of `search/stopwords.js`.
 
 ## Term lists, "Begrepslister" (#55)
 
@@ -352,7 +438,6 @@ particles such as "van der", is the surname), `manifest.js`, `rebuild.js`,
 thesis page has "Last ned referanse (RIS)" and "(BibTeX)" next to "Siter". Tests:
 `download/download.test.js`.
 
-
 ## Screening, "Utvalg" (#50)
 
 `lenses/Screening.svelte` (logic in `data/screening.js`, tests in
@@ -381,7 +466,6 @@ to estimate how precise the search is.
 - **Export:** a CSV (BOM; id, title, institution, year, tag, note, seed,
   query, data_version, in the drawn order) and a ZIP with the same
   manifest/rebuild.R files as the export (`ider.csv` holds the sample).
-
 
 ## Compare, "Sammenlign" (#54)
 
@@ -426,8 +510,27 @@ least three words in «…», “…”, „…“ or "…"; 12 are shown at ran
 stemmer" adds 12; the page says how many there are (811 in the data of
 2026-12-09).
 
+## Help page (#58)
 
-## Smoke test, `npm run smoke` (#57)
+`lenses/Help.svelte` is a plain-Norwegian guide for visitors ("Hjelp" in the
+header, and "Mer hjelp" under Søketips). The text is in `data/i18n.js`
+(`help.*`); to add a section, add it to `SECTIONS` in the file and its strings
+to i18n. It must stay true to the app: change it when a lens changes.
+
+## Accessibility and performance (#57)
+
+WCAG 2.1 AA is the target. Keep the skip link, focus rings, the live region in `App.svelte` (counts are said 0.8 s after they
+  stop changing) and 3:1 contrast in graphics (tokens in `app.css`, map
+colours in `map/colours.js`, which darken or lighten a colour until it has
+3:1). A button's accessible name must contain its visible text (cells of the
+heatmap, cluster rows). A new lens: focus moves to its `h2`, a thesis moves
+it to its title, Esc gives it back to the card; the page title names the
+lens. One-key shortcuts (`/ j k`, `i e m`) can be switched off
+(`lib/ShortcutsToggle.svelte`). Wide tables scroll inside a focusable
+`.scroll` region with a hint on small screens. On touch or under 48 rem,
+targets are at least 44 px (end of `app.css`).
+
+### Smoke test, `npm run smoke`
 
 `scripts/smoke.mjs` checks the built site in a real browser. It is not CI: it
 needs a Chromium on the machine, looked for in `$CHROME`, then `chromium`,
@@ -438,12 +541,14 @@ headless Chromium with a temporary profile, and removes both at the end.
 
 It walks: Front, search "lesing", untick a word form, filter on an
 institution, open a thesis and Esc back (focus must return to the card),
-Trends split by programme, Map cluster, Compare preset, Utvalg tag, About, and
-a CSV export (the ZIP's file list is checked); no console errors may appear.
+Trends split by programme, Map cluster, Compare preset, Utvalg tag,
+About, Hjelp (from the header and from Søketips), and a CSV export (the ZIP's file list is checked); no console errors may appear.
 Then it runs axe-core (devDependency) on Front, List, Trends, Begrepslister,
-Map, Compare, Utvalg and About in the light and the dark theme and fails on
+Map, Compare, Utvalg, About and Hjelp in the light and the dark theme and fails on
 serious or critical violations (`--axe-all` also lists the minor ones).
 Exit code 0 = green. About 1 minute.
+
+### Speed
 
 Measured with Chrome DevTools throttling (Fast 4G: 9 Mbit/s, 150 ms, CPU 4x,
 phone width), first visit with empty caches: first paint 0.9 s, the List shows
