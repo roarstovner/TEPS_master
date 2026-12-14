@@ -25,6 +25,7 @@
     "vitest": "^5.1.1"
   },
   "dependencies": {
+    "@fontsource-variable/lexend": "^5.3.1",
     "@orama/stemmers": "^3.1.18",
     "fflate": "^0.8.4",
     "hyparquet": "^1.33.1",

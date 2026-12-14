@@ -137,6 +137,9 @@ dist/        the built site (git-ignored)
   of strings in `app.selection.filters.<key>`. Changing lens or opening a
   thesis adds a history entry; typing replaces. Never keep view state
   elsewhere unless it should not survive a reload.
+- **Font:** Lexend, from the npm package `@fontsource-variable/lexend`,
+  imported in `src/main.js` and served from the site (no font CDN); the
+  token is `--font` in `app.css`.
 - **Colours only from the tokens** at the top of `app.css` (light and dark
   side by side); the theme is `data-theme` on `<html>`, set by `index.html`
   before the page is drawn and kept by `lib/theme.svelte.js` (the header's

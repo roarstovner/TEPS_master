@@ -64,8 +64,14 @@ the dark theme. The design was left to us (chainlink #64). Built so:
   what the search found.
 - **Softer controls:** buttons have a soft fill and a quiet edge (their text
   names them); text fields, selects and checkboxes keep an edge at 3:1;
-  rounder corners. No new font (a self-hosted one would need an npm
-  package; ask first).
+  rounder corners.
+- **Lexend** (user agreed to a font package, chainlink #65), served from
+  the site (`@fontsource-variable/lexend`), 15px for the body. It was made
+  to make reading easier for pupils, and is open and friendly. Atkinson
+  Hyperlegible Next was tried first and dropped: its zero is slashed, which
+  in Norwegian reads like the letter Ø (2Ø26). Lexend has no tabular figures
+  and no italic; numbers in tables are right-aligned, and the browser slants
+  the few italics (citations).
 - **Lys | Mørk** at the right of the header. Until the visitor chooses, the
   page follows the system setting; the choice is kept in the browser, and
   choosing the system's own theme again forgets it.

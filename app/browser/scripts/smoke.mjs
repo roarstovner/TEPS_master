@@ -135,6 +135,7 @@ async function main() {
   await waitFor(`document.querySelector('.voice-list li')`, 'the Front page')
   check((await text('.front h2')).includes('Hva skriver'), 'Front: heading')
   check((await text('.front')).includes('Om dataene') && /\d.*oppgaver/.test(await text('.front')), 'Front: sentence about the data')
+  check(await ev(`document.fonts.ready.then(() => [...document.fonts].some((f) => f.family.includes('Lexend') && f.status === 'loaded'))`), 'Front: the Lexend font is loaded from the site')
   // search "lesing"
   await ev(`document.querySelector('.searchbox input[type=search]').focus()`)
   await send('Input.insertText', { text: 'lesing' })

@@ -56,7 +56,9 @@
      and --c5 darkened to 3:1 on --bg, WCAG 1.4.11); others grey */
   --c1: #2a78d6; --c2: #eb6834; --c3: #00a672; --c4: #cc8200;
   --c5: #db6f98; --c6: #008300; --c7: #6250d6; --c8: #e34948;
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Lexend (src/main.js): made to make reading easier for pupils; open,
+     friendly and calm. Its letters are large, so the body is 15px. */
+  --font: 'Lexend Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 :root[data-theme='dark'] {
@@ -90,8 +92,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-/* calm reading: 16px, generous line height for long abstracts */
-body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); }
+/* calm reading: 15px Lexend (about 16px of most fonts), generous line height for long abstracts */
+body { background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font); }
 button, input, select { font: inherit; color: inherit; }
 /* every button has a visible edge and a background from the tokens (the
    browser's own dark-theme grey fails 4.5:1 with --fg); classes below refine it */
