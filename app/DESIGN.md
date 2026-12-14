@@ -110,8 +110,9 @@ the dark theme. The design was left to us (chainlink #64). Built so:
    (`?id=<nva id>`).
 5. Export of the selection, with a manifest and R code that rebuilds it.
 6. Works on a phone, by keyboard and with screen readers: WCAG 2.1 AA.
-7. The data version (harvest date) is shown in the header; a "Siter" box
-   gives the citation.
+7. The data version (harvest date) is shown on Om dataene, in the "Siter"
+   box with the citation and in every export (not in the header: user,
+   2026-12-14).
 8. No per-student pages, no league tables, no similarity checks between
    students.
 

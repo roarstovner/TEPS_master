@@ -140,7 +140,6 @@ small, .note { color: var(--fg-2); }
 .masthead { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; }
 .masthead h1 { margin: 0; font-size: 19px; letter-spacing: 0.005em; }
 .masthead h1 a { color: var(--fg); text-decoration: none; }
-.dataver { font-size: 13px; color: var(--fg-2); }
 .nav { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
 .nav a { padding: 3px 10px; border-radius: 6px; color: var(--fg); text-decoration: none; }
 .nav a:hover { background: rgb(255 255 255 / 0.08); }
@@ -267,7 +266,6 @@ main.workspace-page { max-width: none; padding: 0; }
 .dim .lab, .dim { color: var(--fg-2); }
 .dim small { opacity: 0.8; }
 .years label { display: inline-block; margin-right: 8px; }
-.yearcounts { margin: 4px 0 0; font-size: 13px; }
 .supsearch { width: 100%; margin-top: 4px; }
 .suggest { list-style: none; margin: 4px 0 0; padding: 0; }
 .suggest button { width: 100%; text-align: left; }

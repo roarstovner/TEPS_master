@@ -48,7 +48,7 @@ In order, from the project root unless noted:
 5. `npm run smoke`.
 6. `npm run build`.
 7. Look at it: `npm run preview`. Check the front page numbers, the map, one
-   search, the data version in the header.
+   search, the data version on Om dataene.
 8. Commit `public/data/` (it is committed, see "Data files").
 9. `npm run deploy` publishes it (next section). Only the owner does this.
 

@@ -1,6 +1,7 @@
 <!-- The filters (#45): year range, institution, programme, language, two
-     authors, has abstract, signal and supervisor, each value with its count
-     among the search hits (view.facets), and a button that clears them. The
+     authors, has abstract, signal and supervisor, each value (but the years)
+     with its count among the search hits (view.facets), and a button that
+     clears them. The
      filters live in app.selection.filters (so in the URL). The List puts
      this panel in a sidebar, or in a dialog on a phone. -->
 <script>
@@ -68,7 +69,6 @@
         {#each years as y (y)}<option value={y}>{y}</option>{/each}
       </select>
     </label>
-    <p class="note yearcounts">{t('filter.yearCounts', { list: years.map((y) => `${y}: ${num(count(facets.y, y))}`).join(' · ') })}</p>
   </fieldset>
 
   <CheckList legend={t('filter.inst')} options={institutions} selected={f.inst} ontoggle={(v) => toggleFilter('inst', v)} />

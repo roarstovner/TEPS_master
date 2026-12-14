@@ -1,4 +1,4 @@
-<!-- Header: the app name, the data version, the links to the pages
+<!-- Header: the app name, the links to the pages
      (Forside, Søk = the workspace at the view seen last, Om dataene, Hjelp)
      and the switch between the light and the dark theme. The views of the
      selection have their tabs in the workspace. On the front page the board
@@ -7,7 +7,6 @@
      in a new tab; a plain click switches lens without reloading. -->
 <script>
   import { t } from '../data/i18n.js'
-  import { data } from '../data/data.svelte.js'
   import { app, ui, setLens, hrefFor } from '../data/state.svelte.js'
   import { isView } from '../lenses/index.js'
   import ThemeSwitch from './ThemeSwitch.svelte'
@@ -32,7 +31,6 @@
   <div>
     <div class="masthead">
       <h1><a href={hrefFor({ ...app, lens: 'front', id: null })} onclick={(e) => go(e, 'front')}>{t('app.title')}</a></h1>
-      {#if data.meta}<span class="dataver">{t('app.version', { version: data.meta.version })}</span>{/if}
     </div>
     <nav class="nav" aria-label={t('app.nav')}>
       {#each LINKS as l (l.id)}
