@@ -9,12 +9,15 @@
     "preview": "vite preview",
     "test": "vitest run",
     "embed": "node scripts/embed.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "predeploy": "npm test && npm run build",
+    "deploy": "gh-pages -d dist --nojekyll --message \"Publish the theses browser\""
   },
   "devDependencies": {
     "@huggingface/transformers": "^4.3.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "axe-core": "^4.14.1",
+    "gh-pages": "^6.3.0",
     "hyparquet-writer": "^0.18.9",
     "svelte": "^5.57.3",
     "umap-js": "^1.4.0",

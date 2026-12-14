@@ -8,6 +8,7 @@ import MapLens from './Map.svelte'
 import About from './About.svelte'
 import Screening from './Screening.svelte'
 import Compare from './Compare.svelte'
+import Help from './Help.svelte'
 
 export const LENS_LIST = [
   { id: 'front', label: 'nav.front', component: Front },
@@ -17,4 +18,5 @@ export const LENS_LIST = [
   { id: 'compare', label: 'nav.compare', component: Compare },
   { id: 'screening', label: 'nav.screening', component: Screening },
   { id: 'about', label: 'nav.about', component: About },
+  { id: 'help', label: 'nav.help', component: Help },
 ]

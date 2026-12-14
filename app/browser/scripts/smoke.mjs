@@ -8,7 +8,7 @@
 //   4. walks the main flows and checks key texts and that nothing logs an
 //      error: Front, search "lesing", untick a word form, filter on an
 //      institution, open a thesis and Esc back, Trends split by programme,
-//      Map cluster, Compare preset, Utvalg tag, About, and an export (CSV
+//      Map cluster, Compare preset, Utvalg tag, About, Hjelp, and an export (CSV
 //      ZIP, its file list is checked);
 //   5. runs axe-core on every lens in the light and the dark theme and fails
 //      on serious or critical violations (--axe-all lists the minor ones too);
@@ -190,6 +190,19 @@ async function main() {
   await go('?lens=about')
   await waitFor(`document.querySelector('.covtable')`, 'About coverage table')
   check((await ev(`document.querySelectorAll('.covtable tbody tr').length`)) > 3, 'About: coverage table has rows')
+  // Hjelp: reachable from the header and from Søketips
+  await go('?lens=list&q=lesing')
+  await waitFor(`document.querySelector('.search-help')`, 'Søketips')
+  await ev(`document.querySelector('.search-help summary').click()`)
+  await click('.search-help a', 'Mer hjelp')
+  await waitFor(`document.querySelector('.about h3')`, 'the Hjelp page')
+  check((await search()).includes('lens=help'), 'Hjelp: opened from Søketips')
+  check((await ev(`document.querySelectorAll('main section.about').length`)) >= 10, 'Hjelp: the sections are there')
+  await go('')
+  await waitFor(`document.querySelector('.voice-list li')`, 'the Front page')
+  await nav('Hjelp')
+  await waitFor(`document.querySelector('.about h3')`, 'Hjelp from the header')
+  check((await text('main h2')).includes('Hjelp'), 'Hjelp: opened from the header')
   // Export: a CSV ZIP
   await go('?lens=list&q=lesing')
   await waitFor(`document.querySelector('.thesis-list li')`, 'the list')
@@ -212,9 +225,9 @@ async function main() {
   const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8')
   const pages = {
     Front: '', List: '?lens=list&q=lesing', Trends: '?lens=trends&q=lesing&split=prog', Begrepslister: '?lens=trends&terms=lk20',
-    Map: '?lens=map', Compare: '?lens=compare&q=lesing', Utvalg: '?lens=screening&q=lesing&seed=123456', About: '?lens=about',
+    Map: '?lens=map', Compare: '?lens=compare&q=lesing', Utvalg: '?lens=screening&q=lesing&seed=123456', About: '?lens=about', Hjelp: '?lens=help',
   }
-  const ready = { Front: '.voice-list li', List: '.thesis-list li', Trends: '.chart svg', Begrepslister: 'table.heat td', Map: '.cluster-list button', Compare: 'figure.paired', Utvalg: '.scr-card', About: '.covtable' }
+  const ready = { Front: '.voice-list li', List: '.thesis-list li', Trends: '.chart svg', Begrepslister: 'table.heat td', Map: '.cluster-list button', Compare: 'figure.paired', Utvalg: '.scr-card', About: '.covtable', Hjelp: '.about h3' }
   for (const [name, query] of Object.entries(pages)) {
     await go(query)
     await waitFor(`document.querySelector(${JSON.stringify(ready[name])})`, name, 40000)

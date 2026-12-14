@@ -38,7 +38,7 @@ import { SIZES, DEFAULT_SIZE, MAX_QUERY } from '../meaning/rank.js'
 import { SAMPLE_SIZES, DEFAULT_SAMPLE, cleanSeed } from './screening.js'
 export { SIZES, DEFAULT_SIZE, MAX_QUERY }
 
-export const LENSES = ['front', 'list', 'trends', 'map', 'compare', 'screening', 'about']
+export const LENSES = ['front', 'list', 'trends', 'map', 'compare', 'screening', 'about', 'help']
 export const SORTS = ['relevance', 'year', 'title']
 export const SPLITS = ['all', 'prog', 'inst']
 export const MEASURES = ['share', 'count']

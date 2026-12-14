@@ -12,13 +12,20 @@
 <script>
   import { t, num } from '../data/i18n.js'
   import { data } from '../data/data.svelte.js'
-  import { app, view, setMode } from '../data/state.svelte.js'
+  import { app, view, setMode, setLens, hrefFor } from '../data/state.svelte.js'
   import { engine } from '../search/client.svelte.js'
   import { MAX_TERMS } from '../search/query.js'
   import { meaning, startMeaning, MODEL_MB } from '../meaning/client.svelte.js'
   import { SIZES, MAX_QUERY } from '../data/url.js'
 
   let { big = false, onsubmit = null } = $props()
+
+  // the help page is a lens; a plain click switches to it, the link stays a real link
+  function openHelp(e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    setLens('help')
+  }
 
   // syntax examples and what they do (the examples are not translated)
   const HELP = [
@@ -119,6 +126,7 @@
       </dl>
       <p>{t('search.help.forms')}</p>
       <p>{t('search.help.rank')}</p>
+      <p><a href={hrefFor({ ...app, lens: 'help', id: null })} onclick={openHelp}>{t('search.help.more')}</a></p>
     </details>
   {/if}
 </div>
