@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Quality pass: accessibility, phone, performance, smoke test (#57)
 - Term lists: YAML list -> term x year / institution heatmap (#55)
 - Front page: voices wall, random thesis, examples (#56)
 - Compare lens: A vs B with distinctive words (#54)
