@@ -22,7 +22,7 @@ const BASE = [
   ['has_pdf', 'logical', 'Om oppgaven har en åpen PDF på siden sin i NVA, da den ble hentet (TRUE/FALSE).'],
   ['handle', 'character', 'Handle-adresser (Brage), atskilt med «; ».'],
   ['course', 'character', 'Emnekode oppgaven er funnet ved, når den er funnet ved emnekode.'],
-  ['signals', 'character', 'Signalene som viste at oppgaven kommer fra lærerutdanningen (course, exam, brage, files, tags), atskilt med «; ».'],
+  ['signals', 'character', 'Signalene som viste at oppgaven kommer fra lærerutdanningen (course, exam, brage, files, tags, frontpage), atskilt med «; ».'],
   ['has_abstract', 'logical', 'Om oppgaven har sammendrag (TRUE/FALSE).'],
   ['abstract', 'character', 'Sammendrag (på oppgavens språk).'],
   ['abstract_alt', 'character', 'Sammendrag på et annet språk, når oppgaven har det.'],

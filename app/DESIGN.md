@@ -92,7 +92,8 @@ the dark theme. The design was left to us (chainlink #64). Built so:
   side, a tab per view). Switching lenses keeps the selection.
 - Project words (README "Words") apply: **programme**, **signal**,
   `"unknown"`. In the interface: "Ukjent program", and signals in plain
-  Norwegian ("emnekode", "eksamen", "Brage-samling", "emneord", "filnavn"),
+  Norwegian ("emnekode", "eksamen", "Brage-samling", "emneord", "filnavn",
+  "forside"),
   with the code in a tooltip.
 
 ## Non-negotiables (acceptance criteria for every issue)

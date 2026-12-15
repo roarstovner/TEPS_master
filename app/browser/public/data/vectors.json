@@ -8,8 +8,8 @@
  "max_tokens": 512,
  "prefix_query": "query: ",
  "prefix_passage": "passage: ",
- "n": 6986,
- "ids_hash": "2923b531dad50564c1cd2094a6905bc6",
+ "n": 7069,
+ "ids_hash": "8aaa1cac86a65596bc0d817ffed05cda",
  "ids_hash_note": "md5 of the ids joined by newline, in theses.parquet order",
  "centred": false,
  "centred_note": "These are the raw model vectors (value = int8 * scale), NOT language-centred: a query embedded in the browser matches them directly. The map, clusters and neighbours.bin use language-centred vectors (see embed.mjs)."
