@@ -25,10 +25,25 @@ read_frontpage <- function(id, pages = 2) {
   }, error = \(e) row(paste("error:", conditionMessage(e))))
 }
 
-# Read the records in ids that are not in the cache file yet. The cache is
-# saved for every 25 records, so a stopped run can go on where it was.
+# The records whose front page is worth reading: from 2022, not identified by the
+# other signals, with an open PDF, and from a unit in units
+# (data-raw/nva_frontpage_units.csv: institution_short, unit; an empty unit is
+# the whole institution, "194.67.80" also covers the units below it).
+# classified comes from classify_nva() without front pages.
+frontpage_candidates <- function(classified, units) {
+  in_units <- map2_lgl(classified$institution_short, coalesce(classified$creator_affiliations, ""), \(i, affiliations) {
+    unit <- units$unit[units$institution_short == i]
+    any(is.na(unit)) || any(str_detect(paste0("||", affiliations), fixed(paste0("||", unit, "."))))
+  })
+  classified |>
+    filter(in_units, !teacher_ed, year >= 2022, has_open_pdf(files), is.na(embargo_date(abstract)))
+}
+
+# Read the records in ids that are not in the cache file yet, and those that
+# gave an error last time. The cache is saved for every 25 records, so a
+# stopped run can go on where it was.
 read_frontpages <- function(ids, cache, wait = 0.5) {
-  done <- if (file.exists(cache)) readRDS(cache) else NULL
+  done <- if (file.exists(cache)) readRDS(cache) |> filter(!str_starts(status, "error"))
   todo <- setdiff(ids, done$nva_id)
   message(length(todo), " front pages to read, ", length(ids) - length(todo), " in the cache")
   for (batch in split(todo, ceiling(seq_along(todo) / 25))) {

@@ -28,23 +28,25 @@ nva_prepare <- function(nva, institutions) {
 
 
 # Run all signals and combine them. Adds the columns signal_course, signal_brage,
-# signal_files, signal_tags, signal_exam, teacher_ed (any signal), programme
-# (one programme label; NA = teacher education, programme unknown) and evidence
-# (the signals that hit, joined with "+"). nva comes from nva_prepare().
-classify_nva <- function(nva, keys, aliases, brage) {
+# signal_files, signal_tags, signal_frontpage, signal_exam, teacher_ed (any
+# signal), programme (one programme label; NA = teacher education, programme
+# unknown) and evidence (the signals that hit, joined with "+"). nva comes from
+# nva_prepare().
+classify_nva <- function(nva, keys, aliases, brage, frontpages) {
   course <- signal_course(nva, keys, aliases)
   course_other <- course %in% other_programme # a known code of another programme
   nva$signal_course <- na_if(course, other_programme)
   nva$signal_brage <- signal_brage(nva, brage)
   nva$signal_files <- signal_files(nva, keys)
   nva$signal_tags <- signal_tags(nva, keys)
-  direct <- coalesce(nva$signal_course, nva$signal_brage, nva$signal_files, nva$signal_tags)
+  nva$signal_frontpage <- signal_frontpage(nva, frontpages)
+  direct <- coalesce(nva$signal_course, nva$signal_brage, nva$signal_files, nva$signal_tags, nva$signal_frontpage)
   nva$signal_exam <- signal_exam(nva, direct, course_other)
 
   # The order is the priority of the signals for the programme. A code in the
   # record beats the Brage collection, which can mix levels (UiT's 10037/8170
   # holds 1-7 theses with LER-3908).
-  signals <- nva[c("signal_course", "signal_files", "signal_tags", "signal_brage", "signal_exam")]
+  signals <- nva[c("signal_course", "signal_files", "signal_tags", "signal_brage", "signal_frontpage", "signal_exam")]
   names(signals) <- sub("signal_", "", names(signals))
   one_programme <- function(x) if_else(x %in% programme_labels, x, NA_character_) # not "A|B" or "unknown"
   nva$programme <- reduce(map(signals, one_programme), coalesce)

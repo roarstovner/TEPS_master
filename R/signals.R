@@ -1,5 +1,5 @@
-# The five signals that a record is a teacher-education thesis: course code,
-# file names, tags, Brage handle and exam flow. methods.qmd, "Identifying the
+# The six signals that a record is a teacher-education thesis: course code,
+# file names, tags, Brage handle, front page and exam flow. methods.qmd, "Identifying the
 # theses in NVA". R/classify.R runs them and combines their answers.
 #
 # Each signal_*() function looks at one kind of evidence and returns one value
@@ -36,6 +36,16 @@ signal_brage <- function(nva, brage) {
     summarise(programme = combine_programmes(programme), .by = nva_id)
 
   found$programme[match(nva$nva_id, found$nva_id)]
+}
+
+
+# Front page: the programme named on the first pages of the thesis PDF. They
+# are read beforehand for theses no other signal finds, in the units listed in
+# data-raw/nva_frontpage_units.csv; frontpages is data/nva_frontpages.csv
+# (nva_id, programme), from data-raw/nva_frontpages.R. The rule is
+# programme_from_frontpage() in R/frontpages.R.
+signal_frontpage <- function(nva, frontpages) {
+  frontpages$programme[match(nva$nva_id, frontpages$nva_id)]
 }
 
 

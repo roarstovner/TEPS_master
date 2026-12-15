@@ -51,3 +51,19 @@ test_that("a subject or a department is not enough", {
     c(NA_character_, NA, NA, NA)
   )
 })
+
+test_that("front pages are read for unidentified theses with an open PDF, in the listed units", {
+  units <- tibble::tibble(institution_short = c("a", "b"), unit = c(NA, "194.67.80"))
+  classified <- tibble::tribble(
+    ~nva_id, ~institution_short, ~year, ~teacher_ed, ~files, ~creator_affiliations,
+    "r1", "a", 2023L, FALSE, "Oppgave.pdf <OpenFile>", NA, # the whole institution is listed
+    "r2", "a", 2023L, TRUE, "Oppgave.pdf <OpenFile>", NA, # already identified
+    "r3", "a", 2023L, FALSE, "Oppgave.pdf <HiddenFile>", NA, # no open PDF
+    "r4", "a", 2021L, FALSE, "Oppgave.pdf <OpenFile>", NA, # before the period
+    "r5", "b", 2023L, FALSE, "Oppgave.pdf <OpenFile>", "194.1.0.0=Andre||194.67.80.0=Lærerutdanning",
+    "r6", "b", 2023L, FALSE, "Oppgave.pdf <OpenFile>", "194.67.8.0=En annen enhet",
+    "r7", "c", 2023L, FALSE, "Oppgave.pdf <OpenFile>", NA # the institution is not listed
+  ) |>
+    mutate(abstract = NA_character_)
+  expect_equal(frontpage_candidates(classified, units)$nva_id, c("r1", "r5"))
+})

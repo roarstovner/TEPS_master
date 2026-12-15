@@ -25,34 +25,21 @@ nva_dir <- file.path("data/nva", nva_date)
 dir.create(nva_dir, recursive = TRUE, showWarnings = FALSE)
 
 # Delete a file in data/nva/<date>/ to harvest that institution again.
-read_or_harvest <- function(inst_row) {
-  file <- file.path(nva_dir, paste0(inst_row$institution_short, ".rds"))
-  if (!file.exists(file)) saveRDS(nva_harvest(inst_row), file)
-  readRDS(file) |> mutate(institution_short = inst_row$institution_short, .before = 1)
-}
-
-nva <- institutions |>
-  split(~institution_short) |>
-  map(read_or_harvest) |>
-  list_rbind()
+nva <- nva_read_or_harvest(institutions, nva_dir)
 
 # DBH codes -----------------------------------------------------------------
 
 dbh_dir <- file.path("data/dbh", dbh_date)
-dbh_courses <- readRDS(file.path(dbh_dir, "dbh_208.rds"))
-dbh_programmes <- readRDS(file.path(dbh_dir, "dbh_347.rds"))
-
-keys <- institutions |>
-  split(~institution_short) |>
-  map(\(i) dbh_keys(str_split_1(i$dbh_codes, ";"), dbh_courses, dbh_programmes, years = 2021:2026))
+keys <- dbh_keys_by_institution(institutions, dbh_dir, years = 2021:2026)
 
 # Classification --------------------------------------------------------------
 
 aliases <- read_csv("data-raw/nva_course_aliases.csv", col_types = cols(.default = "c"))
 brage <- read_csv("data/brage_programmes.csv", col_types = cols(.default = "c", year = "i")) # from data-raw/brage_programmes.R
+frontpages <- read_csv("data/nva_frontpages.csv", col_types = cols(.default = "c")) # from data-raw/nva_frontpages.R
 
 nva <- nva_prepare(nva, institutions)
-classified <- classify_nva(nva, keys, aliases, brage)
+classified <- classify_nva(nva, keys, aliases, brage, frontpages)
 
 # Deduplication ---------------------------------------------------------------
 
@@ -72,7 +59,7 @@ saveRDS(nva_masters, "data/nva_masters.RDS")
 # 2022-24 the pipeline finds without the Brage signal.
 coverage <- nva_coverage(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions)
 agreement <- nva |>
-  classify_nva(keys, aliases, brage[0, ]) |>
+  classify_nva(keys, aliases, brage[0, ], frontpages) |>
   nva_brage_agreement(brage)
 
 coverage |>

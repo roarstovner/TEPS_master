@@ -78,6 +78,17 @@ dbh_keys <- function(dbh_codes, dbh_courses, dbh_programmes, years) {
 }
 
 
+# The keys of every institution, a list by institution_short. dir holds the
+# DBH extracts (dbh_208.rds, dbh_347.rds).
+dbh_keys_by_institution <- function(institutions, dir, years) {
+  dbh_courses <- readRDS(file.path(dir, "dbh_208.rds"))
+  dbh_programmes <- readRDS(file.path(dir, "dbh_347.rds"))
+  institutions |>
+    split(~institution_short) |>
+    map(\(i) dbh_keys(str_split_1(i$dbh_codes, ";"), dbh_courses, dbh_programmes, years))
+}
+
+
 # Look up the codes NVA gives for theses of the given years: exact key first
 # (MGLU1-7, MGLU5-10 and MA-506 are real codes), then without a version suffix
 # (-1 ... -99 or -A ... -Z). No prefix or substring matching. The keys of the

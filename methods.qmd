@@ -47,11 +47,11 @@ may be added later.
 ## Identifying the theses in NVA
 
 NVA does not say which programme a thesis belongs to, so the programme is
-inferred from five kinds of evidence (`R/signals.R` and `R/classify.R`, run by
+inferred from six kinds of evidence (`R/signals.R` and `R/classify.R`, run by
 `data-raw/nva_masters.R`). Each gives a teacher-education label
 (MGLU 1-7, MGLU 5-10, Lektor 8-13, LUPE), several levels, or "level
 unknown", or nothing. The code is `signal_course()`, `signal_files()`,
-`signal_tags()`, `signal_brage()` and `signal_exam()`.
+`signal_tags()`, `signal_brage()`, `signal_frontpage()` and `signal_exam()`.
 
 Records found under several institutions (co-affiliation) belong to the
 institution that published them, otherwise to the first one in
@@ -88,6 +88,18 @@ institution that published them, otherwise to the first one in
   (`data/brage_programmes.csv`). A Brage collection
   without level means teacher education, level unknown. Handles are joined
   without matching missing values.
+- **Front page (`frontpage`).** For theses none of the other signals finds,
+  the first two pages of the PDF are read, at the institutions listed in
+  `data-raw/nva_frontpage_units.csv` (now MF and NLA). A course code of teacher
+  education decides ("AVH5055"); otherwise the name of primary teacher
+  education with a level ("Grunnskolelærerutdanning 5.-10. trinn", "GLU 1-7");
+  otherwise, on the first page only, "lektorprogram", "lektorutdanning" or
+  "Integrated Teacher Programme" (Lektor 8-13), or primary teacher education
+  without a level (level unknown). A subject ("Masteroppgave i
+  matematikkdidaktikk 1-7") or a department is not enough, because two-year
+  masters use the same names. The rule is `programme_from_frontpage()` in
+  `R/frontpages.R`; `data-raw/nva_frontpages.R` reads the pages and writes the
+  result to `data/nva_frontpages.csv` (NVA id and programme).
 - **Exam (`exam`).** Records handed in in the same Wiseflow or Inspera
   exam (from `exam_id` or the file names) are one group per institution.
   The most common type among the records identified by the signals above
@@ -97,7 +109,8 @@ institution that published them, otherwise to the first one in
   and never to a record whose own course code is another programme.
 
 A thesis is teacher education if any signal hits. Its `programme` is the
-first concrete level in the order course, files, keywords, Brage, exam. A
+first concrete level in the order course, files, keywords, Brage, front
+page, exam. A
 concrete level beats "level unknown"; several levels in one signal count
 as level unknown. `programme` is `NA` for teacher education where the level
 is unknown. `evidence` lists the signals that hit, joined with "+".
@@ -137,8 +150,8 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-6 986 theses with 8 299 authors, against 13 621 graduates (coverage
-0.51 in 2022, 0.53 in 2023, 0.54 in 2024, 0.66 in 2025 and 0.84 in 2026).
+7 069 theses with 8 388 authors, against 13 621 graduates (coverage
+0.52 in 2022, 0.53 in 2023, 0.56 in 2024, 0.66 in 2025 and 0.84 in 2026).
 The low early years are mostly the institutions without Brage exports
 (NTNU, UiO, UiB, UiS; see below). In 2026 coverage is 0.85–1.1 at 10 of the 13
 institutions with theses. Without using the Brage signal, the
@@ -388,7 +401,53 @@ API that gives them only answers NVA's own site when asked from a web page.
 without the abstract saying so; in a check of 240 theses with `has_pdf` this
 was the case for one. No other column changes.
 
+### 2026-12-15 — Front pages are used as evidence
+
+The decision of 2026-12-09 not to download PDFs is clarified: what is ruled out
+is keeping the PDFs as data. The front page may be read to find the programme.
+The PDF is deleted at once. The text of the first two pages is kept only on the
+machine that read it, outside git and the archive, because it holds names and
+sometimes phone numbers. What is published is NVA id and programme
+(`data/nva_frontpages.csv`).
+
+The rule was tested on theses whose programme is known from a course code or
+Brage. Of 94 theses with the code of another programme at NTNU, UiO and UiS,
+none was taken for teacher education. Of known teacher-education theses it
+finds 95-100 % at HiOF, INN, Nord and UiT, 73 % at UiO, 63 % at UiS and 38 % at
+NTNU (20-30 theses each; UiT 12), where many front pages only name a subject.
+Such theses are left unidentified rather than guessed. At the four Brage
+institutions the level on the front page agreed with Brage or the code for
+every thesis.
+
+Front pages are read at MF and NLA, which have no Brage export and lacked codes
+in several years: 415 theses. This adds 83 theses and changes no other thesis:
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| MF | 2022 | 0 | 13 | 0 | 0.65 |
+| MF | 2023 | 0 | 15 | 0 | 0.75 |
+| MF | 2024 | 0 | 8 | 0 | 0.53 |
+| MF | 2025 | 2 | 10 | 0.11 | 0.53 |
+| NLA | 2022 | 0 | 19 | 0 | 0.39 |
+| NLA | 2024 | 24 | 44 | 0.24 | 0.44 |
+
+The dataset goes from 6 986 to 7 069 theses. The front page comes after the
+codes and Brage in the order that decides the programme, and before the exam.
+None of the new theses shares an exam with others, so the exam signal is
+unchanged. Reading front pages at NTNU, UiO, UiS and UiB as well is a separate
+decision, not taken yet.
+
 ## Known limitations (as of 2026-12-15)
+
+- **The MGLU level at NTNU and UiS is uncertain.** Where MGLU 1-7 and 5-10
+  share a thesis course, DBH lists it under only one of them, and the course
+  signal gives every thesis that level. At NTNU this applies to the thesis
+  courses `MGLU5200`-`MGLU5234`. At UiS it applies to `MGL300M`-`MGL380M`, at
+  least from 2025, when "1-7" was dropped from their names: in 2026 the dataset has 75
+  theses as 1-7 and 4 as 5-10, against 42 and 43 graduates. In the test of
+  front pages the level on the front page differed for 7 of 17 theses at UiS.
+  That the theses are teacher education is not in doubt. The rule has not been
+  changed yet.
 
 - **NTNU, UiO, UiB and UiS, 2022–24.** There are no Brage exports and no
   codes in NVA. Identified theses / graduates: NTNU 11 / 1 492, UiO
@@ -407,14 +466,12 @@ was the case for one. No other column changes.
 - **MF.** The lektor programme (`LAP`) has its own thesis course,
   `AVH5055` (45 ECTS, in DBH only under `LAP`), so a thesis that carries
   it is identified. In 2022–24 none of MF's master's theses in NVA has a
-  course code, and MF has no Brage export: 0 theses identified against 55
-  graduates. The theses are in NVA, though: front pages read during the
-  investigation (2026-12-09) name the lektor programme or `AVH5055` on 36 of
-  them (13 in 2022, 15 in 2023, 8 in 2024). Front pages are not used as a
-  signal, so they are not in the dataset. In 2025 and 2026 most records have codes, but only 2 and 7
-  carry `AVH5055`, against 19 and 16 graduates. The other codes are
-  thesis courses of MF's two-year masters. The rest of the lektor theses
-  are either unpublished or not in NVA with this code.
+  course code, and MF has no Brage export, but the front page names the lektor
+  programme or `AVH5055` on 36 of them, against 55 graduates. In 2025, 2
+  theses carry the code and 8 more have it on the front page (19 graduates);
+  in 2026, 7 carry it (16 graduates) and no front page adds any. The other
+  codes are thesis courses of MF's two-year masters. The rest of the lektor
+  theses are either unpublished or not in NVA.
 - **NIH (LUPE).** The first LUPE students graduated in 2026 (42 in table
   104). Their thesis course in DBH is `LKI520` ("Masterprosjekt", 45 ECTS,
   under `LUPE` from 2024), but no NIH record in NVA carries it. The codes
@@ -426,9 +483,8 @@ was the case for one. No other column changes.
   the records says so, and they are not identified.
 - **NLA.** NLA has no Brage export. 39 theses (45 authors) from its
   teacher-education unit ("Avdeling for lærerutdanning") are in NVA without
-  any code or programme name: 19 theses in 2022 and 20 in 2024. They are
-  almost certainly MGLU theses, but are not identified; with them coverage
-  would be 0.39 in 2022 (now 0) and 0.44 in 2024 (now 0.24). In 2026 NVA has
+  any code or programme name, 19 in 2022 and 20 in 2024; they are identified
+  by the front page only. In 2026 NVA has
   only 18 master's theses from NLA, none with the code `GLU`, most from
   theology and other programmes, against 69 graduates. As of the harvest
   (2026-12-09) NLA's 2026 teacher-education theses appear not to be in
@@ -453,8 +509,8 @@ was the case for one. No other column changes.
       in 2022–26, which would fit a practice of publishing only theses with
       grade C or better. We have not confirmed such a rule. Volda is lower
       still (23–55 % of A–C).
-    - *In NVA, but not identified: MF and part of NLA* (see above), *and the
-      lektor programmes at Nord, INN and USN before 2025.* The Brage exports
+    - *In NVA, but not identified: the lektor programmes at Nord, INN and USN
+      before 2025.* The Brage exports
       from these three hold only MGLU collections: 1 lektor thesis is
       identified in 2022–24 against 189 graduates (Nord 90, INN 41, USN 58).
       How many of them are in NVA is not known.

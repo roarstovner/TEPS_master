@@ -122,3 +122,16 @@ nva_harvest <- function(inst_row, since = 2021) {
   bind_rows(c(by_publisher, list(by_org))) |>
     distinct(nva_id, .keep_all = TRUE)
 }
+
+# The harvests of all institutions in one table, with institution_short. Each
+# institution is a file in dir; one without a file is harvested now.
+nva_read_or_harvest <- function(institutions, dir) {
+  institutions |>
+    split(~institution_short) |>
+    map(\(inst_row) {
+      file <- file.path(dir, paste0(inst_row$institution_short, ".rds"))
+      if (!file.exists(file)) saveRDS(nva_harvest(inst_row), file)
+      readRDS(file) |> mutate(institution_short = inst_row$institution_short, .before = 1)
+    }) |>
+    list_rbind()
+}

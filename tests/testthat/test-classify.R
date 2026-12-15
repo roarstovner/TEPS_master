@@ -18,13 +18,15 @@ test_that("classify_nva() combines the signals: any hit is teacher education, th
   aliases <- tibble::tibble(institution_short = character(), code = character(), programme = character())
   brage <- tibble::tibble(handle = c("11250/1", "11250/2"), programme = c("MGLU 5-10", NA))
   nva <- tibble::tibble(
-    nva_id = paste0("r", 1:4), institution_short = "x", year = 2024L,
-    course = c("MGLU4100", NA, NA, "MPED4000"),
-    handle = c("11250/1", "11250/2", NA, NA),
+    nva_id = paste0("r", 1:5), institution_short = "x", year = 2024L,
+    course = c("MGLU4100", NA, NA, "MPED4000", "MPED4000"),
+    handle = c("11250/1", "11250/2", NA, NA, NA),
     file_names = NA_character_, tags = NA_character_, flow = NA_character_
   )
-  out <- classify_nva(nva, keys, aliases, brage)
-  expect_equal(out$teacher_ed, c(TRUE, TRUE, FALSE, FALSE))
-  expect_equal(out$programme, c("MGLU 1-7", NA, NA, NA)) # r2: teacher education, programme unknown
-  expect_equal(out$evidence, c("course+brage", "brage", NA, NA))
+  # r5: the code is of another programme, but the front page names the programme
+  frontpages <- tibble::tibble(nva_id = "r5", programme = "Lektor 8-13")
+  out <- classify_nva(nva, keys, aliases, brage, frontpages)
+  expect_equal(out$teacher_ed, c(TRUE, TRUE, FALSE, FALSE, TRUE))
+  expect_equal(out$programme, c("MGLU 1-7", NA, NA, NA, "Lektor 8-13")) # r2: teacher education, programme unknown
+  expect_equal(out$evidence, c("course+brage", "brage", NA, NA, "frontpage"))
 })

@@ -18,13 +18,21 @@ git-ignored). Set `nva_date` and `dbh_date` at the top of the script. A
 new date harvests NVA again (about an hour); to harvest one institution
 again, delete its file in `data/nva/<date>/`.
 
-Two scripts are run only now and then:
+Three scripts are run only now and then:
 
 - `data-raw/dbh_extracts.R` fetches the DBH tables into
   `data/dbh/<today>/` (about 1 100 requests).
 - `data-raw/brage_programmes.R` rebuilds `data/brage_programmes.csv` from
   the Brage exports, if the exports or `data-raw/brage_collections.csv`
   change. It needs the `openxlsx2` package (Nord's export is `.xlsx`).
+- `data-raw/nva_frontpages.R` reads the front pages of theses nothing else
+  identifies, in the institutions and units listed in
+  `data-raw/nva_frontpage_units.csv`, and writes `data/nva_frontpages.csv`.
+  Run it after the pipeline on a new harvest or after a change in that list,
+  then run the pipeline again. It downloads the PDFs (2-3 seconds each) and
+  deletes them at once; it needs `pdftotext`. The text it reads stays in
+  `data/frontpages/` on your machine (names and phone numbers: not in git,
+  not in the archive).
 
 `data-raw/browser_data.R` turns `data/nva_masters.RDS` into the files of the
 theses browser (`app/browser/public/data/`). It is run after the pipeline; see
@@ -42,7 +50,8 @@ inputs                               step (file in R/)                      outp
 NVA API                         ──▶  1 nva_harvest.R  harvest the records
 DBH tables 208, 347             ──▶  2 dbh_codes.R    which course codes
                                                       are teacher education
-course aliases, Brage table     ──▶  3 signals.R      five kinds of evidence
+course aliases, Brage table,    ──▶  3 signals.R      six kinds of evidence
+front pages
                                      4 classify.R     combine the evidence
                                      5 deduplicate.R  merge group theses
                                      6 output.R       final table, checks  ──▶  data/nva_masters.RDS
@@ -54,7 +63,8 @@ DBH table 104                   ──▶  7 coverage.R     theses vs graduates 
 | `programmes.R` | The four programmes and the words the code uses for them | `combine_programmes()` |
 | `nva_harvest.R` | Harvests `DegreeMaster` records from NVA, one row per record | `nva_harvest()`, `nva_slim_record()` |
 | `dbh_codes.R` | Which course and programme codes are teacher education, per year | `dbh_keys()`, `programme_from_code()` |
-| `signals.R` | One function per kind of evidence | `signal_course()`, `signal_files()`, `signal_tags()`, `signal_brage()`, `signal_exam()` |
+| `signals.R` | One function per kind of evidence | `signal_course()`, `signal_files()`, `signal_tags()`, `signal_brage()`, `signal_frontpage()`, `signal_exam()` |
+| `frontpages.R` | For `data-raw/nva_frontpages.R`, outside the pipeline: which front pages to read, reading them, and the programme they name | `frontpage_candidates()`, `read_frontpages()`, `programme_from_frontpage()` |
 | `classify.R` | Gives each record to one institution, runs the signals, combines them | `nva_prepare()`, `classify_nva()` |
 | `deduplicate.R` | Merges the one-record-per-student copies of a group thesis | `nva_deduplicate()` |
 | `output.R` | The columns of the finished table and its checks | `nva_masters_table()`, `validate_nva_masters()` |
@@ -87,6 +97,7 @@ made-up records, so they double as examples of what each rule does.
   `NA` (no evidence).
 - **other**: the DBH lookup's answer for a code it knows that belongs to
   another programme. Such a code stops the exam signal.
+- **front page**: the first two pages of the thesis PDF, read as text.
 - **key**: a course or programme code from DBH, without spaces and
   version suffix, used for the lookup.
 
@@ -100,12 +111,17 @@ made-up records, so they double as examples of what each rule does.
   `data-raw/nva_course_aliases.csv`.
 - A Brage collection: `data-raw/brage_collections.csv`, then
   `data-raw/brage_programmes.R`.
+- Where front pages are read: `data-raw/nva_frontpage_units.csv`, then
+  `data-raw/nva_frontpages.R`. What counts on a front page:
+  `programme_from_frontpage()` in `R/frontpages.R`.
 
 ## Inputs
 
 - `data-raw/nva_institutions.csv`: institutions with display name,
   Cristin organisation, NVA publisher ids and DBH institution codes.
 - `data-raw/nva_course_aliases.csv`: course codes that are not DBH codes.
+- `data-raw/nva_frontpage_units.csv`: the institutions and units whose
+  front pages are read (no unit = the whole institution).
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
   They are used only to tell which handle belongs to which programme.
 - `data-raw/brage_collections.csv`: the Brage collections and their
@@ -129,6 +145,8 @@ made-up records, so they double as examples of what each rule does.
   using Brage.
 - `data/brage_programmes.csv`: institution, year, handle, collection,
   programme for each Brage record.
+- `data/nva_frontpages.csv`: NVA id and programme for each thesis whose
+  front page names one.
 
 ## Notes on the Brage exports
 

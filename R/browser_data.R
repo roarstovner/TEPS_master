@@ -31,12 +31,13 @@ has_text <- function(x) !is.na(x) & str_trim(x) != ""
 # The signals a thesis was found by, as the plain Norwegian words of the
 # browser. Order is the order of the signals in the classification.
 browser_signals <- tibble::tribble(
-  ~code,    ~label,
-  "course", "Emnekode",
-  "exam",   "Eksamen",
-  "brage",  "Brage-samling",
-  "tags",   "Emneord",
-  "files",  "Filnavn"
+  ~code,       ~label,
+  "course",    "Emnekode",
+  "exam",      "Eksamen",
+  "brage",     "Brage-samling",
+  "tags",      "Emneord",
+  "files",     "Filnavn",
+  "frontpage", "Forside"
 )
 
 # The programmes in the order of the browser's filter, with Norwegian labels.
