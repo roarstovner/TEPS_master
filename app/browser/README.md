@@ -100,8 +100,9 @@ Each later `npm run deploy` replaces the published site.
 Parquet is zstd, read with hyparquet. The seeded map and clusters give the same
 result for the same data. The cluster words are automatic (distinctive words,
 no generated text). Tests of the embedding helpers: `scripts/embed-helpers.test.js`.
-`browser_data.R` shows keywords without subject and course codes and treats an
-embargo notice as no abstract (the date is kept in `embargo`); see `methods.qmd`.
+`browser_data.R` shows keywords without subject and course codes; see
+`methods.qmd`. `embargo` is the date NVA says an embargoed abstract will be
+published, from the dataset.
 
 ## Folders
 

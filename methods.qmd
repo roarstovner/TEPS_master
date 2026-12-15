@@ -1,6 +1,6 @@
 ---
 title: "Master's theses from five-year teacher education: method and decisions"
-date-modified: 2026-12-14
+date-modified: 2026-12-15
 ---
 
 This document describes how the dataset is produced and records the
@@ -118,7 +118,8 @@ education.
 
 **Output.** `data/nva_masters.RDS`: `id` (NVA identifier), `institution`,
 `year`, `programme`, `title`, `title_alt`, `abstract`, `abstract_alt`,
-`language`, `authors` ("A||B"), `n_authors`, `supervisors` ("A||B"),
+`embargo` (the date in an embargo notice; the notice itself is not kept as
+an abstract), `language`, `authors` ("A||B"), `n_authors`, `supervisors` ("A||B"),
 `department` (unit names of the authors, "A||B"), `keywords` ("A||B"),
 `url` (NVA landing page,
 `https://nva.sikt.no/registration/<id>`), `handle`, `course`, `evidence`.
@@ -155,9 +156,6 @@ browser's files differ from it in these ways.
 
 - **Keywords** are shown without subject and course codes (see the decision
   log, 2026-12-13). The dataset keeps them.
-- **Embargo notices** are treated as "no abstract" in the browser, and the
-  date in the notice is kept (2026-12-13). The dataset keeps the notice as
-  the abstract.
 - **Embeddings.** Each thesis is turned into a vector of 384 numbers by the
   model `Xenova/multilingual-e5-small` (8-bit quantised), from its title,
   abstract and keywords. The vectors are used to place theses near each other
@@ -359,6 +357,24 @@ says on the map that the clusters and the words are automatic and are not a
 categorisation. No language model writes any text (no labels, summaries or
 profiles); coding the theses by theme, method or participants is left to a
 later, human-coded phase. No data in `data/` change.
+
+### 2026-12-15 — Embargo notices are "no abstract" in the dataset too
+
+The dataset now does what the browser has done since 2026-12-13: where NVA
+holds an embargo notice in place of the abstract, `abstract` and
+`abstract_alt` are `NA`, and the date in the notice is in the new column
+`embargo` (a date). Otherwise everyone who counts, searches or codes the
+abstracts would have to know about the notices and remove them. The
+alternative was to leave the text as NVA has it and only add the column. The
+rule is `embargo_date()` in `R/output.R`; the browser now reads the column.
+
+64 theses get a date (2024: 2, 2025: 17, 2026: 45). Theses without `abstract`
+go from 401 to 465, and without `abstract_alt` from 3 595 to 3 638. In two
+records the notice in `abstract_alt` was followed by the English title, which
+goes with it; no real abstract is lost. The dates are NVA's own: 12 theses at
+UiS have 2099, 2995 or 2999, which probably means "no end". The theses, their
+programmes and the coverage are unchanged, for every institution and year, and
+so are the browser's files.
 
 ## Known limitations (as of 2026-12-10)
 

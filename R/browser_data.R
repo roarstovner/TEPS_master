@@ -21,18 +21,9 @@ browser_keywords <- function(keywords) {
   })
 }
 
-# Embargoed theses carry a notice in NVA instead of an abstract, such as
-# "--- Sammendrag vil publiseres: 2030-05-15" or "--- Abstract and files will
-# be published: 2027-05-15". Returns the date in the notice, else NA.
-embargo_date <- function(text) {
-  str_match(text, "^\\s*-*\\s*(?:Sammendrag|Abstract)[^:]{0,40}(?:publiseres|published):\\s*(\\d{4}-\\d{2}-\\d{2})")[, 2]
-}
-
-# The abstract the browser shows and searches: NA when empty or only an
-# embargo notice, so a notice is neither searched nor placed on the map.
-browser_abstract <- function(text) {
-  if_else(has_text(text) & is.na(embargo_date(text)), text, NA_character_)
-}
+# The abstract the browser shows and searches: NA when there is no text in it.
+# (Embargo notices are already removed in the dataset, R/output.R.)
+browser_abstract <- function(text) if_else(has_text(text), text, NA_character_)
 
 # TRUE when a text has any content (not NA, not empty, not only spaces).
 has_text <- function(x) !is.na(x) & str_trim(x) != ""
@@ -84,7 +75,7 @@ browser_theses <- function(x) {
       url, handle, course,
       signals = evidence,
       has_abstract = !is.na(browser_abstract(abstract)),
-      embargo = coalesce(embargo_date(abstract), embargo_date(abstract_alt))
+      embargo = as.character(embargo)
     ) |>
     arrange(id)
 }

@@ -289,21 +289,18 @@ must be green before a commit that touches the app.
 
 ## Open questions for the user
 
-1. **Embargo notices in the dataset (chainlink #61).** The browser treats an
-   embargo notice as "no abstract" and keeps the date. The dataset still holds
-   the notice as the abstract. Should `data/nva_masters.RDS` change too?
-2. **Supervisors before going public.** They are shown by name and can be
+1. **Supervisors before going public.** They are shown by name and can be
    filtered on ("OK while testing; revisit before going public"). Keep,
    remove, or show only for theses already public in NVA?
-3. **English-language clustering is only partly fixed.** Language centring
+2. **English-language clustering is only partly fixed.** Language centring
    reduces the English island, but the clusters still partly follow language.
    Options: a separate map, a model tuned for it, or accept and say so.
-4. **Word and meaning search together.** Today they are two modes. A hybrid
+3. **Word and meaning search together.** Today they are two modes. A hybrid
    (words first, meaning to re-rank or to add) is possible but not built.
-5. **Links to the course plans (#59).** Linking theses to the course-plan
+4. **Links to the course plans (#59).** Linking theses to the course-plan
    browser is not done.
-6. **Phase-two theme vocabulary (#60).** The map's clusters are only what the
+5. **Phase-two theme vocabulary (#60).** The map's clusters are only what the
    data suggest. A principled theme vocabulary belongs to the human-coded
    phase.
-7. **Publishing.** The one-time GitHub Pages steps and `npm run deploy` are in
+6. **Publishing.** The one-time GitHub Pages steps and `npm run deploy` are in
    `app/browser/README.md`; the owner decides when.

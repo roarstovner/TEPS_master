@@ -117,8 +117,10 @@ made-up records, so they double as examples of what each rule does.
 
 - `data/nva_masters.RDS`: one row per thesis (per student for group
   theses). Columns: id, institution, year, programme, title, title_alt,
-  abstract, abstract_alt, language, authors, n_authors, url, handle,
-  course, evidence. `programme` is NA when the thesis is teacher education
+  abstract, abstract_alt, embargo, language, authors, n_authors,
+  supervisors, department, keywords, url, handle, course, evidence.
+  `embargo` is the date NVA says an embargoed abstract will be published
+  (the abstract is then NA). `programme` is NA when the thesis is teacher education
   but the programme is unknown; `evidence` lists the signals that
   identified it.
 - `data/nva_coverage.csv`: authors against DBH graduates per institution

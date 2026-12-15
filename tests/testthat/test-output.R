@@ -1,7 +1,7 @@
 valid <- tibble::tibble(
   id = c("r1", "r2"), institution = "x", year = 2024L,
   programme = c("MGLU 1-7", NA), title = c("A", "B"), title_alt = NA_character_,
-  abstract = NA_character_, abstract_alt = NA_character_, language = "nob",
+  abstract = NA_character_, abstract_alt = NA_character_, embargo = as.Date(NA), language = "nob",
   authors = "Ola Nordmann", n_authors = 1L, supervisors = c("Kari Hansen", NA), department = "Institutt for matematikk og naturfag",
   keywords = NA_character_, url = "https://nva.sikt.no/registration/r1",
   handle = NA_character_, course = NA_character_, evidence = c("course", "brage")
@@ -33,4 +33,30 @@ test_that("supervisors, department and keywords come from the NVA fields", {
   expect_equal(out$supervisors, c("Kari Hansen||Jon Berg", NA))
   expect_equal(out$department, c("Institutt for matematikk og naturfag", NA))
   expect_equal(out$keywords, c("lesing||tall", NA))
+})
+
+test_that("an embargo notice is not an abstract, but its date is kept", {
+  notices <- c("--- Sammendrag vil publiseres: 2030-05-15",
+               "--- Abstract and files will be published: 2027-05-15",
+               "Oppgaven undersøker lesing. Den vil publiseres: 2027-05-15 i et tidsskrift.",
+               NA)
+  expect_equal(embargo_date(notices), as.Date(c("2030-05-15", "2027-05-15", NA, NA)))
+  expect_equal(without_embargo_notice(notices), c(NA, NA, notices[3], NA))
+})
+
+test_that("the table has the embargo date instead of the notice, also when only the second abstract has one", {
+  nva <- tibble::tibble(
+    nva_id = c("r1", "r2", "r3"), institution_short = "x", year = 2026L, teacher_ed = TRUE,
+    programme = NA_character_, title = c("A", "B", "C"), alt_titles = NA_character_,
+    abstract = c("--- Sammendrag vil publiseres: 2030-05-15", NA, "Om lesing."),
+    alt_abstracts = c("--- Abstract will be published: 2030-05-15", "--- Abstract will be published: 2028-01-03", "About reading."),
+    language = "nob", authors = "Ola Nordmann", n_authors = 1L, handle = NA_character_,
+    course = NA_character_, evidence = "course", contributors = NA_character_,
+    creator_affiliations = NA_character_, tags = NA_character_
+  )
+  out <- nva_masters_table(nva)
+  expect_equal(out$abstract, c(NA, NA, "Om lesing."))
+  expect_equal(out$abstract_alt, c(NA, NA, "About reading."))
+  expect_equal(out$embargo, as.Date(c("2030-05-15", "2028-01-03", NA)))
+  expect_silent(validate_nva_masters(out))
 })

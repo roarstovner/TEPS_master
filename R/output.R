@@ -6,7 +6,7 @@
 nva_masters_columns <- c(
   id = "character", institution = "character", year = "integer",
   programme = "character", title = "character", title_alt = "character",
-  abstract = "character", abstract_alt = "character", language = "character",
+  abstract = "character", abstract_alt = "character", embargo = "Date", language = "character",
   authors = "character", n_authors = "integer", supervisors = "character", department = "character",
   keywords = "character", url = "character",
   handle = "character", course = "character", evidence = "character"
@@ -34,10 +34,22 @@ unit_names <- function(affiliations) {
 # The keywords (NVA tags) without empty strings and repeats, joined with "||".
 clean_keywords <- function(tags) map_chr(tags, union_values)
 
+# Embargoed theses carry a notice in NVA instead of an abstract, such as
+# "--- Sammendrag vil publiseres: 2030-05-15" or "--- Abstract and files will
+# be published: 2027-05-15". Returns the date in the notice, else NA.
+embargo_date <- function(text) {
+  date <- str_match(text, "^\\s*-*\\s*(?:Sammendrag|Abstract)[^:]{0,40}(?:publiseres|published):\\s*(\\d{4}-\\d{2}-\\d{2})")[, 2]
+  as.Date(date, format = "%Y-%m-%d")
+}
+
+# The abstract, or NA when NVA only has an embargo notice in its place.
+without_embargo_notice <- function(text) if_else(is.na(embargo_date(text)), text, NA_character_)
+
 # The teacher-ed theses of a classified, deduplicated nva, in the columns of
 # nva_masters_columns. programme is NA when the level is not known.
 # supervisors are the contributors with role Supervisor, department the unit
 # names of the authors' affiliations (without code), keywords the NVA tags.
+# An embargo notice is not an abstract: its date goes to embargo instead.
 # handle is "11250/3155233" (several joined with "||"); url is NVA's landing page.
 nva_masters_table <- function(nva) {
   nva |>
@@ -49,8 +61,9 @@ nva_masters_table <- function(nva) {
       programme,
       title,
       title_alt = alt_titles,
-      abstract,
-      abstract_alt = alt_abstracts,
+      embargo = coalesce(embargo_date(abstract), embargo_date(alt_abstracts)),
+      abstract = without_embargo_notice(abstract),
+      abstract_alt = without_embargo_notice(alt_abstracts),
       language,
       authors,
       n_authors,
@@ -62,6 +75,7 @@ nva_masters_table <- function(nva) {
       course,
       evidence
     ) |>
+    select(all_of(names(nva_masters_columns))) |>
     arrange(institution, year, id)
 }
 
