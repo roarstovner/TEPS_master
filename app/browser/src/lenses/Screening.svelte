@@ -178,7 +178,7 @@
         <h3 id="scr-title"><Marked segments={highlight(th.title, view.marker)} /></h3>
         <div class="meta">
           {th.authors.join(', ')}{th.authors.length ? ' · ' : ''}{label(th.institution)} · {programme(th.programme)} · {th.year}
-          {#if th.url} · <a href={th.url} target="_blank" rel="noopener">{t('thesis.nva')}</a>{/if}
+          {#if th.url} · <a href={th.url} target="_blank" rel="noopener">{t(th.has_pdf ? 'thesis.nva' : 'thesis.nvaNoPdf')}</a>{/if}
         </div>
         <div class="scr-tags" role="group" aria-label={t('screen.tagGroup')}>
           {#each Object.keys(TAGS) as code (code)}

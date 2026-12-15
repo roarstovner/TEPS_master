@@ -156,7 +156,7 @@ browser); `meta.json` is plain JSON.
 | File | One row per | Columns | Loaded |
 |---|---|---|---|
 | `meta.json` | – | version (harvest date + short hash of the data), built, n_theses, years, last_year_incomplete, institutions (code, label, name), programmes, signals (code, label), citation | first |
-| `theses.parquet` | thesis | id, institution, year, programme (`"unknown"` for NA), title, title_alt, language (nob/nno/eng/other), authors (`"||"`-joined), n_authors, supervisors (`"||"`), department, keywords (`"||"`, without subject and course codes), url, handle, course, signals (from `evidence`), has_abstract, embargo (date from an embargo notice, which is not shown as an abstract) | first |
+| `theses.parquet` | thesis | id, institution, year, programme (`"unknown"` for NA), title, title_alt, language (nob/nno/eng/other), authors (`"||"`-joined), n_authors, supervisors (`"||"`), department, keywords (`"||"`, without subject and course codes), url, handle, course, signals (from `evidence`), has_abstract, embargo (date from an embargo notice, which is not shown as an abstract), has_pdf | first |
 | `texts.parquet` | thesis | id, abstract, abstract_alt | in the background |
 | `coverage.parquet` | institution × year | from `data/nva_coverage.csv` | with About/Trends |
 | `map.parquet` | thesis | id, x, y, cluster (-1 = no abstract, placed by title) | Map lens (#51, #52) |

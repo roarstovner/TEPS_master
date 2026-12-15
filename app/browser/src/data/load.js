@@ -64,6 +64,7 @@ export function toThesis(row) {
   o.n_authors = Number(row.n_authors ?? 0)
   for (const k of ['title_alt', 'department', 'url', 'handle', 'course']) o[k] = row[k] ?? ''
   o.has_abstract = Boolean(row.has_abstract)
+  o.has_pdf = Boolean(row.has_pdf) // an open PDF on the thesis's page in NVA
   o.embargo = row.embargo || null // ISO date when NVA only shows a notice, else null
   return o
 }

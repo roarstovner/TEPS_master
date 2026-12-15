@@ -90,7 +90,7 @@ Each later `npm run deploy` replaces the published site.
 | File | One row per | Made by | Loaded |
 |---|---|---|---|
 | `meta.json` | - | browser_data.R: `version` (harvest date + short hash of the data), years, institutions, programmes, signals, citation | first |
-| `theses.parquet` | thesis | browser_data.R: id, institution, year, programme (`"unknown"` for NA), title, title_alt, language, authors, supervisors, department, keywords, url, handle, course, signals, has_abstract, embargo | first |
+| `theses.parquet` | thesis | browser_data.R: id, institution, year, programme (`"unknown"` for NA), title, title_alt, language, authors, supervisors, department, keywords, url, handle, course, signals, has_abstract, embargo, has_pdf | first |
 | `texts.parquet` | thesis | browser_data.R: id, abstract, abstract_alt | in the background |
 | `coverage.parquet` | institution x year | browser_data.R, from `data/nva_coverage.csv` | About, Trends |
 | `map.parquet`, `clusters.json` | thesis; cluster | embed.mjs: x, y (0-1), cluster (-1 = no abstract); cluster words and sizes | Map |

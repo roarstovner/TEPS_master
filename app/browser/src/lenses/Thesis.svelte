@@ -189,7 +189,7 @@
     <section aria-labelledby="h-links">
       <h3 id="h-links">{t('thesis.links')}</h3>
       <ul class="plain">
-        {#if th.url}<li><a href={th.url}>{t('thesis.nva')}</a></li>{/if}
+        {#if th.url}<li><a href={th.url}>{t(th.has_pdf ? 'thesis.nva' : 'thesis.nvaNoPdf')}</a></li>{/if}
         {#each handles as h (h)}<li><a href={`https://hdl.handle.net/${h}`}>{t('thesis.brage', { handle: h })}</a></li>{/each}
         <li><button type="button" onclick={() => copy(permalink, t('thesis.copied'))}>{t('thesis.copy')}</button></li>
         <li><a href={reportHref}>{t('thesis.report')}</a></li>

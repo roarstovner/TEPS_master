@@ -75,7 +75,8 @@ browser_theses <- function(x) {
       url, handle, course,
       signals = evidence,
       has_abstract = !is.na(browser_abstract(abstract)),
-      embargo = as.character(embargo)
+      embargo = as.character(embargo),
+      has_pdf
     ) |>
     arrange(id)
 }

@@ -122,10 +122,10 @@ education.
 an abstract), `language`, `authors` ("A||B"), `n_authors`, `supervisors` ("A||B"),
 `department` (unit names of the authors, "A||B"), `keywords` ("A||B"),
 `url` (NVA landing page,
-`https://nva.sikt.no/registration/<id>`), `handle`, `course`, `evidence`.
-There is no link to the PDF: NVA gives file links only as signed
-addresses that expire within minutes, and the harvest does not keep file
-identifiers.
+`https://nva.sikt.no/registration/<id>`), `has_pdf` (an open PDF on that
+page when NVA was harvested), `handle`, `course`, `evidence`.
+There is no link to the PDF itself: NVA gives file links only as signed
+addresses that expire after ten minutes. The landing page shows the PDF.
 
 ## Coverage
 
@@ -375,6 +375,18 @@ goes with it; no real abstract is lost. The dates are NVA's own: 12 theses at
 UiS have 2099, 2995 or 2999, which probably means "no end". The theses, their
 programmes and the coverage are unchanged, for every institution and year, and
 so are the browser's files.
+
+### 2026-12-15 — The column `has_pdf`
+
+`has_pdf` says whether the thesis can be read as a PDF in NVA: `TRUE` when the
+record had an open PDF file when NVA was harvested and no embargo notice. It
+is `TRUE` for 5 922 of the 6 986 theses (85 %; 90 % in 2022, 76 % in 2026). A
+column with the address of the PDF was considered, but NVA has no lasting
+address for a file: the links are signed and expire after ten minutes, and the
+API that gives them only answers NVA's own site when asked from a web page.
+`url` leads to the page in NVA where the PDF is shown. A PDF can be locked
+without the abstract saying so; in a check of 240 theses with `has_pdf` this
+was the case for one. No other column changes.
 
 ## Known limitations (as of 2026-12-15)
 

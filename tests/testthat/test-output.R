@@ -3,7 +3,7 @@ valid <- tibble::tibble(
   programme = c("MGLU 1-7", NA), title = c("A", "B"), title_alt = NA_character_,
   abstract = NA_character_, abstract_alt = NA_character_, embargo = as.Date(NA), language = "nob",
   authors = "Ola Nordmann", n_authors = 1L, supervisors = c("Kari Hansen", NA), department = "Institutt for matematikk og naturfag",
-  keywords = NA_character_, url = "https://nva.sikt.no/registration/r1",
+  keywords = NA_character_, url = "https://nva.sikt.no/registration/r1", has_pdf = TRUE,
   handle = NA_character_, course = NA_character_, evidence = c("course", "brage")
 )
 
@@ -24,7 +24,7 @@ test_that("supervisors, department and keywords come from the NVA fields", {
     programme = NA_character_, title = c("A", "B"), alt_titles = NA_character_,
     abstract = NA_character_, alt_abstracts = NA_character_, language = "nob",
     authors = c("Ola Nordmann", "Per Hansen"), n_authors = 1L, handle = NA_character_,
-    course = NA_character_, evidence = "course",
+    course = NA_character_, evidence = "course", files = NA_character_,
     contributors = c("Ola Nordmann [Creator]||Kari Hansen [Supervisor]||Jon Berg [Supervisor]", "Per Hansen [Creator]"),
     creator_affiliations = c("1.2.3.0=Institutt for matematikk og naturfag||1.2.3.0=Institutt for matematikk og naturfag", NA),
     tags = c("lesing||||tall||lesing", NA)
@@ -51,7 +51,7 @@ test_that("the table has the embargo date instead of the notice, also when only 
     abstract = c("--- Sammendrag vil publiseres: 2030-05-15", NA, "Om lesing."),
     alt_abstracts = c("--- Abstract will be published: 2030-05-15", "--- Abstract will be published: 2028-01-03", "About reading."),
     language = "nob", authors = "Ola Nordmann", n_authors = 1L, handle = NA_character_,
-    course = NA_character_, evidence = "course", contributors = NA_character_,
+    course = NA_character_, evidence = "course", files = NA_character_, contributors = NA_character_,
     creator_affiliations = NA_character_, tags = NA_character_
   )
   out <- nva_masters_table(nva)
@@ -59,4 +59,24 @@ test_that("the table has the embargo date instead of the notice, also when only 
   expect_equal(out$abstract_alt, c(NA, NA, "About reading."))
   expect_equal(out$embargo, as.Date(c("2030-05-15", "2028-01-03", NA)))
   expect_silent(validate_nva_masters(out))
+})
+
+test_that("has_open_pdf() is TRUE only for a PDF that is open", {
+  expect_equal(
+    has_open_pdf(c("Oppgave.pdf <OpenFile>||dublin_core.xml <HiddenFile>", "Oppgave.PDF <OpenFile>",
+                   "Oppgave.pdf <HiddenFile>", "Oppgave.pdf <PendingOpenFile>", "Vedlegg.zip <OpenFile>", NA)),
+    c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE)
+  )
+})
+
+test_that("a thesis under embargo has no PDF to read", {
+  nva <- tibble::tibble(
+    nva_id = c("r1", "r2"), institution_short = "x", year = 2026L, teacher_ed = TRUE,
+    programme = NA_character_, title = c("A", "B"), alt_titles = NA_character_,
+    abstract = c("--- Sammendrag vil publiseres: 2030-05-15", "Om lesing."), alt_abstracts = NA_character_,
+    language = "nob", authors = "Ola Nordmann", n_authors = 1L, handle = NA_character_,
+    course = NA_character_, evidence = "course", files = "Oppgave.pdf <OpenFile>", contributors = NA_character_,
+    creator_affiliations = NA_character_, tags = NA_character_
+  )
+  expect_equal(nva_masters_table(nva)$has_pdf, c(FALSE, TRUE))
 })

@@ -2,13 +2,14 @@
 # "Output".
 
 # Columns of data/nva_masters.RDS and their types. There is no pdf_url: NVA
-# only hands out signed file links that expire within minutes.
+# only hands out signed file links that expire within minutes. has_pdf says
+# whether the PDF can be read on the thesis's page in NVA (url).
 nva_masters_columns <- c(
   id = "character", institution = "character", year = "integer",
   programme = "character", title = "character", title_alt = "character",
   abstract = "character", abstract_alt = "character", embargo = "Date", language = "character",
   authors = "character", n_authors = "integer", supervisors = "character", department = "character",
-  keywords = "character", url = "character",
+  keywords = "character", url = "character", has_pdf = "logical",
   handle = "character", course = "character", evidence = "character"
 )
 
@@ -45,6 +46,11 @@ embargo_date <- function(text) {
 # The abstract, or NA when NVA only has an embargo notice in its place.
 without_embargo_notice <- function(text) if_else(is.na(embargo_date(text)), text, NA_character_)
 
+# TRUE if the record has an open PDF. files is NVA's "name <type>" strings
+# joined with "||"; other types than OpenFile are hidden, internal or not yet
+# approved files.
+has_open_pdf <- function(files) str_detect(coalesce(files, ""), "(?i)\\.pdf <OpenFile>")
+
 # The teacher-ed theses of a classified, deduplicated nva, in the columns of
 # nva_masters_columns. programme is NA when the level is not known.
 # supervisors are the contributors with role Supervisor, department the unit
@@ -71,6 +77,7 @@ nva_masters_table <- function(nva) {
       department = unit_names(creator_affiliations),
       keywords = clean_keywords(tags),
       url = paste0("https://nva.sikt.no/registration/", nva_id),
+      has_pdf = has_open_pdf(files) & is.na(embargo), # an embargoed PDF is registered, but locked
       handle = map_chr(str_extract_all(handle, "\\d+/\\d+"), \(h) if (length(h)) paste(h, collapse = "||") else NA_character_),
       course,
       evidence
