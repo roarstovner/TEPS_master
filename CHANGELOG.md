@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Dekning under ~0,8 der signalene finnes: upublisert eller uklassifisert? (#20)
 - Dataset: treat embargo notices as missing abstracts? (needs user decision) (#61)
 - Browser: stray vertical scrollbar beside the view tabs (#67)
 - Browser: remove 'Oppgaver per år' under the year filter and the data version beside the title (#66)
