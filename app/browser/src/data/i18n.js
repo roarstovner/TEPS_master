@@ -196,7 +196,7 @@ const STRINGS = {
     'about.signal.brage': 'Oppgaven lå i programmets samling i det gamle arkivet Brage.',
     'about.signal.tags': 'Emneordene nevner programmet.',
     'about.signal.files': 'Filnavnet nevner programmet.',
-    'about.signal.frontpage': 'Forsiden av oppgaven (PDF) nevner programmet.',
+    'about.signal.frontpage': 'Forsiden eller forordet i oppgaven (PDF) nevner programmet.',
     'about.cov.h': 'Dekning',
     'about.cov.lead': 'Hvor stor andel av kandidatene vi har funnet oppgaven til: forfattere funnet i NVA delt på kandidater i DBH (Database for statistikk om høgre utdanning), per institusjon og avgangsår. Trykk på en celle for å se oppgavene.',
     'about.cov.caption': 'Dekning per institusjon og år',

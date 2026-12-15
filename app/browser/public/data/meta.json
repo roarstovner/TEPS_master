@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-09-ce5d2e8",
-  "built": "2026-12-15T14:25:05+0100",
-  "n_theses": 7069,
+  "version": "2026-12-09-9a3a325",
+  "built": "2026-12-15T19:51:23+0100",
+  "n_theses": 8874,
   "years": [2022, 2026],
   "last_year_incomplete": true,
   "institutions": [
@@ -130,6 +130,6 @@
       "label": "Forside"
     }
   ],
-  "citation": "Stovner, R. (2026). Masteroppgaver fra lærerutdanningene i NVA, 2022–2026 [datasett]. Versjon 2026-12-09-ce5d2e8.",
+  "citation": "Stovner, R. (2026). Masteroppgaver fra lærerutdanningene i NVA, 2022–2026 [datasett]. Versjon 2026-12-09-9a3a325.",
   "repo": "https://github.com/roarstovner/TEPS_master"
 }
