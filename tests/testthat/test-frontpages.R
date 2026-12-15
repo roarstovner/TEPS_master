@@ -2,9 +2,18 @@
 keys <- tibble::tribble(
   ~key, ~year, ~programme,
   "AVH5055", 2024L, "Lektor 8-13",
-  "AVH5050", 2024L, "other"
+  "AVH5050", 2024L, "other",
+  "MLREAL", 2024L, "Lektor 8-13"
 )
-programme <- function(text) programme_from_frontpage(text, rep(2024L, length(text)), keys)
+# Made-up names of thesis courses, as dbh_thesis_names() returns them.
+names <- tibble::tribble(
+  ~name, ~year, ~programme,
+  "krle", 2024L, "MGLU 1-7",
+  "samfunnsfag", 2024L, "unknown",
+  "norskdidaktikk", 2024L, "other", # two-year masters have it too
+  "matematikkdidaktikk", 2024L, "Lektor 8-13"
+)
+programme <- function(text, ...) programme_from_frontpage(text, rep(2024L, length(text)), keys, names, ...)
 
 test_that("a course code of teacher education decides, a code of another programme does not", {
   expect_equal(programme(c("AVH5055: Masteroppgave (45 stp)", "AVH5050: Masteroppgave")), c("Lektor 8-13", NA))
@@ -18,21 +27,30 @@ test_that("primary teacher education with a level gives the level, also on the s
       "MAGLU1-7",
       "Master’s thesis in Primary and Lower Secondary Teacher Education for Years 1-7",
       "Elevers lesing\fMasteroppgave i grunnskolelærerutdanning 5.-10. trinn",
-      "Grunnskulelærarutdanning 5.–10. trinn"
+      "Grunnskulelærarutdanning 5.–10. trinn",
+      "Studieprogram: Grunnskoleutdanning 1-7",
+      "MA-thesis in English. Teacher Education 1-7. Department of Education",
+      "MASTEROPPGAVE M1GLU21H Mai 2026", # OsloMet's class code
+      "MASTEROPPGAVE M5GLU Mai 2024"
     )),
-    c("MGLU 5-10", "MGLU 1-7", "MGLU 1-7", "MGLU 1-7", "MGLU 5-10", "MGLU 5-10")
+    c("MGLU 5-10", "MGLU 1-7", "MGLU 1-7", "MGLU 1-7", "MGLU 5-10", "MGLU 5-10", "MGLU 1-7", "MGLU 1-7", "MGLU 1-7", "MGLU 5-10")
   )
 })
 
-test_that("lektor education counts on the first page, not in a preface", {
+test_that("lektor education counts on the first page, not where a later page only mentions it", {
   expect_equal(
     programme(c(
       "Masteroppgave i Lektorutdanning i geografi for trinn 8 - 13",
       "Masteroppgave i nordisk for lektorstudenter",
       "Integrated Teacher Programme in Science and Mathematics",
-      "Masteroppgave i historie\fTakk til alle på lektorprogrammet"
+      "Masteroppgave i historie\fStudenter på lektorprogrammet ble intervjuet",
+      "Master Thesis, 2026. Advanced Teacher Education for levels 8-13 – English",
+      "Lektor Degree in Education for Grades 8-13 – History",
+      "5-year Lecturer Education in Language and Literature (English)", # INN
+      "Master’s thesis in History with Teacher Education Supervisor: A", # NTNU
+      "Lector program: Chemistry and Mathematics 30 credits" # UiO
     )),
-    c("Lektor 8-13", "Lektor 8-13", "Lektor 8-13", NA)
+    c("Lektor 8-13", "Lektor 8-13", "Lektor 8-13", NA, "Lektor 8-13", "Lektor 8-13", "Lektor 8-13", "Lektor 8-13", "Lektor 8-13")
   )
 })
 
@@ -43,27 +61,90 @@ test_that("primary teacher education without a level is \"unknown\"", {
 test_that("a subject or a department is not enough", {
   expect_equal(
     programme(c(
-      "Masteroppgave i matematikkdidaktikk 1.-7. trinn. Institutt for lærerutdanning",
+      "Masteroppgave i norskdidaktikk 1.-7. trinn. Institutt for lærerutdanning",
       "Institutt for grunnskolelærerutdanning, idrett og spesialpedagogikk",
       "Master i spesialpedagogikk. Fakultet for lærerutdanninger og språk",
+      "Masteroppgave i historie. Profesjonsrettet master med integrert praktisk-pedagogisk utdanning", # two years
       NA
     )),
-    c(NA_character_, NA, NA, NA)
+    c(NA_character_, NA, NA, NA, NA)
   )
 })
 
-test_that("front pages are read for unidentified theses with an open PDF, in the listed units", {
+test_that("front pages are read for theses without a known level and with an open PDF, in the listed units", {
   units <- tibble::tibble(institution_short = c("a", "b"), unit = c(NA, "194.67.80"))
   classified <- tibble::tribble(
-    ~nva_id, ~institution_short, ~year, ~teacher_ed, ~files, ~creator_affiliations,
-    "r1", "a", 2023L, FALSE, "Oppgave.pdf <OpenFile>", NA, # the whole institution is listed
-    "r2", "a", 2023L, TRUE, "Oppgave.pdf <OpenFile>", NA, # already identified
-    "r3", "a", 2023L, FALSE, "Oppgave.pdf <HiddenFile>", NA, # no open PDF
-    "r4", "a", 2021L, FALSE, "Oppgave.pdf <OpenFile>", NA, # before the period
-    "r5", "b", 2023L, FALSE, "Oppgave.pdf <OpenFile>", "194.1.0.0=Andre||194.67.80.0=Lærerutdanning",
-    "r6", "b", 2023L, FALSE, "Oppgave.pdf <OpenFile>", "194.67.8.0=En annen enhet",
-    "r7", "c", 2023L, FALSE, "Oppgave.pdf <OpenFile>", NA # the institution is not listed
+    ~nva_id, ~institution_short, ~year, ~signal_course, ~files, ~creator_affiliations,
+    "r1", "a", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # the whole institution is listed
+    "r2", "a", 2023L, "MGLU 1-7", "Oppgave.pdf <OpenFile>", NA, # the level is known
+    "r3", "a", 2023L, NA, "Oppgave.pdf <HiddenFile>", NA, # no open PDF
+    "r4", "a", 2021L, NA, "Oppgave.pdf <OpenFile>", NA, # before the period
+    "r5", "b", 2023L, "unknown", "Oppgave.pdf <OpenFile>", "194.1.0.0=Andre||194.67.80.0=Lærerutdanning",
+    "r6", "b", 2023L, NA, "Oppgave.pdf <OpenFile>", "194.67.8.0=En annen enhet",
+    "r7", "c", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # the institution is not listed
+    "r8", "a", 2023L, NA, "Oppgave.pdf <OpenFile>", NA # has the code of another programme
   ) |>
-    mutate(abstract = NA_character_)
+    mutate(course_other = nva_id == "r8", abstract = NA_character_, signal_files = NA_character_, signal_tags = NA_character_, signal_brage = NA_character_)
   expect_equal(frontpage_candidates(classified, units)$nva_id, c("r1", "r5"))
+})
+
+test_that("a programme code without digits counts in capitals, as a word of its own", {
+  expect_equal(programme(c("Master’s thesis in MLREAL Supervisor: A", "MLREALFAG", "mlreal")), c("Lektor 8-13", NA, NA))
+})
+
+test_that("the name of a thesis course counts if only teacher education has it", {
+  expect_equal(
+    programme(c(
+      "Masteroppgave i KRLE Veileder: A",
+      "Masteroppgave i samfunnsfag NTNU", # a shared course: the level is not known
+      "Masteroppgave i samfunnsfagdidaktikk", # another course
+      "Masteroppgave i samfunnsfag og historie", # another course
+      "Masteroppgave i norskdidaktikk Veileder: A",
+      "Elevers holdninger Matematikkdidaktikk 30 studiepoeng",
+      "Elevers holdninger til matematikkdidaktikk"
+    )),
+    c("MGLU 1-7", "unknown", NA, NA, NA, "Lektor 8-13", NA)
+  )
+})
+
+test_that("a preface that ends five years of teacher education counts", {
+  cover <- "Masteroppgave i norskdidaktikk\f"
+  expect_equal(
+    programme(paste0(cover, c(
+      "Denne masteroppgaven avslutter fem år ved lærerutdanningen.",
+      "slutten på vårt femårige masterstudium ved grunnskolelærerutdanningen på NTNU",
+      "slutten på fem år i Trondheim og på lektorutdanninga ved NTNU",
+      "Takk for fem fine år i Trondheim. Lærerutdanningen har mange studenter.", # not the same sentence
+      "Etter fem år på barnehagelærerutdanningen",
+      "Fem lærere på lærerutdanningen ble intervjuet",
+      "Etter fem fantastiske og lærerike år i grunnskolelærerutdanningen 5-10 ved NTNU"
+    ))),
+    c("unknown", "unknown", "Lektor 8-13", NA, NA, NA, "MGLU 5-10")
+  )
+})
+
+test_that("a preface where the author belongs to the lektor programme counts", {
+  expect_equal(
+    programme(paste0("Masteroppgave\f", c(
+      "Oppgaven er levert inn som en del av programspesialiseringen Matematikk under Lektorprogrammet",
+      "Jeg vil takke mine medstudenter på lektorstudiet",
+      "Jeg følte meg ikke hjemme i emner med lektorstudenter", # not the author's own programme
+      "En rent faglig grad heller enn et lektorprogram"
+    ))),
+    c("Lektor 8-13", "Lektor 8-13", NA, NA)
+  )
+})
+
+test_that("the preface can add a level to \"unknown\", but not make it lektor", {
+  cover <- "Masteroppgave i samfunnsfag Veileder: A\fForord. " # a thesis course of MGLU only
+  expect_equal(programme(paste0(cover, "Fem år på grunnskolelærerutdanningen 5.-10. trinn er over.")), "MGLU 5-10")
+  expect_equal(programme(paste0(cover, "Fem år på lektorutdanningen er over.")), "unknown") # some MGLU students say so
+})
+
+test_that("a subject with a level gives the level of a thesis known to be teacher education", {
+  text <- "Masteroppgave i norskdidaktikk 1.-7. trinn Veileder: A"
+  expect_equal(programme(text), NA_character_)
+  expect_equal(programme(text, teacher_ed = TRUE), "MGLU 1-7")
+  expect_equal(programme(paste0(text, "\fEtter fem år på lærerutdanningen")), "MGLU 1-7")
+  expect_equal(programme(paste0(text, "\fEtter fem år på lektorutdanningen")), "MGLU 1-7")
 })

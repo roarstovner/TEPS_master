@@ -30,7 +30,8 @@ nva <- nva_read_or_harvest(institutions, nva_dir)
 # DBH codes -----------------------------------------------------------------
 
 dbh_dir <- file.path("data/dbh", dbh_date)
-keys <- dbh_keys_by_institution(institutions, dbh_dir, years = 2021:2026)
+shared <- read_csv("data-raw/nva_shared_courses.csv", col_types = cols(.default = "c"))
+keys <- dbh_keys_by_institution(institutions, dbh_dir, years = 2021:2026, shared)
 
 # Classification --------------------------------------------------------------
 
@@ -70,6 +71,12 @@ cat("\nCoverage (authors / DBH graduates):\n")
 coverage |>
   select(institution, year, coverage) |>
   tidyr::pivot_wider(names_from = year, values_from = coverage) |>
+  print(n = Inf)
+
+cat("\nCheck the level: the split between MGLU 1-7 and 5-10 is far from the graduates'.\n")
+cat("A shared thesis course may be missing in data-raw/nva_shared_courses.csv.\n")
+nva_level_check(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions) |>
+  filter(suspicious) |>
   print(n = Inf)
 
 cat("\nBrage theses found without the Brage signal (share of those in NVA):\n")

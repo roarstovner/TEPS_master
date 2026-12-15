@@ -26,7 +26,7 @@ Three scripts are run only now and then:
   the Brage exports, if the exports or `data-raw/brage_collections.csv`
   change. It needs the `openxlsx2` package (Nord's export is `.xlsx`).
 - `data-raw/nva_frontpages.R` reads the front pages of theses nothing else
-  identifies, in the institutions and units listed in
+  identifies or gives a level, in the institutions and units listed in
   `data-raw/nva_frontpage_units.csv`, and writes `data/nva_frontpages.csv`.
   Run it after the pipeline on a new harvest or after a change in that list,
   then run the pipeline again. It downloads the PDFs (2-3 seconds each) and
@@ -62,13 +62,13 @@ DBH table 104                   ──▶  7 coverage.R     theses vs graduates 
 |---|---|---|
 | `programmes.R` | The four programmes and the words the code uses for them | `combine_programmes()` |
 | `nva_harvest.R` | Harvests `DegreeMaster` records from NVA, one row per record | `nva_harvest()`, `nva_slim_record()` |
-| `dbh_codes.R` | Which course and programme codes are teacher education, per year | `dbh_keys()`, `programme_from_code()` |
+| `dbh_codes.R` | Which course and programme codes are teacher education, per year; shared courses; names of thesis courses | `dbh_keys()`, `mark_shared_courses()`, `programme_from_code()` |
 | `signals.R` | One function per kind of evidence | `signal_course()`, `signal_files()`, `signal_tags()`, `signal_brage()`, `signal_frontpage()`, `signal_exam()` |
 | `frontpages.R` | For `data-raw/nva_frontpages.R`, outside the pipeline: which front pages to read, reading them, and the programme they name | `frontpage_candidates()`, `read_frontpages()`, `programme_from_frontpage()` |
 | `classify.R` | Gives each record to one institution, runs the signals, combines them | `nva_prepare()`, `classify_nva()` |
 | `deduplicate.R` | Merges the one-record-per-student copies of a group thesis | `nva_deduplicate()` |
 | `output.R` | The columns of the finished table and its checks | `nva_masters_table()`, `validate_nva_masters()` |
-| `coverage.R` | Theses found against DBH graduates; Brage theses found without Brage | `nva_coverage()`, `nva_brage_agreement()` |
+| `coverage.R` | Theses found against DBH graduates; Brage theses found without Brage; is the MGLU level plausible | `nva_coverage()`, `nva_brage_agreement()`, `nva_level_check()` |
 | `browser_data.R` | Helpers for `data-raw/browser_data.R`, outside the pipeline: what the browser shows (programme, language, keywords, abstract, signals in plain words) | `browser_programme()`, `browser_keywords()`, `browser_abstract()` |
 
 ### The theses browser
@@ -96,10 +96,22 @@ made-up records, so they double as examples of what each rule does.
   `"unknown"` (teacher education, but the programme is not known), or
   `NA` (no evidence).
 - **other**: the DBH lookup's answer for a code it knows that belongs to
-  another programme. Such a code stops the exam signal.
-- **front page**: the first two pages of the thesis PDF, read as text.
+  another programme. Such a code counts against the exam signal.
+- **front page**: the first ten pages of the thesis PDF, read as text. Most
+  rules only look at the first one or two; the rest is for the preface.
+- **level**: MGLU 1-7 or 5-10.
 - **key**: a course or programme code from DBH, without spaces and
   version suffix, used for the lookup.
+
+### With a new harvest
+
+1. Set `nva_date` (and `dbh_date`) in `data-raw/nva_masters.R` and
+   `data-raw/nva_frontpages.R`, and run the pipeline.
+2. Run `data-raw/nva_frontpages.R`. It reads only theses not read before.
+3. Run the pipeline again. Look at the coverage and the level check it prints:
+   coverage far above 1, or a level split far from the graduates', means that a
+   rule needs a look.
+4. Update the theses browser (`app/browser/README.md`).
 
 ### Where to change what
 
@@ -109,6 +121,9 @@ made-up records, so they double as examples of what each rule does.
 - A new institution: a row in `data-raw/nva_institutions.csv`.
 - A course code NVA gives that DBH does not know:
   `data-raw/nva_course_aliases.csv`.
+- A thesis course that MGLU 1-7 and 5-10 share:
+  `data-raw/nva_shared_courses.csv`, with the years. The pipeline prints the
+  institutions and years where the levels look wrong.
 - A Brage collection: `data-raw/brage_collections.csv`, then
   `data-raw/brage_programmes.R`.
 - Where front pages are read: `data-raw/nva_frontpage_units.csv`, then
@@ -120,6 +135,8 @@ made-up records, so they double as examples of what each rule does.
 - `data-raw/nva_institutions.csv`: institutions with display name,
   Cristin organisation, NVA publisher ids and DBH institution codes.
 - `data-raw/nva_course_aliases.csv`: course codes that are not DBH codes.
+- `data-raw/nva_shared_courses.csv`: thesis courses that MGLU 1-7 and 5-10
+  share, with the years. They give teacher education, level unknown.
 - `data-raw/nva_frontpage_units.csv`: the institutions and units whose
   front pages are read (no unit = the whole institution).
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
@@ -145,8 +162,8 @@ made-up records, so they double as examples of what each rule does.
   using Brage.
 - `data/brage_programmes.csv`: institution, year, handle, collection,
   programme for each Brage record.
-- `data/nva_frontpages.csv`: NVA id and programme for each thesis whose
-  front page names one.
+- `data/nva_frontpages.csv`: NVA id and programme for each thesis whose front
+  page was read. No programme: teacher education is not named there.
 
 ## Notes on the Brage exports
 

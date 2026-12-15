@@ -10,6 +10,10 @@
 # Codes are compared without spaces and in upper case.
 norm_code <- function(x) toupper(gsub("[[:space:]]", "", x))
 
+# The key of a DBH course: without the trailing version (-1, -2, or a letter as
+# in NTNU's MGLU5204-A), so that all versions share a key.
+course_key <- function(x) norm_code(str_remove(x, "(-\\d{1,2}|-[A-Z]| \\d{3})$"))
+
 no_keys <- tibble::tibble(key = character(), year = integer(), programme = character())
 
 
@@ -38,9 +42,7 @@ dbh_keys_one_year <- function(dbh_courses, dbh_programmes) {
     distinct(course = Emnekode, prog_code = Studieprogramkode) |>
     left_join(programme_codes, by = "prog_code") |>
     mutate(programme = coalesce(programme, other_programme)) |>
-    # Drop the trailing version (-1, -2, or a letter as in NTNU's MGLU5204-A)
-    # so that all versions share a key.
-    mutate(key = norm_code(str_remove(course, "(-\\d{1,2}|-[A-Z]| \\d{3})$"))) |>
+    mutate(key = course_key(course)) |>
     group_by(key) |>
     summarise(
       programme = if (all(programme != other_programme)) combine_programmes(programme) else other_programme,
@@ -78,14 +80,76 @@ dbh_keys <- function(dbh_codes, dbh_courses, dbh_programmes, years) {
 }
 
 
+# Some thesis courses are used by both MGLU 1-7 and 5-10, but DBH has them under
+# one of them. They are listed in data-raw/nva_shared_courses.csv
+# (institution_short, code, from_year, to_year; an empty to_year is "until
+# further notice"). Their keys get "unknown": teacher education, level not known.
+# keys is the list by institution_short.
+mark_shared_courses <- function(keys, shared) {
+  shared <- shared |>
+    mutate(from_year = as.integer(from_year), to_year = coalesce(as.integer(to_year), 9999L))
+  imap(keys, \(k, short) {
+    s <- filter(shared, institution_short == short)
+    is_shared <- map2_lgl(k$key, k$year, \(key, year) any(s$code == key & s$from_year <= year & year <= s$to_year))
+    mutate(k, programme = if_else(is_shared & programme != other_programme, unknown_programme, programme))
+  })
+}
+
+# The names of the thesis courses of one institution: tibble(name, year,
+# programme), in the years of keys. A name that both teacher education and
+# another programme use is "other"; one that several teacher-education courses
+# use is their programmes joined with "|". keys gives the programme of each course.
+no_thesis_names <- tibble::tibble(name = character(), year = integer(), programme = character())
+
+dbh_thesis_names <- function(dbh_codes, dbh_courses, keys) {
+  dbh_courses |>
+    filter(Institusjonskode %in% dbh_codes, str_detect(Emnenavn, "(?i)^master(grads)?oppg")) |>
+    distinct(year = Årstall, key = course_key(Emnekode), Emnenavn) |>
+    # A name that itself says "lektor" or "grunnskolelærer" says nothing about
+    # the subject alone: "Masteroppgave i kjemi, Lektorprogrammet".
+    filter(!str_detect(Emnenavn, "(?i)lektor|grunnsk")) |>
+    mutate(name = norm_thesis_name(Emnenavn) |>
+      str_remove("^master(grads)?oppg\\w+ i ") |>
+      str_remove("(,|:| -| \\().*$")) |>
+    filter(str_length(name) >= 3) |>
+    inner_join(keys, by = c("key", "year")) |>
+    summarise(
+      programme = case_when(
+        any(programme == other_programme) ~ other_programme,
+        any(programme == unknown_programme) ~ unknown_programme,
+        .default = combine_programmes(programme)
+      ),
+      .by = c(name, year)
+    )
+}
+
+# Course names are compared in lower case, with one kind of hyphen, and with
+# "naturfagenes didaktikk" and "samfunnsfagsdidaktikk" as "...fagdidaktikk".
+norm_thesis_name <- function(x) {
+  str_to_lower(str_squish(x)) |>
+    str_replace_all("[–—]", "-") |>
+    str_replace_all("fag(s|enes )didaktikk", "fagdidaktikk")
+}
+
+
 # The keys of every institution, a list by institution_short. dir holds the
-# DBH extracts (dbh_208.rds, dbh_347.rds).
-dbh_keys_by_institution <- function(institutions, dir, years) {
+# DBH extracts (dbh_208.rds, dbh_347.rds), shared the shared courses.
+dbh_keys_by_institution <- function(institutions, dir, years, shared) {
   dbh_courses <- readRDS(file.path(dir, "dbh_208.rds"))
   dbh_programmes <- readRDS(file.path(dir, "dbh_347.rds"))
   institutions |>
     split(~institution_short) |>
-    map(\(i) dbh_keys(str_split_1(i$dbh_codes, ";"), dbh_courses, dbh_programmes, years))
+    map(\(i) dbh_keys(str_split_1(i$dbh_codes, ";"), dbh_courses, dbh_programmes, years)) |>
+    mark_shared_courses(shared)
+}
+
+# The same for the names of the thesis courses. keys is the list from
+# dbh_keys_by_institution().
+dbh_thesis_names_by_institution <- function(institutions, dir, keys) {
+  dbh_courses <- readRDS(file.path(dir, "dbh_208.rds"))
+  institutions |>
+    split(~institution_short) |>
+    imap(\(i, short) dbh_thesis_names(str_split_1(i$dbh_codes, ";"), dbh_courses, keys[[short]]))
 }
 
 

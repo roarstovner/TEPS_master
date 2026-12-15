@@ -60,3 +60,30 @@ test_that("nearest_year() takes the earlier year on a tie and keeps NA", {
 test_that("an institution without DBH data gets no keys", {
   expect_equal(nrow(dbh_keys("0000", dbh_courses, dbh_programmes, years = 2021:2026)), 0)
 })
+
+test_that("a shared thesis course is teacher education of unknown level, in its years", {
+  shared <- tibble::tibble(institution_short = "x", code = "MGLU5204", from_year = "2023", to_year = NA_character_)
+  marked <- mark_shared_courses(list(x = keys), shared)$x
+  year <- c(2021L, 2023L, 2026L)
+  expect_equal(programme_from_code(rep("MGLU4100", 3), year, marked), programme_from_code(rep("MGLU4100", 3), year, keys))
+  expect_equal(programme_from_code("MGLU5204-A", 2023L, marked), "unknown")
+  expect_equal(programme_from_code("MGLU5204-A", 2026L, marked), "unknown")
+})
+
+test_that("dbh_thesis_names() gives the programme of a course name, \"other\" if two-year masters have it too", {
+  courses <- tibble::tribble(
+    ~Institusjonskode, ~Årstall, ~Emnekode, ~Emnenavn,
+    "9999", 2023L, "A1-1", "Masteroppgave i KRLE",
+    "9999", 2023L, "A2-1", "Masteroppgave i kunst og håndverk - skriftlig",
+    "9999", 2023L, "A3-1", "Masteroppgave i norskdidaktikk",
+    "9999", 2023L, "B3-1", "Masteroppgave i norskdidaktikk",
+    "9999", 2023L, "A4-1", "Masteroppgave i kjemi, Lektorprogrammet", # says nothing about "kjemi" alone
+    "9999", 2023L, "A5-1", "Vitenskapsteori og metode"
+  )
+  keys <- tibble::tibble(key = c("A1", "A2", "A3", "B3", "A4", "A5"), year = 2023L,
+    programme = c("MGLU 1-7", "unknown", "MGLU 1-7", "other", "Lektor 8-13", "MGLU 1-7"))
+  expect_equal(
+    dbh_thesis_names("9999", courses, keys) |> arrange(name) |> select(name, programme),
+    tibble::tibble(name = c("krle", "kunst og håndverk", "norskdidaktikk"), programme = c("MGLU 1-7", "unknown", "other"))
+  )
+})

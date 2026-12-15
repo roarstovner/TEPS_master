@@ -42,7 +42,8 @@ signal_brage <- function(nva, brage) {
 # Front page: the programme named on the first pages of the thesis PDF. They
 # are read beforehand for theses no other signal finds, in the units listed in
 # data-raw/nva_frontpage_units.csv; frontpages is data/nva_frontpages.csv
-# (nva_id, programme), from data-raw/nva_frontpages.R. The rule is
+# (nva_id, programme; no programme = read, but teacher education is not named),
+# from data-raw/nva_frontpages.R. The rule is
 # programme_from_frontpage() in R/frontpages.R.
 signal_frontpage <- function(nva, frontpages) {
   frontpages$programme[match(nva$nva_id, frontpages$nva_id)]
@@ -128,26 +129,32 @@ signal_tags <- function(nva, keys) {
 # Exam flow: records that were handed in in the same Wiseflow/Inspera flow
 # belong to the same programme. The flow gets the most common answer of the
 # other signals (`direct`) among its records; on a tie, a known programme
-# before "unknown", then the first in alphabetical order. It is applied only if
-# the identified teacher-ed records outnumber the records with a known
-# non-teacher-ed course code (the flow then is mostly teacher education), and
-# never to a record whose own course code is not teacher education.
-signal_exam <- function(nva, direct, course_other) {
+# before "unknown", then the first in alphabetical order. If less than 90 % of
+# the records with a known programme agree, the exam is a mixed one and the
+# answer is "unknown".
+# Some exams hold two-year masters too. So the flow counts only if at least
+# 90 % of the records we know something about are teacher education. The others
+# are those with the course code of another programme (`course_other`) and those
+# whose front page was read without finding teacher education (`not_named`).
+# A record whose own course code is not teacher education never gets an answer.
+signal_exam <- function(nva, direct, course_other, not_named = FALSE) {
   most_common <- function(x) {
     x <- x[!is.na(x)]
     if (length(x) == 0) return(NA_character_)
     n <- table(x)
     answers <- names(n)
-    answers[order(-n, answers == unknown_programme, answers)][1]
+    answer <- answers[order(-n, answers == unknown_programme, answers)][1]
+    known <- n[answers != unknown_programme]
+    if (answer != unknown_programme && n[[answer]] / sum(known) < 0.9) unknown_programme else answer
   }
-  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, course_other) |>
+  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, other = course_other | (not_named & is.na(direct))) |>
     filter(!is.na(flow)) |>
     summarise(
-      n_teacher_ed = sum(!is.na(direct)), n_other = sum(course_other),
+      n_teacher_ed = sum(!is.na(direct)), n_other = sum(other),
       programme = most_common(direct),
       .by = c(institution_short, flow)
     ) |>
-    filter(n_teacher_ed > n_other)
+    filter(n_teacher_ed > 0, n_teacher_ed / (n_teacher_ed + n_other) >= 0.9)
 
   programme <- flows$programme[match(
     paste(nva$institution_short, nva$flow),

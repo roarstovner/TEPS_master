@@ -1,0 +1,36 @@
+institution_short,code,from_year,to_year,note
+ntnu,MGLU5200,2022,,"One thesis course per subject for MGLU 1-7 and 5-10; DBH has it under one of them"
+ntnu,MGLU5202,2022,,
+ntnu,MGLU5204,2022,,
+ntnu,MGLU5207,2022,,
+ntnu,MGLU5209,2022,,
+ntnu,MGLU5210,2022,,
+ntnu,MGLU5212,2022,,
+ntnu,MGLU5215,2022,,
+ntnu,MGLU5222,2022,,
+ntnu,MGLU5225,2022,,
+ntnu,MGLU5226,2022,,
+ntnu,MGLU5227,2022,,
+ntnu,MGLU5230,2022,,
+ntnu,MGLU5232,2022,,
+ntnu,MGLU5234,2022,,
+uis,MGL300M,2026,,"The name lost ""1-7"" during 2025 and the course is used for both levels; DBH still has it under 1-7 only"
+uis,MGL310M,2026,,
+uis,MGL320M,2026,,
+uis,MGL330M,2026,,
+uis,MGL350M,2026,,
+uis,MGL360M,2026,,
+uis,MGL380M,2026,,
+uis,MGL400M,2021,,"The name says 5-10, but DBH has it under 1-7"
+oslomet,MGMO5900,2022,,"One thesis course for MGLU 1-7 and 5-10; DBH has it under 1-7"
+usn,MGBOM,2025,,"One thesis course per subject for MGLU 1-7 and 5-10, after MG1... and MG2...; DBH has it under 1-7"
+usn,MGENM,2025,,
+usn,MGKHM,2025,,
+usn,MGKRM,2025,,
+usn,MGMAM,2025,,
+usn,MGNAM,2025,,
+usn,MGNOM,2025,,
+usn,MGPPM,2025,,
+usn,MGRLM,2025,,
+usn,MGSAM,2025,,
+usn,MGSPM,2025,,

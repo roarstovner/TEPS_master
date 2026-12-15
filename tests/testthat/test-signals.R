@@ -84,8 +84,22 @@ test_that("signal_exam() gives an exam flow the most common answer of the other 
 })
 
 test_that("signal_exam() never overrides a record's own code of another programme", {
-  nva <- records(flow = c("1", "1", "1", "1"))
-  direct <- c("MGLU 1-7", "MGLU 1-7", "MGLU 1-7", NA)
-  course_other <- c(FALSE, FALSE, FALSE, TRUE)
-  expect_equal(signal_exam(nva, direct, course_other), c(rep("MGLU 1-7", 3), NA))
+  nva <- records(flow = rep("1", 10))
+  direct <- c(rep("MGLU 1-7", 9), NA)
+  course_other <- c(rep(FALSE, 9), TRUE)
+  expect_equal(signal_exam(nva, direct, course_other), c(rep("MGLU 1-7", 9), NA))
+})
+
+test_that("signal_exam() does not use an exam that also holds other programmes", {
+  nva <- records(flow = rep(c("1", "2"), each = 11))
+  direct <- c(rep("MGLU 1-7", 8), NA, NA, NA, rep("MGLU 1-7", 9), NA, NA)
+  # Front pages read without finding teacher education: 2 against 8, and 1 against 9
+  not_named <- c(rep(FALSE, 8), TRUE, TRUE, FALSE, rep(FALSE, 9), TRUE, FALSE)
+  expect_equal(signal_exam(nva, direct, rep(FALSE, 22), not_named)[c(11, 22)], c(NA, "MGLU 1-7"))
+})
+
+test_that("signal_exam() gives a mixed exam no level", {
+  nva <- records(flow = rep(c("1", "2"), each = 11))
+  direct <- c(rep("MGLU 1-7", 6), rep("MGLU 5-10", 4), NA, rep("MGLU 1-7", 9), "MGLU 5-10", NA) # 60 %, 90 %
+  expect_equal(signal_exam(nva, direct, rep(FALSE, 22))[c(11, 22)], c("unknown", "MGLU 1-7"))
 })

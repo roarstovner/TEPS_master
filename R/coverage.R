@@ -57,3 +57,35 @@ nva_brage_agreement <- function(nva_no_brage, brage, years = 2022:2024) {
     mutate(share_found = round(found / in_nva, 2), share_same_level = round(same_level / in_nva, 2)) |>
     arrange(institution, year)
 }
+
+# Is the level right? Authors of the theses at MGLU 1-7 and 5-10 per institution
+# and year, against the graduates of the two programmes (DBH table 104).
+# suspicious: the theses are split so differently from the graduates that chance
+# is an unlikely reason (binomial test, p < 0.001). Often a thesis course both
+# levels use, which DBH has under one of them (data-raw/nva_shared_courses.csv).
+nva_level_check <- function(nva_masters, dbh104, institutions, years = 2022:2026) {
+  one_to_seven <- \(programme, n) sum(n[programme %in% "MGLU 1-7"])
+  five_to_ten <- \(programme, n) sum(n[programme %in% "MGLU 5-10"])
+  institution_of_code <- institutions |>
+    tidyr::separate_longer_delim(dbh_codes, ";") |>
+    distinct(Institusjonskode = dbh_codes, institution = institution_short)
+
+  graduates <- dbh104 |>
+    inner_join(institution_of_code, by = "Institusjonskode") |>
+    mutate(programme = programme_of_studium[Studiumkode], year = Årstall) |>
+    summarise(
+      graduates_1_7 = one_to_seven(programme, `Antall totalt`), graduates_5_10 = five_to_ten(programme, `Antall totalt`),
+      .by = c(institution, year)
+    )
+  nva_masters |>
+    filter(year %in% years) |>
+    mutate(n = coalesce(n_authors, 1L)) |>
+    summarise(theses_1_7 = one_to_seven(programme, n), theses_5_10 = five_to_ten(programme, n), .by = c(institution, year)) |>
+    filter(theses_1_7 + theses_5_10 > 0) |>
+    inner_join(filter(graduates, graduates_1_7 > 0, graduates_5_10 > 0), by = c("institution", "year")) |>
+    mutate(suspicious = pmap_lgl(
+      list(theses_1_7, theses_5_10, graduates_1_7 / (graduates_1_7 + graduates_5_10)),
+      \(a, b, share) binom.test(a, a + b, share)$p.value < 0.001
+    )) |>
+    arrange(institution, year)
+}

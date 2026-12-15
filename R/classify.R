@@ -27,7 +27,8 @@ nva_prepare <- function(nva, institutions) {
 }
 
 
-# Run all signals and combine them. Adds the columns signal_course, signal_brage,
+# Run all signals and combine them. Adds the columns course_other (a
+# known code of another programme), signal_course, signal_brage,
 # signal_files, signal_tags, signal_frontpage, signal_exam, teacher_ed (any
 # signal), programme (one programme label; NA = teacher education, programme
 # unknown) and evidence (the signals that hit, joined with "+"). nva comes from
@@ -35,13 +36,15 @@ nva_prepare <- function(nva, institutions) {
 classify_nva <- function(nva, keys, aliases, brage, frontpages) {
   course <- signal_course(nva, keys, aliases)
   course_other <- course %in% other_programme # a known code of another programme
+  nva$course_other <- course_other
   nva$signal_course <- na_if(course, other_programme)
   nva$signal_brage <- signal_brage(nva, brage)
   nva$signal_files <- signal_files(nva, keys)
   nva$signal_tags <- signal_tags(nva, keys)
   nva$signal_frontpage <- signal_frontpage(nva, frontpages)
   direct <- coalesce(nva$signal_course, nva$signal_brage, nva$signal_files, nva$signal_tags, nva$signal_frontpage)
-  nva$signal_exam <- signal_exam(nva, direct, course_other)
+  not_named <- nva$nva_id %in% frontpages$nva_id[is.na(frontpages$programme)] # front page read, no teacher education
+  nva$signal_exam <- signal_exam(nva, direct, course_other, not_named)
 
   # The order is the priority of the signals for the programme. A code in the
   # record beats the Brage collection, which can mix levels (UiT's 10037/8170
