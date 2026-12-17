@@ -42,7 +42,8 @@ signal_brage <- function(nva, brage) {
 # Front page: the programme named on the first pages of the thesis PDF. They
 # are read beforehand for theses no other signal finds, in the units listed in
 # data-raw/nva_frontpage_units.csv; frontpages is data/nva_frontpages.csv
-# (nva_id, programme; no programme = read, but teacher education is not named),
+# (nva_id, programme; no programme = read, but teacher education is not named;
+# "other" = it names a two-year master),
 # from data-raw/nva_frontpages.R. The rule is
 # programme_from_frontpage() in R/frontpages.R.
 signal_frontpage <- function(nva, frontpages) {
@@ -134,10 +135,10 @@ signal_tags <- function(nva, keys) {
 # answer is "unknown".
 # Some exams hold two-year masters too. So the flow counts only if at least
 # 90 % of the records we know something about are teacher education. The others
-# are those with the course code of another programme (`course_other`) and those
-# whose front page was read without finding teacher education (`not_named`).
-# A record whose own course code is not teacher education never gets an answer.
-signal_exam <- function(nva, direct, course_other, not_named = FALSE) {
+# are those with the course code of another programme, or whose front page names
+# a two-year master (both in `other`), and those whose front page was read without finding teacher education (`not_named`).
+# The records in `other` never get an answer.
+signal_exam <- function(nva, direct, other, not_named = FALSE) {
   most_common <- function(x) {
     x <- x[!is.na(x)]
     if (length(x) == 0) return(NA_character_)
@@ -147,10 +148,10 @@ signal_exam <- function(nva, direct, course_other, not_named = FALSE) {
     known <- n[answers != unknown_programme]
     if (answer != unknown_programme && n[[answer]] / sum(known) < 0.9) unknown_programme else answer
   }
-  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, other = course_other | (not_named & is.na(direct))) |>
+  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, is_other = other | (not_named & is.na(direct))) |>
     filter(!is.na(flow)) |>
     summarise(
-      n_teacher_ed = sum(!is.na(direct)), n_other = sum(other),
+      n_teacher_ed = sum(!is.na(direct)), n_other = sum(is_other),
       programme = most_common(direct),
       .by = c(institution_short, flow)
     ) |>
@@ -160,5 +161,5 @@ signal_exam <- function(nva, direct, course_other, not_named = FALSE) {
     paste(nva$institution_short, nva$flow),
     paste(flows$institution_short, flows$flow)
   )]
-  if_else(course_other, NA_character_, programme)
+  if_else(other, NA_character_, programme)
 }

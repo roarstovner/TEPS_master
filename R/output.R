@@ -22,6 +22,25 @@ contributors_with_role <- function(contributors, role) {
   })
 }
 
+# Some names of units have broken characters in NVA ("Fakultet for lï¿½rerutdanning",
+# "grunnskolelÃ¦rerutdanning"). Such a name is replaced by the most common whole
+# name of the unit with the same code; without one it is left as it is.
+# affiliations are "code=Name" strings joined with "||", for all records.
+repair_unit_names <- function(affiliations) {
+  parts <- str_split(affiliations, fixed("||"))
+  broken <- \(x) str_detect(x, "\uFFFD|ï¿½|Ã")
+  code <- \(x) str_extract(x, "^[^=]*")
+  whole <- tibble::tibble(unit = unlist(parts)) |>
+    filter(!is.na(unit), !broken(unit)) |>
+    count(unit, sort = TRUE) |>
+    distinct(code = code(unit), .keep_all = TRUE)
+  map_chr(parts, \(x) {
+    if (!any(broken(x), na.rm = TRUE)) return(paste(x, collapse = "||"))
+    paste(if_else(broken(x), coalesce(whole$unit[match(code(x), whole$code)], x), x), collapse = "||")
+  }) |>
+    replace(is.na(affiliations), NA_character_)
+}
+
 # The unit names of "code=Name" strings joined with "||": the code is dropped
 # and each name kept once. NA if there are none.
 unit_names <- function(affiliations) {
@@ -59,6 +78,7 @@ has_open_pdf <- function(files) str_detect(coalesce(files, ""), "(?i)\\.pdf <Ope
 # handle is "11250/3155233" (several joined with "||"); url is NVA's landing page.
 nva_masters_table <- function(nva) {
   nva |>
+    mutate(creator_affiliations = repair_unit_names(creator_affiliations)) |>
     filter(teacher_ed) |>
     transmute(
       id = nva_id,

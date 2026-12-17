@@ -30,3 +30,20 @@ test_that("classify_nva() combines the signals: any hit is teacher education, th
   expect_equal(out$programme, c("MGLU 1-7", NA, NA, NA, "Lektor 8-13")) # r2: teacher education, programme unknown
   expect_equal(out$evidence, c("course+brage", "brage", NA, NA, "frontpage"))
 })
+
+test_that("a front page that names a two-year master outweighs the other signals", {
+  no_keys <- list(x = tibble::tibble(key = character(), year = integer(), programme = character()))
+  aliases <- tibble::tibble(institution_short = "x", code = "GLU", programme = "unknown")
+  brage <- tibble::tibble(handle = c("11250/1", "11250/2"), programme = c(NA, "MGLU 1-7"))
+  nva <- tibble::tibble(
+    nva_id = paste0("r", 1:3), institution_short = "x", year = 2024L,
+    course = c(NA, NA, "GLU"), handle = c("11250/1", "11250/2", NA),
+    file_names = NA_character_, tags = NA_character_, flow = c("1", "1", "2")
+  )
+  # r1: the Brage collection also holds two-year masters
+  frontpages <- tibble::tibble(nva_id = c("r1", "r3"), programme = c("other", "other"))
+  out <- classify_nva(nva, no_keys, aliases, brage, frontpages)
+  expect_equal(out$teacher_ed, c(FALSE, TRUE, FALSE))
+  expect_equal(out$programme, c(NA, "MGLU 1-7", NA))
+  expect_equal(out$evidence, c(NA, "brage", NA)) # r2 gets nothing from the exam it shares with r1
+})

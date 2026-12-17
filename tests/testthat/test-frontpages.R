@@ -54,6 +54,24 @@ test_that("lektor education counts on the first page, not where a later page onl
   )
 })
 
+test_that("LUPE is named in full", {
+  expect_equal(programme("Masteroppgave i lærerutdanning i praktiske og estetiske fag for trinn 1-13, kroppsøving og idrettsfag"), "LUPE")
+})
+
+test_that("a name listed for the institution gives its programme, \"other\" for a two-year master", {
+  listed <- tibble::tibble(name = c("skolerettet utdanningsvitenskap", "Masteroppgave i kroppsøving og idrettsfag"), programme = c("other", "LUPE"))
+  expect_equal(
+    programme(c(
+      "MASTEROPPGAVE Masterstudium i skolerettet utdanningsvitenskap",
+      "MASTEROPPGAVE M1GLU Masterstudium i skolerettet utdanningsvitenskap", # the five-year programme is named too
+      "Masteroppgave i kroppsøving og idrettsfag Institutt for lærerutdanning",
+      "Elevers lesing\fHun tok en master i skolerettet utdanningsvitenskap" # only a later page mentions it
+    ), listed = listed),
+    c("other", "MGLU 1-7", "LUPE", NA)
+  )
+  expect_equal(programme("Masteroppgave i kroppsøving og idrettsfag"), NA_character_) # not listed for other institutions
+})
+
 test_that("primary teacher education without a level is \"unknown\"", {
   expect_equal(programme("Masteroppgave i grunnskolelærerutdanningen"), "unknown")
 })
@@ -72,7 +90,7 @@ test_that("a subject or a department is not enough", {
 })
 
 test_that("front pages are read for theses without a known level and with an open PDF, in the listed units", {
-  units <- tibble::tibble(institution_short = c("a", "b"), unit = c(NA, "194.67.80"))
+  units <- tibble::tibble(institution_short = c("a", "b", "d"), unit = c(NA, "194.67.80", NA), from_year = c(NA, NA, "2024"))
   classified <- tibble::tribble(
     ~nva_id, ~institution_short, ~year, ~signal_course, ~files, ~creator_affiliations,
     "r1", "a", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # the whole institution is listed
@@ -82,10 +100,12 @@ test_that("front pages are read for theses without a known level and with an ope
     "r5", "b", 2023L, "unknown", "Oppgave.pdf <OpenFile>", "194.1.0.0=Andre||194.67.80.0=Lærerutdanning",
     "r6", "b", 2023L, NA, "Oppgave.pdf <OpenFile>", "194.67.8.0=En annen enhet",
     "r7", "c", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # the institution is not listed
-    "r8", "a", 2023L, NA, "Oppgave.pdf <OpenFile>", NA # has the code of another programme
+    "r8", "a", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # has the code of another programme
+    "r9", "d", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # this institution is read from 2024
+    "r10", "d", 2024L, NA, "Oppgave.pdf <OpenFile>", NA
   ) |>
     mutate(course_other = nva_id == "r8", abstract = NA_character_, signal_files = NA_character_, signal_tags = NA_character_, signal_brage = NA_character_)
-  expect_equal(frontpage_candidates(classified, units)$nva_id, c("r1", "r5"))
+  expect_equal(frontpage_candidates(classified, units)$nva_id, c("r1", "r5", "r10"))
 })
 
 test_that("a programme code without digits counts in capitals, as a word of its own", {

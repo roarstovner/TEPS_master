@@ -29,12 +29,15 @@ read_frontpage <- function(id, pages = 10) {
 # other signals or without a level from them (a shared course, or only the
 # exam), without the course code of another programme, with an open PDF, and
 # from a unit in units
-# (data-raw/nva_frontpage_units.csv: institution_short, unit; an empty unit is
-# the whole institution, "194.67.80" also covers the units below it).
+# (data-raw/nva_frontpage_units.csv: institution_short, unit, from_year; an
+# empty unit is the whole institution, "194.67.80" also covers the units below
+# it; an empty from_year is 2022).
 # classified comes from classify_nva() without front pages.
 frontpage_candidates <- function(classified, units) {
-  in_units <- map2_lgl(classified$institution_short, coalesce(classified$creator_affiliations, ""), \(i, affiliations) {
-    unit <- units$unit[units$institution_short == i]
+  units <- units |> mutate(from_year = coalesce(as.integer(from_year), 2022L))
+  affiliations <- coalesce(classified$creator_affiliations, "")
+  in_units <- pmap_lgl(list(classified$institution_short, classified$year, affiliations), \(i, year, affiliations) {
+    unit <- units$unit[units$institution_short == i & units$from_year <= year]
     any(is.na(unit)) || any(str_detect(paste0("||", affiliations), fixed(paste0("||", unit, "."))))
   })
   has_level <- \(x) x %in% programme_labels
@@ -66,23 +69,30 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 # The programme a front page names, or NA. text is the first pages, with a form
 # feed between them; year, keys (R/dbh_codes.R) and names (dbh_thesis_names())
 # are for the course codes and course names. teacher_ed is TRUE for a thesis
-# another signal has identified, where only the level is missing. In this order:
+# another signal has identified, where only the level is missing. listed is the
+# institution's rows in data-raw/nva_frontpage_names.csv (name, programme). In
+# this order:
 #   1. primary teacher education with a level ("Grunnskolelærerutdanning
 #      5.-10. trinn", "GLU 1-7", OsloMet's class codes "M1GLU21H", "M5GLU");
 #   2. a course or programme code of teacher education ("AVH5055", "MLREAL");
 #   3. on the first page: lektor education, also in English ("Natural Science
-#      with Teacher Education" at NTNU);
-#   4. on the first page: the name of a thesis course that only teacher
+#      with Teacher Education" at NTNU), or "lærerutdanning i praktiske og
+#      estetiske fag" (LUPE);
+#   4. on the first page: a name listed for the institution. It can be a
+#      two-year master ("skolerettet utdanningsvitenskap" at OsloMet), which
+#      gives "other": the thesis is then not five-year teacher education,
+#      whatever the other signals say;
+#   5. on the first page: the name of a thesis course that only teacher
 #      education has ("Masteroppgave i KRLE" at NTNU);
-#   5. on the first page: primary teacher education without a level ("unknown");
-#   6. a preface that says the author ends five years of teacher education, or
+#   6. on the first page: primary teacher education without a level ("unknown");
+#   7. a preface that says the author ends five years of teacher education, or
 #      belongs to the lektor programme.
 # If that gives "unknown", the preface or the subject can add the level.
-# Later pages often only talk about a programme, so 3, 4 and 5 are not read
+# Later pages often only talk about a programme, so 3 to 6 are not read
 # there. A subject that two-year masters use too ("Masteroppgave i
 # norskdidaktikk" at NTNU) or a department is not enough. "Master med integrert
 # praktisk-pedagogisk utdanning" is a two-year programme and counts as nothing.
-programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, teacher_ed = FALSE) {
+programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, teacher_ed = FALSE, listed = no_listed_names) {
   first_page <- str_squish(str_extract(text, "^[^\\f]*"))
   two_pages <- str_extract(text, "^[^\\f]*(\\f[^\\f]*)?")
   one_line <- str_squish(str_replace_all(two_pages, "\\f", " "))
@@ -103,15 +113,17 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     "Lektor 8-13" = paste0(
       "(?i)lektor ?(program|utdann?ing|degree)|for lektorstudent|(integrated|advanced) teacher (education|training|programme?)",
       "|lecturer education|lector program|with teacher education"
-    )
+    ),
+    "LUPE" = "(?i)l(æ|ae)r[ea]?r?utdann?ing i praktiske og estetiske fag"
   ))
+  from_list <- programme_from_listed_name(first_page, listed)
   from_name <- programme_from_thesis_name(first_page, year, names)
   without_level <- programme_from_keywords(first_page, c(
     "unknown" = "(?i)(?<!(institutt|avdeling|fakultet|seksjon) for )grunnsk[ou]lel(æ|ae)r[ea]rutdanning|(?<![A-Za-z])M?A?GLU(?![A-Za-z])"
   ))
 
   preface <- programme_from_preface(text)
-  first_pages <- coalesce(with_level, from_code, lektor, from_name, without_level)
+  first_pages <- coalesce(with_level, from_code, lektor, from_list, from_name, without_level)
   programme <- coalesce(first_pages, preface)
 
   # The level, if it is still missing. "Masteroppgave i norskdidaktikk 1.-7.
@@ -125,6 +137,17 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     coalesce(preface)
   needs_level <- programme %in% unknown_programme | is.na(first_pages) & (!is.na(preface) | teacher_ed)
   if_else(needs_level & level %in% c("MGLU 1-7", "MGLU 5-10"), level, programme)
+}
+
+# The programme of the first listed name that stands in the text, in small or
+# capital letters. listed: tibble(name, programme).
+no_listed_names <- tibble::tibble(name = character(), programme = character())
+
+programme_from_listed_name <- function(text, listed) {
+  hits <- map2(listed$name, listed$programme, \(name, programme) {
+    if_else(str_detect(str_to_lower(text), fixed(str_to_lower(name))), programme, NA_character_)
+  })
+  reduce(hits, coalesce, .init = rep(NA_character_, length(text)))
 }
 
 # "1-7", "1.-7.", "1. – 7."

@@ -80,3 +80,16 @@ test_that("a thesis under embargo has no PDF to read", {
   )
   expect_equal(nva_masters_table(nva)$has_pdf, c(FALSE, TRUE))
 })
+
+test_that("a unit name with broken characters gets the whole name of the same unit", {
+  expect_equal(
+    repair_unit_names(c(
+      "1.2=Institutt for lærerutdanning", "1.2=Institutt for l\u00c3\u00a6rerutdanning",
+      "1.2=Institutt for l\uFFFDrerutdanning||3.4=Historie", "5.6=H\uFFFDgskolen", NA
+    )),
+    c(
+      "1.2=Institutt for lærerutdanning", "1.2=Institutt for lærerutdanning",
+      "1.2=Institutt for lærerutdanning||3.4=Historie", "5.6=H\uFFFDgskolen", NA # no whole name to take
+    )
+  )
+})
