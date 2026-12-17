@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Graduation cap: chalk-white cap on the board green, gold tassel -->
+  <rect width="32" height="32" rx="6" fill="#29473f"/>
+  <path d="M8 15.5 L16 19.5 L24 15.5 V21 C24 24.5 8 24.5 8 21 Z" fill="#bfcdc6"/>
+  <path d="M16 6 L30 13 L16 20 L2 13 Z" fill="#f1f1e8"/>
+  <path d="M27 13.5 V22" stroke="#f0d77e" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="27" cy="24" r="2.2" fill="#f0d77e"/>
+</svg>
