@@ -96,7 +96,9 @@ made-up records, so they double as examples of what each rule does.
   `"unknown"` (teacher education, but the programme is not known), or
   `NA` (no evidence).
 - **other**: the DBH lookup's answer for a code it knows that belongs to
-  another programme. Such a code counts against the exam signal.
+  another programme. Such a code counts against the exam signal. A front page
+  that names a two-year master also gives `"other"`, and the thesis is then not
+  teacher education whatever the other signals say.
 - **front page**: the first ten pages of the thesis PDF, read as text. Most
   rules only look at the first one or two; the rest is for the preface.
 - **level**: MGLU 1-7 or 5-10.
@@ -128,17 +130,23 @@ made-up records, so they double as examples of what each rule does.
   `data-raw/brage_programmes.R`.
 - Where front pages are read: `data-raw/nva_frontpage_units.csv`, then
   `data-raw/nva_frontpages.R`. What counts on a front page:
-  `programme_from_frontpage()` in `R/frontpages.R`.
+  `programme_from_frontpage()` in `R/frontpages.R`. A name on the front page
+  that means a programme at one institution only (a two-year master, or NIH's
+  name for LUPE): `data-raw/nva_frontpage_names.csv`.
 
 ## Inputs
 
 - `data-raw/nva_institutions.csv`: institutions with display name,
   Cristin organisation, NVA publisher ids and DBH institution codes.
-- `data-raw/nva_course_aliases.csv`: course codes that are not DBH codes.
+- `data-raw/nva_course_aliases.csv`: course codes that are not DBH codes, and
+  codes where DBH is wrong (UiS `MGLINT`, under MGLU 5-10 in DBH, is `"other"`).
 - `data-raw/nva_shared_courses.csv`: thesis courses that MGLU 1-7 and 5-10
   share, with the years. They give teacher education, level unknown.
 - `data-raw/nva_frontpage_units.csv`: the institutions and units whose
-  front pages are read (no unit = the whole institution).
+  front pages are read (no unit = the whole institution), from `from_year`
+  (empty = 2022).
+- `data-raw/nva_frontpage_names.csv`: names on the front page and the programme
+  they mean at one institution; `"other"` for a two-year master.
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
   They are used only to tell which handle belongs to which programme.
 - `data-raw/brage_collections.csv`: the Brage collections and their
@@ -182,6 +190,8 @@ made-up records, so they double as examples of what each rule does.
 - **UiA:** the lektor collection `11250/2990558` also holds lektor
   students' bachelor theses. Use the table only for `DegreeMaster` records,
   as the pipeline does.
-- **UiT:** `10037/8170` also holds the two-year master's in subject
-  didactics. In the export 200 records lack year (the date is in
+- **UiT:** from 2022 `10037/8170` (5-10) holds MGLU theses of both levels,
+  since the 1-7 collection is no longer used, so the programme is NA from 2022.
+  It also holds a thesis of the two-year master's in subject didactics. In the
+  export 200 records lack year (the date is in
   `dc.date.issued[en]`) and many lack authors.

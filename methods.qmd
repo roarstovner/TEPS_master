@@ -76,7 +76,7 @@ institution that published them, otherwise to the first one in
   "SPD5001/SPD5002"; all level unknown). Some thesis courses are shared by
   MGLU 1-7 and 5-10, but DBH has them under only one of them. They are listed
   with their years in `data-raw/nva_shared_courses.csv` (NTNU, UiS, OsloMet,
-  USN) and give level unknown.
+  USN, UiT) and give level unknown.
 - **File names (`files`).** Words in the names of the files are looked
   up as codes in the same way (a leading code such as `UTLED4090` in
   `UTLED4090-25V` also counts). Otherwise keywords: "MGLU 1-7" or
@@ -89,12 +89,15 @@ institution that published them, otherwise to the first one in
   98 % of the exported theses (3 333 of 3 394) are found in NVA by their handle (an NVA
   record can have several), so the Brage collection gives the programme
   (`data/brage_programmes.csv`). A Brage collection
-  without level means teacher education, level unknown. Handles are joined
+  without level means teacher education, level unknown. So do two collections
+  that mix the levels: OsloMet's for 2024, and UiT's 5-10 collection from 2022,
+  when UiT stopped using its 1-7 collection. Handles are joined
   without matching missing values.
 - **Front page (`frontpage`).** For theses none of the other signals finds, or
   finds without a level, the first ten pages of the PDF are read, at the
   institutions and units listed in `data-raw/nva_frontpage_units.csv` (now MF,
-  NLA, NTNU, UiO and UiS). In this order:
+  NLA, NTNU, UiO, UiS, Volda, Nord, INN and UiT, OsloMet from 2024 and NIH from
+  2026). In this order:
     1. primary teacher education with a level, on the first two pages
        ("Grunnskolelærerutdanning 5.-10. trinn", "GLU 1-7");
     2. a code of teacher education, on the first two pages ("AVH5055",
@@ -146,8 +149,8 @@ as level unknown. `programme` is `NA` for teacher education where the level
 is unknown. `evidence` lists the signals that hit, joined with "+".
 
 Codes come before the Brage collection because a collection can mix
-levels: UiT's `10037/8170` holds 1-7 theses with the code `LER-3908`
-(33 theses in 2022–26 where the keyword and the collection disagree).
+levels: from 2022 UiT's 5-10 collection `10037/8170` also holds the 1-7 theses,
+and it now gives level unknown.
 
 **Group theses.** The student-thesis integration creates one NVA record
 per student. Records with the same institution, year and normalised
@@ -180,13 +183,14 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-8 874 theses with 10 316 authors, against 13 621 graduates (coverage
-0.75 in 2022, 0.73 in 2023, 0.75 in 2024, 0.73 in 2025 and 0.84 in 2026). In 2026 coverage is 0.85–1.1 at 10 of the 13
-institutions with theses. Without using the Brage signal, the
-pipeline finds 1 454 of the 3 333 Brage theses of 2022–24 that are in NVA
-(44 %), 1 382 of them with the same level (41 %). The share is 99 % at
-HVL but 0 % at HiOF, INN and Nord, which have no codes before 2025; the
-Brage exports are still needed for 2022–24 there.
+9 001 theses with 10 463 authors, against 13 621 graduates (coverage
+0.76 in 2022, 0.74 in 2023, 0.74 in 2024, 0.76 in 2025 and 0.85 in 2026). In
+2026 coverage is 0.85–1.1 at 10 of the 14 institutions with theses. Without
+using the Brage signal, the pipeline finds 1 563 of the 3 333 Brage theses of
+2022–24 that are in NVA (47 %), 1 523 of them with the same level or in a
+collection without one (46 %). The share is 99–100 % at HVL, Volda and UiT, but
+0 % at HiOF and Nord and 27 % at INN, which have no codes before 2025; the Brage
+exports are still needed for 2022–24 there.
 
 ## Derived data for the theses browser
 
@@ -530,6 +534,60 @@ The dataset goes from 7 069 to 8 874 theses: 1 846 new and 41 removed. Other
 institutions and years keep the same theses. Whether to read front pages at
 more institutions is not decided.
 
+### 2026-12-17 — Front pages at OsloMet, Volda, Nord, INN and NIH
+
+A sample of front pages read on 2026-12-15 showed that they would give the level
+for most theses at OsloMet (22 of 30) and Volda (19 of 20), and find lektor and
+MGLU theses that no other signal finds at Nord and INN (9 of 40 and 6 of 40).
+Roar decided to read them: at OsloMet in the department of primary and subject
+teacher education from 2024 (in 2022–23 none of 30 front pages read there named
+teacher education), at Volda, at Nord and INN in the teacher-education faculties,
+and at NIH from 2026. Front pages were not read at UiB, USN and NMBU, where a
+sample of 100 found almost nothing.
+
+At NIH the first LUPE theses (2026) call themselves "Masteroppgave i kroppsøving
+og idrettsfag": 20 of 23 front pages have this name and one names LUPE. NIH had no
+two-year master with this name before 2026, so Roar decided that at NIH it means
+LUPE. Such names, listed per institution, are in
+`data-raw/nva_frontpage_names.csv`; the same file lists the names of two-year
+masters (see the next entry).
+
+162 theses are added (INN 91, mostly lektor; Nord 49, mostly lektor; NIH 21;
+Volda 1). 61 theses at Volda and 428 at OsloMet get a level, and the level is
+unknown for 921 theses instead of 1 454. About 70 of the new theses, the 12
+removed and 32 with a new level were read by hand. This found the two-year
+masters of the next entry; the others were right.
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| INN | 2022 | 74 | 83 | 0.91 | 1.01 |
+| INN | 2023 | 116 | 133 | 0.86 | 0.99 |
+| INN | 2024 | 124 | 135 | 0.92 | 1.00 |
+| INN | 2025 | 72 | 126 | 0.54 | 0.98 |
+| Nord | 2022 | 60 | 79 | 0.61 | 0.77 |
+| Nord | 2023 | 102 | 121 | 0.72 | 0.82 |
+| Nord | 2024 | 53 | 62 | 0.40 | 0.45 |
+| NIH | 2026 | 0 | 21 | 0 | 0.71 |
+| Volda | 2026 | 19 | 20 | 0.39 | 0.41 |
+
+The 44 OsloMet theses removed in the same run are counted in the next entry.
+
+### 2026-12-17 — UiS course `MGLINT` is not teacher education
+
+`MGLINT` is UiS's thesis course in mathematics education for international
+students. DBH has it under MGLU 5-10, but the students are not in the five-year
+programme. Roar decided to leave it out: it is listed in
+`data-raw/nva_course_aliases.csv` as another programme. 7 theses are removed (UiS
+2025 130 → 125, coverage 0.89 → 0.86; 2026 120 → 118, 1.02 → 1.01).
+
+### 2026-12-17 — Broken unit names repaired
+
+Some unit names have broken characters in NVA ("Fakultet for lï¿½rerutdanning"),
+which split one unit in two in `department` and in the browser. Such a name is now
+replaced by the most common whole name of the unit with the same code
+(`repair_unit_names()` in `R/output.R`). This changes `department` for 50 theses
+(Nord 2024 46, UiS 2026 4) and nothing else.
+
 ### 2026-12-17 — Two-year masters at OsloMet, INN and MF are removed
 
 OsloMet's Brage collection for 2024 also holds two-year masters, and its coverage
@@ -557,13 +615,54 @@ Brage. The rule changes only these five theses.
 | INN | 2023 | 133 | 132 | 0.99 | 0.98 |
 | MF | 2022 | 13 | 12 | 0.65 | 0.60 |
 
-## Known limitations (as of 2026-12-17)
+### 2026-12-18 — UiT: MGLU 1-7 and 5-10 share thesis courses and a Brage collection
 
-- **The MGLU level is unknown for 908 theses.** Most are at NTNU (451), OsloMet
-  (304) and USN (109), where MGLU 1-7 and 5-10 share a thesis course, or at
-  OsloMet in 2024 a Brage collection. For the rest at NTNU, UiS and OsloMet the
-  level comes from the front page (at OsloMet often a class code such as
-  "M1GLU21H").
+The level check (`nva_level_check()`) listed UiT 2022–23: 14 and 20 authors of
+1-7 theses against 36 and 34 graduates, and 107 and 100 authors of 5-10 theses
+against 71 and 72. Until 2025 UiT's MGLU 1-7 has its own thesis courses only in
+physical education, arts and crafts and begynneropplæring (`LER-3906` to
+`LER-3908`). 1-7 students who write in Norwegian, English, mathematics, social
+studies or science use the 5-10 courses: `LER-3901` to `LER-3905` in Tromsø,
+`LER-3911` and `LER-3913` in Alta. DBH lists these only under 5-10. Of 42 front
+pages from these courses read by hand, 16 give a level, and 4 of those say 1-7.
+From 2022 UiT has also put all MGLU theses in its 5-10 Brage collection
+(`10037/8170`): the 1-7 collection has 3 theses in 2022–24.
+
+Roar decided to treat these courses as shared from 2022
+(`data-raw/nva_shared_courses.csv`), and the 5-10 collection now gives level
+unknown from 2022 (`data-raw/brage_programmes.R`). To find the level, front pages
+are read in UiT's Institutt for lærerutdanning og pedagogikk. Of 420 read, 22 say
+1-7, 66 say 5-10, 185 name teacher education without a level and 147 do not name
+it.
+
+168 theses lose their level and 10 change from 5-10 to 1-7. 31 theses from 2025
+are added. They came into NVA with the Brage migration without a course code, and
+their front pages name the thesis course or the programme, apart from 2 without
+text that come from their exam. The 29 front pages were read by hand, and all
+are MGLU. The level is now unknown for 1 092 theses, up from 908.
+
+| UiT | 1-7 before | after | 5-10 before | after | Level unknown after | Coverage before | after |
+|---|---|---|---|---|---|---|---|
+| 2022 | 10 | 14 | 70 | 20 | 46 | 1.04 | 1.04 |
+| 2023 | 13 | 13 | 69 | 13 | 56 | 1.06 | 1.06 |
+| 2024 | 13 | 18 | 46 | 10 | 31 | 0.94 | 0.94 |
+| 2025 | 12 | 15 | 14 | 24 | 18 | 0.46 | 0.73 |
+| 2026 | 19 | 20 | 44 | 10 | 33 | 1.02 | 1.02 |
+
+The level check now flags UiT 2024 and 2026 the other way: among the theses with a
+known level, 1-7 has more than its share of the graduates. This is expected. The
+1-7 theses in its own courses keep their level, and the unknown level falls on the
+shared courses, which mostly hold 5-10 theses. It does not mean that a known level
+is wrong.
+
+## Known limitations (as of 2026-12-18)
+
+- **The MGLU level is unknown for 1 092 theses.** Most are at NTNU (451),
+  OsloMet (304), UiT (184) and USN (109), where MGLU 1-7 and 5-10 share a thesis
+  course, or at OsloMet in 2024 and UiT from 2022 a Brage collection. For the rest
+  at NTNU, UiS, OsloMet and UiT the level comes from the front page (at OsloMet
+  often a class code such as "M1GLU21H"). Since 1-7 at UiT also has courses of
+  its own, the theses with a known level there lean towards 1-7.
 - **OsloMet 2024 may still hold a few two-year masters.** Coverage is 1.03. 82
   theses without a front page to read are identified by Brage and their exam. The
   exams they belong to have no front page that names a two-year master.
@@ -592,7 +691,8 @@ Brage. The rule changes only these five theses.
   `AVH5055` (45 ECTS, in DBH only under `LAP`), so a thesis that carries
   it is identified. In 2022–24 none of MF's master's theses in NVA has a
   course code, and MF has no Brage export, but the front page names the lektor
-  programme or `AVH5055` on 36 of them, against 55 graduates. In 2025, 2
+  programme or `AVH5055` on 35 of them, against 55 graduates (one more names
+  MF's two-year "Erfaringsbasert master" and is left out). In 2025, 2
   theses carry the code and 8 more have it on the front page (19 graduates);
   in 2026, 7 carry it (16 graduates) and no front page adds any. The other
   codes are thesis courses of MF's two-year masters. The rest of the lektor
@@ -604,8 +704,10 @@ Brage. The rule changes only these five theses.
   NIH's two-year masters, so they are rightly not teacher education. 32 of
   NIH's 125 records from 2026 have no course code. All were registered by
   the same NVA user, and nearly all are about physical education or
-  outdoor education in school. They may be the LUPE theses, but nothing in
-  the records says so, and they are not identified.
+  outdoor education in school. Their front pages call 20 of them
+  "Masteroppgave i kroppsøving og idrettsfag" and one names LUPE, so 21 theses
+  with 30 authors are identified by the front page (2026-12-17). The other 11
+  are not identified.
 - **NLA.** NLA has no Brage export. 39 theses (45 authors) from its
   teacher-education unit ("Avdeling for lærerutdanning") are in NVA without
   any code or programme name, 19 in 2022 and 20 in 2024; they are identified
@@ -636,14 +738,17 @@ Brage. The rule changes only these five theses.
       still (23–55 % of A–C).
     - *In NVA, but not identified: the lektor programmes at Nord, INN and USN
       before 2025.* The Brage exports
-      from these three hold only MGLU collections: 1 lektor thesis is
-      identified in 2022–24 against 189 graduates (Nord 90, INN 41, USN 58).
-      How many of them are in NVA is not known.
+      from these three hold only MGLU collections. From front pages 42 lektor
+      theses are identified at Nord and 36 at INN in 2022–24 (90 and 41
+      graduates), but only 1 at USN (58), where front pages are not read. How
+      many of the rest are in NVA is not known.
     - *Mostly not in NVA: MGLU at Nord, 2022–24.* The share of titles about
       school among the records without a code is no higher than among other
       master's theses there, so few MGLU theses can be hidden among them.
     - *Open: OsloMet, 2022–23.* 235 graduates are missing, and the
       teacher-education department has 116 authors on records without a code.
       Some may be MGLU theses, but at least half are not in NVA.
-- **Mixed UiT collection.** UiT's Brage collection `10037/8170` mixes
-  five-year MGLU with the two-year master's in subject didactics.
+- **Mixed UiT collection.** From 2022 UiT's Brage collection `10037/8170` holds
+  MGLU theses of both levels, so it gives level unknown. It also holds one thesis
+  (2024) with the code of the two-year master in subject didactics (`LER-3912`),
+  which the collection makes teacher education.

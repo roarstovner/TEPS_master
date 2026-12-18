@@ -84,6 +84,18 @@ test_that("a listed two-year master on the first page outweighs a code and the s
   )
 })
 
+test_that("a shared thesis course gives \"unknown\", and the page can give the level", {
+  uit_keys <- tibble::tibble(key = "LER-3911", year = 2024L, programme = "unknown") # UiT: used by 1-7 and 5-10
+  expect_equal(
+    programme_from_frontpage(c(
+      "Masteroppgave i norskdidaktikk, LER-3911, mai 2024",
+      "Masteroppgave i grunnskolelærerutdanningen 1-7, LER-3911-1, mai 2024",
+      "Masteroppgave i norskdidaktikk 5. – 10. trinn mai 2024 Ler-3911"
+    ), rep(2024L, 3), uit_keys, no_thesis_names),
+    c("unknown", "MGLU 1-7", "MGLU 5-10")
+  )
+})
+
 test_that("primary teacher education without a level is \"unknown\"", {
   expect_equal(programme("Masteroppgave i grunnskolelærerutdanningen"), "unknown")
 })

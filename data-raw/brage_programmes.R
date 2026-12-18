@@ -64,7 +64,9 @@ exports <- lapply(files, function(file) {
 # HVL and Volda have the level in the local code (HVL: MGB = 1-7, MGU = 5-10;
 # HVL records with other codes are not teacher education and are dropped).
 # OsloMet's 2024 collection mixes 1-7 and 5-10 with nothing to tell them
-# apart, so its programme stays NA. UiA's lektor collection also holds lektor
+# apart, so its programme stays NA. So does UiT's 5-10 collection from 2022: the
+# 1-7 collection is no longer used (3 theses in 2022-24), and 1-7 theses go into
+# the 5-10 one (chainlink #75). UiA's lektor collection also holds lektor
 # students' bachelor theses; use the table only for DegreeMaster records.
 brage <- exports |>
   inner_join(collections, by = "collection", relationship = "many-to-one") |>
@@ -75,6 +77,7 @@ brage <- exports |>
     institution == "hvl" & str_detect(localcode, regex("^mgu", ignore_case = TRUE)) ~ "MGLU 5-10",
     institution == "hivolda" & str_detect(localcode, "5-10") ~ "MGLU 5-10",
     institution == "hivolda" & str_detect(localcode, "1-7") ~ "MGLU 1-7",
+    institution == "uit" & collection == "10037/8170" & year >= 2022 ~ NA_character_,
     .default = programme
   )) |>
   filter(institution != "hvl" | str_detect(localcode, regex("^mg[bu]", ignore_case = TRUE))) |>
