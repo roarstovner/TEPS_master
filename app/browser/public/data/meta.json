@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-09-9a3a325",
-  "built": "2026-12-15T19:51:23+0100",
-  "n_theses": 8874,
+  "version": "2026-12-09-75d78b1",
+  "built": "2026-12-18T08:40:13+0100",
+  "n_theses": 9001,
   "years": [2022, 2026],
   "last_year_incomplete": true,
   "institutions": [
@@ -29,6 +29,11 @@
       "code": "mf",
       "label": "MF",
       "name": "MF vitenskapelig høyskole"
+    },
+    {
+      "code": "nih",
+      "label": "NIH",
+      "name": "Norges idrettshøgskole"
     },
     {
       "code": "nla",
@@ -130,6 +135,6 @@
       "label": "Forside"
     }
   ],
-  "citation": "Stovner, R. (2026). Masteroppgaver fra lærerutdanningene i NVA, 2022–2026 [datasett]. Versjon 2026-12-09-9a3a325.",
+  "citation": "Stovner, R. (2026). Masteroppgaver fra lærerutdanningene i NVA, 2022–2026 [datasett]. Versjon 2026-12-09-75d78b1.",
   "repo": "https://github.com/roarstovner/TEPS_master"
 }
