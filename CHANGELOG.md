@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Garbled department names: Nord 2024 (46) and UiS 2026 (4) (#70)
+- OsloMet 2024: two-year masters counted as MGLU (up to 74 of 339) (#73)
+- Read front pages at OsloMet, Volda, Nord and INN? (needs user decision) (#74)
+- Level check lists UiT 2022-23, INN 2025 and HVL 2026 (#75)
 - ikon til nettleserfanevelgeren (#76)
 - Utsatt: PDF-forsider som signal (utenfor scope 2026-12-09) (#23)
 - MGLU level is wrong for shared thesis courses at NTNU and UiS (needs user decision) (#72)
