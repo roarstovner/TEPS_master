@@ -47,3 +47,20 @@ test_that("a front page that names a two-year master outweighs the other signals
   expect_equal(out$programme, c(NA, "MGLU 1-7", NA))
   expect_equal(out$evidence, c(NA, "brage", NA)) # r2 gets nothing from the exam it shares with r1
 })
+
+test_that("an exam where the front pages name only two-year masters outweighs the Brage collection", {
+  no_keys <- list(x = tibble::tibble(key = character(), year = integer(), programme = character()))
+  aliases <- tibble::tibble(institution_short = "x", code = "GLU", programme = "unknown")
+  brage <- tibble::tibble(handle = "11250/1", programme = NA_character_)
+  # Exam 1: five front pages name a two-year master, r6 is only in the Brage
+  # collection. Exam 2: the same, but r13 has a code of teacher education.
+  # Exam 3: only four such front pages.
+  nva <- tibble::tibble(
+    nva_id = paste0("r", 1:18), institution_short = "x", year = 2024L,
+    course = if_else(nva_id == "r13", "GLU", NA), handle = if_else(nva_id %in% c("r6", "r12", "r18"), "11250/1", NA),
+    file_names = NA_character_, tags = NA_character_, flow = rep(c("1", "2", "3"), c(6, 7, 5))
+  )
+  frontpages <- tibble::tibble(nva_id = paste0("r", c(1:5, 7:11, 14:17)), programme = "other")
+  out <- classify_nva(nva, no_keys, aliases, brage, frontpages)
+  expect_equal(out$nva_id[out$teacher_ed], c("r12", "r13", "r18"))
+})

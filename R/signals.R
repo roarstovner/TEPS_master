@@ -163,3 +163,14 @@ signal_exam <- function(nva, direct, other, not_named = FALSE) {
   )]
   if_else(other, NA_character_, programme)
 }
+
+# Was the thesis handed in in an exam of two-year masters? TRUE if at least five
+# front pages in the exam name a two-year master (frontpage_other) and no record
+# in it has a code, file name, tag or front page of teacher education
+# (five_year). Brage does not count against it: OsloMet's collection for 2024
+# holds two-year masters too, and some of them have no PDF to read.
+two_year_exam <- function(nva, frontpage_other, five_year) {
+  exam <- if_else(is.na(nva$flow), NA_character_, paste(nva$institution_short, nva$flow))
+  named <- table(exam[frontpage_other])
+  exam %in% setdiff(names(named)[named >= 5], exam[five_year])
+}

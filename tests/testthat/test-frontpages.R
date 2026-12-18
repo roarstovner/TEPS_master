@@ -72,6 +72,18 @@ test_that("a name listed for the institution gives its programme, \"other\" for 
   expect_equal(programme("Masteroppgave i kroppsøving og idrettsfag"), NA_character_) # not listed for other institutions
 })
 
+test_that("a listed two-year master on the first page outweighs a code and the second page", {
+  listed <- tibble::tibble(name = c("Master i tilpasset opplæring", "Erfaringsbasert master"), programme = "other")
+  expect_equal(
+    programme(c(
+      "Masteroppgave Master i tilpasset opplæring\fForord Våren 2020 var jeg ferdig utdannet grunnskolelærer for 1.-7.trinn", # INN: a teacher who went on to the two-year master
+      "AVH5055: Masteroppgave Erfaringsbasert master i kirkelig undervisning", # MF
+      "AVH5055: Masteroppgave"
+    ), listed = listed),
+    c("other", "other", "Lektor 8-13")
+  )
+})
+
 test_that("primary teacher education without a level is \"unknown\"", {
   expect_equal(programme("Masteroppgave i grunnskolelærerutdanningen"), "unknown")
 })

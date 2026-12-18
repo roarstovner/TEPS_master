@@ -113,7 +113,13 @@ institution that published them, otherwise to the first one in
   If this gives level unknown, the preface or the subject ("norskdidaktikk
   1.-7. trinn") can add the level. A subject or a department alone is not
   enough, because two-year masters use the same names, and "Master med
-  integrert praktisk-pedagogisk utdanning" is a two-year programme. The rule is
+  integrert praktisk-pedagogisk utdanning" is a two-year programme.
+
+  A front page can also name a two-year master. The names are listed per
+  institution in `data-raw/nva_frontpage_names.csv` ("skolerettet
+  utdanningsvitenskap" at OsloMet). If such a name stands on the first page, the
+  thesis is not teacher education whatever the other signals say, unless the
+  same page names primary teacher education with a level. The rule is
   `programme_from_frontpage()` in `R/frontpages.R`; `data-raw/nva_frontpages.R`
   reads the pages and writes `data/nva_frontpages.csv` (NVA id and programme;
   no programme means that the pages were read and teacher education is not
@@ -127,7 +133,10 @@ institution that published them, otherwise to the first one in
   least 90 % of the records we know something about are teacher education: the
   others have the course code of another programme, or a front page that was
   read without finding teacher education. A record whose own course code is
-  another programme never gets an answer.
+  another programme never gets an answer. An exam can also remove theses: if at
+  least five front pages in it name a two-year master, and no record in it has a
+  code, file name, keyword or front page of teacher education, none of its
+  records is teacher education, even if it is in a Brage collection.
 
 A thesis is teacher education if any signal hits. Its `programme` is the
 first concrete level in the order course, files, keywords, Brage, front
@@ -521,18 +530,43 @@ The dataset goes from 7 069 to 8 874 theses: 1 846 new and 41 removed. Other
 institutions and years keep the same theses. Whether to read front pages at
 more institutions is not decided.
 
-## Known limitations (as of 2026-12-15)
+### 2026-12-17 — Two-year masters at OsloMet, INN and MF are removed
 
-- **The MGLU level is unknown for 1 454 theses.** Most are at OsloMet (789),
-  NTNU (451) and USN (109), where MGLU 1-7 and 5-10 share a thesis course, or at
-  OsloMet in 2024 a Brage collection. For the rest at NTNU and UiS the level
-  comes from the front page. At OsloMet the front page often has it too (a class
-  code such as "M1GLU21H"), but front pages are not read there yet.
-- **OsloMet 2024 has too many theses** (coverage 1.23). The Brage collection
-  also holds two-year masters ("skolerettet utdanningsvitenskap", "digital
-  læringsdesign"). In a sample of 16 front pages the 11 from the largest exam
-  were MGLU and the 5 from smaller exams were two-year masters. Up to 74 of the
-  339 theses may be wrong.
+OsloMet's Brage collection for 2024 also holds two-year masters, and its coverage
+was 1.23. Roar decided that a front page that names a two-year master removes the
+thesis. Two-year theses will be added to the dataset later; how is open.
+
+With the names "skolerettet utdanningsvitenskap" and "digital læringsdesign" 44
+theses at OsloMet were removed. The front pages without an answer were then read
+by hand, and 8 of 9 named a two-year master in another form: in Nynorsk, in
+English, or with letters lost in the PDF text. These forms are now listed. Two
+theses elsewhere were wrong in the same way. At INN the preface of a "Master i
+tilpasset opplæring" tells of an earlier teacher education for years 1-7, and at
+MF an "Erfaringsbasert master" has the lektor code `AVH5055`. A listed name on the
+first page therefore now comes before codes and the second page.
+
+Five theses at OsloMet had no text to read and were identified by Brage alone.
+They were handed in in three exams where 10, 13 and 21 front pages name a two-year
+master and none names teacher education. Roar decided that such an exam counts as
+two-year. At least five front pages must say so, so that one page cannot outweigh
+Brage. The rule changes only these five theses.
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| OsloMet | 2024 | 337 | 280 | 1.23 | 1.03 |
+| INN | 2023 | 133 | 132 | 0.99 | 0.98 |
+| MF | 2022 | 13 | 12 | 0.65 | 0.60 |
+
+## Known limitations (as of 2026-12-17)
+
+- **The MGLU level is unknown for 908 theses.** Most are at NTNU (451), OsloMet
+  (304) and USN (109), where MGLU 1-7 and 5-10 share a thesis course, or at
+  OsloMet in 2024 a Brage collection. For the rest at NTNU, UiS and OsloMet the
+  level comes from the front page (at OsloMet often a class code such as
+  "M1GLU21H").
+- **OsloMet 2024 may still hold a few two-year masters.** Coverage is 1.03. 82
+  theses without a front page to read are identified by Brage and their exam. The
+  exams they belong to have no front page that names a two-year master.
 - **NTNU, UiO, UiB and UiS, 2022–24.** There are no Brage exports and no codes in
   NVA. Identified authors / graduates: NTNU 1 030 / 1 492, UiO 486 / 592, UiS
   411 / 484, UiB 1 / 303. The first three rest on front pages. At NTNU many

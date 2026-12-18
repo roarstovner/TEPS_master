@@ -33,7 +33,8 @@ nva_prepare <- function(nva, institutions) {
 # signal), programme (one programme label; NA = teacher education, programme
 # unknown) and evidence (the signals that hit, joined with "+"). nva comes from
 # nva_prepare(). A front page that names a two-year master ("other") outweighs
-# every other signal: the thesis is not teacher education.
+# every other signal: the thesis is not teacher education. So does an exam where
+# the front pages name only two-year masters, see two_year_exam().
 classify_nva <- function(nva, keys, aliases, brage, frontpages) {
   course <- signal_course(nva, keys, aliases)
   course_other <- course %in% other_programme # a known code of another programme
@@ -43,12 +44,14 @@ classify_nva <- function(nva, keys, aliases, brage, frontpages) {
   nva$signal_files <- signal_files(nva, keys)
   nva$signal_tags <- signal_tags(nva, keys)
   frontpage <- signal_frontpage(nva, frontpages)
-  frontpage_other <- frontpage %in% other_programme # names a two-year master
   nva$signal_frontpage <- na_if(frontpage, other_programme)
+  frontpage_other <- frontpage %in% other_programme # names a two-year master
+  five_year <- !is.na(coalesce(nva$signal_course, nva$signal_files, nva$signal_tags, nva$signal_frontpage))
+  two_year <- frontpage_other | two_year_exam(nva, frontpage_other, five_year)
   direct <- coalesce(nva$signal_course, nva$signal_brage, nva$signal_files, nva$signal_tags, nva$signal_frontpage)
-  direct[frontpage_other] <- NA
+  direct[two_year] <- NA
   not_named <- nva$nva_id %in% frontpages$nva_id[is.na(frontpages$programme)] # front page read, no teacher education
-  nva$signal_exam <- signal_exam(nva, direct, course_other | frontpage_other, not_named)
+  nva$signal_exam <- signal_exam(nva, direct, course_other | two_year, not_named)
 
   # The order is the priority of the signals for the programme. A code in the
   # record beats the Brage collection, which can mix levels (UiT's 10037/8170
@@ -56,7 +59,7 @@ classify_nva <- function(nva, keys, aliases, brage, frontpages) {
   signals <- nva[c("signal_course", "signal_files", "signal_tags", "signal_brage", "signal_frontpage", "signal_exam")]
   names(signals) <- sub("signal_", "", names(signals))
   one_programme <- function(x) if_else(x %in% programme_labels, x, NA_character_) # not "A|B" or "unknown"
-  signals[frontpage_other, ] <- NA
+  signals[two_year, ] <- NA
   nva$programme <- reduce(map(signals, one_programme), coalesce)
   hit <- map(signals, \(x) !is.na(x))
   nva$teacher_ed <- reduce(hit, `|`)

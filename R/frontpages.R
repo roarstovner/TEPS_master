@@ -81,7 +81,9 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 #   4. on the first page: a name listed for the institution. It can be a
 #      two-year master ("skolerettet utdanningsvitenskap" at OsloMet), which
 #      gives "other": the thesis is then not five-year teacher education,
-#      whatever the other signals say;
+#      whatever the other signals say. Such a name comes before all of the
+#      above, unless the first page itself has the level (1): the preface of a
+#      two-year master may tell of an earlier teacher education;
 #   5. on the first page: the name of a thesis course that only teacher
 #      education has ("Masteroppgave i KRLE" at NTNU);
 #   6. on the first page: primary teacher education without a level ("unknown");
@@ -99,10 +101,11 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
 
   glu <- "(g?runnsk[ou]le(l(æ|ae)r[ea]r?)?\\w*|(?<![A-Za-z])M?A?GLU|primary (school |and lower secondary )?(school )?teacher education|(masteroppg\\w+|master) i l(æ|ae)r[ea]rutdanning)[^0-9]{0,30}"
   teacher_education <- "teacher education,? ?(for )?(years |grades |levels )?" # "Teacher Education 1-7": the level must follow at once
-  with_level <- programme_from_keywords(one_line, c(
+  level_patterns <- c(
     "MGLU 1-7" = paste0("(?i)(", glu, "|", teacher_education, ")", one_to_seven, "|(?<![A-Za-z])M1GLU"),
     "MGLU 5-10" = paste0("(?i)(", glu, "|", teacher_education, ")", five_to_ten, "|(?<![A-Za-z])M5GLU")
-  ))
+  )
+  with_level <- programme_from_keywords(one_line, level_patterns)
 
   words <- str_replace_all(two_pages, "[\\f:/\"]|\\.(?=\\s|$)", " ") # "AVH5055: Masteroppgave", "LER-3903."
   from_code <- coalesce(
@@ -117,13 +120,14 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     "LUPE" = "(?i)l(æ|ae)r[ea]?r?utdann?ing i praktiske og estetiske fag"
   ))
   from_list <- programme_from_listed_name(first_page, listed)
+  two_year <- from_list %in% other_programme & is.na(programme_from_keywords(first_page, level_patterns))
   from_name <- programme_from_thesis_name(first_page, year, names)
   without_level <- programme_from_keywords(first_page, c(
     "unknown" = "(?i)(?<!(institutt|avdeling|fakultet|seksjon) for )grunnsk[ou]lel(æ|ae)r[ea]rutdanning|(?<![A-Za-z])M?A?GLU(?![A-Za-z])"
   ))
 
   preface <- programme_from_preface(text)
-  first_pages <- coalesce(with_level, from_code, lektor, from_list, from_name, without_level)
+  first_pages <- if_else(two_year, other_programme, coalesce(with_level, from_code, lektor, from_list, from_name, without_level))
   programme <- coalesce(first_pages, preface)
 
   # The level, if it is still missing. "Masteroppgave i norskdidaktikk 1.-7.
