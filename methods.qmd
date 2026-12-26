@@ -815,13 +815,16 @@ or physics. No rule is added, and the data are not changed.
       9 such authors, none with a title about school. In these years HiOF's
       identified authors are 83–85 % of those with grade A–C, and HVL's 80–103 %
       in 2022–26. Volda is lower still (23–55 % of A–C).
-      The libraries' own descriptions of their Brage collections (noted in spring
-      2025) explain part of this. *Volda* and *HiOF* published only theses with
-      grade C or better, so their weaker theses are missing from the dataset.
+      The libraries' own descriptions of their Brage collections explain part of
+      this. They were copied from the collection pages in spring 2025 and are in
+      `data-raw/brage_collections.csv` (`collection_description`). *Volda* and
+      *HiOF* published only theses with grade C or better, so their weaker theses
+      are missing from the dataset.
       *HVL* published every master's thesis that passed, if the student agreed, so
-      grades are not the reason there. *NIH* published every one that passed. We
-      have no such information about the other institutions, and do not know
-      whether the same rules apply after the move to NVA.
+      grades are not the reason there. *NIH*, which has no Brage export, wrote:
+      "Alle beståtte masteroppgaver utgått fra NIH publiseres i Brage, uansett
+      karakter." We have no such information about the other institutions, and do
+      not know whether the same rules apply after the move to NVA.
     - *In NVA, but not identified: the lektor programmes at Nord, INN and USN
       before 2025.* The Brage exports
       from these three hold only MGLU collections. From front pages 42 lektor

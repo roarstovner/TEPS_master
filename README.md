@@ -150,7 +150,9 @@ made-up records, so they double as examples of what each rule does.
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
   They are used only to tell which handle belongs to which programme.
 - `data-raw/brage_collections.csv`: the Brage collections and their
-  programmes (hand-maintained).
+  programmes (hand-maintained). `collection_description` is what the library wrote
+  about the collection in Brage, copied in spring 2025: at some institutions it
+  says which grades were published.
 - `data-raw/library_requests.R`: the script that e-mailed the libraries
   for the Brage exports (Windows only; not part of the pipeline).
 

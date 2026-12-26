@@ -4,7 +4,9 @@
 #
 # Collections and their programmes are listed in data-raw/brage_collections.csv.
 # Where the collection does not decide the programme (blank there), it is
-# set below. A record in no listed collection is dropped.
+# set below. A record in no listed collection is dropped. The column
+# collection_description is not used here: it is what the library wrote about the
+# collection in Brage, with the grades it published (methods.qmd, "Known limitations").
 
 library(dplyr)
 library(readr)
