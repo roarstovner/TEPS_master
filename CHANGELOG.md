@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Rydd bort .local/investigating_nva/R når pipelinen er på plass (#25)
 - 2025-overgangen: poster importert fra Brage våren 2025 mangler emnekode (#19)
 - Rule change? NLA unit and misspelt course codes identify about 45 more theses (needs user decision) (#68)
 - Garbled department names: Nord 2024 (46) and UiS 2026 (4) (#70)
