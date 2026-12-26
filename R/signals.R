@@ -138,7 +138,10 @@ signal_tags <- function(nva, keys) {
 # are those with the course code of another programme, or whose front page names
 # a two-year master (both in `other`), and those whose front page was read without finding teacher education (`not_named`).
 # The records in `other` never get an answer.
-signal_exam <- function(nva, direct, other, not_named = FALSE) {
+# If a record in the exam has the course code of teacher education (`coded`), 80 %
+# is enough when the rest are only front pages that do not name it (a blank page,
+# only a title): one such page in an exam of seven would otherwise be too many.
+signal_exam <- function(nva, direct, other, not_named = FALSE, coded = FALSE) {
   most_common <- function(x) {
     x <- x[!is.na(x)]
     if (length(x) == 0) return(NA_character_)
@@ -148,14 +151,19 @@ signal_exam <- function(nva, direct, other, not_named = FALSE) {
     known <- n[answers != unknown_programme]
     if (answer != unknown_programme && n[[answer]] / sum(known) < 0.9) unknown_programme else answer
   }
-  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, is_other = other | (not_named & is.na(direct))) |>
+  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, other, silent = not_named & is.na(direct) & !other, coded) |>
     filter(!is.na(flow)) |>
     summarise(
-      n_teacher_ed = sum(!is.na(direct)), n_other = sum(is_other),
+      n_teacher_ed = sum(!is.na(direct)), n_other = sum(other), n_silent = sum(silent),
+      enough = if (any(coded)) 0.8 else 0.9,
       programme = most_common(direct),
       .by = c(institution_short, flow)
     ) |>
-    filter(n_teacher_ed > 0, n_teacher_ed / (n_teacher_ed + n_other) >= 0.9)
+    filter(
+      n_teacher_ed > 0,
+      n_teacher_ed / (n_teacher_ed + n_other) >= 0.9,
+      n_teacher_ed / (n_teacher_ed + n_other + n_silent) >= enough
+    )
 
   programme <- flows$programme[match(
     paste(nva$institution_short, nva$flow),

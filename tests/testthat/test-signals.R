@@ -20,6 +20,15 @@ test_that("signal_course() looks the code up in DBH, then in the alias table", {
   expect_equal(signal_course(nva, keys, aliases), c("MGLU 5-10", "other", "unknown", NA, NA))
 })
 
+test_that("signal_course() finds a misspelt code in the alias table, with or without spaces", {
+  # HVL: MGUK550 is MGUKØ550 without the Ø, "203 MGUMA550 1" the exam's WISEflow code
+  aliases <- tibble::tibble(
+    institution_short = "x", code = c("MGUK550", "203 MGUMA550 1"), programme = "MGLU 5-10"
+  )
+  nva <- records(course = c("MGUK550", "203 MGUMA550 1 "))
+  expect_equal(signal_course(nva, keys, aliases), c("MGLU 5-10", "MGLU 5-10"))
+})
+
 test_that("signal_brage() gives the programme of the record's handle; NA never matches NA", {
   brage <- tibble::tibble(
     handle = c("11250/1", "11250/2", NA),
@@ -96,6 +105,21 @@ test_that("signal_exam() does not use an exam that also holds other programmes",
   # Front pages read without finding teacher education: 2 against 8, and 1 against 9
   not_named <- c(rep(FALSE, 8), TRUE, TRUE, FALSE, rep(FALSE, 9), TRUE, FALSE)
   expect_equal(signal_exam(nva, direct, rep(FALSE, 22), not_named)[c(11, 22)], c(NA, "MGLU 1-7"))
+})
+
+test_that("signal_exam() accepts 80 % when a thesis in the exam has a teacher-education code", {
+  # Three exams of 10 with front pages that do not name teacher education: 2, 2
+  # and 3. In the last two, one thesis has the course code (UiA's IDR509).
+  nva <- records(flow = rep(c("1", "2", "3"), each = 10))
+  direct <- c(rep(c(rep("MGLU 1-7", 8), NA, NA), 2), rep("MGLU 1-7", 7), NA, NA, NA)
+  not_named <- is.na(direct)
+  coded <- rep(FALSE, 30)
+  coded[c(11, 21)] <- TRUE
+  other <- rep(FALSE, 30)
+  expect_equal(signal_exam(nva, direct, other, not_named, coded)[c(10, 20, 30)], c(NA, "MGLU 1-7", NA))
+  # The course code of another programme counts as before: 90 % is needed
+  other[20] <- TRUE
+  expect_equal(signal_exam(nva, direct, other, not_named, coded)[19], NA_character_)
 })
 
 test_that("signal_exam() gives a mixed exam no level", {

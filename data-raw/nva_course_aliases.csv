@@ -3,3 +3,5 @@ hivolda,MAGLU,unknown,Programme code stem of MAGLU1-7 and MAGLU5-10 (DBH)
 nla,GLU,unknown,nla gives "GLU" as course code
 nord,SPD5001/SPD5002,unknown,Two codes in one field; both under MAGLU1-7 and MAGLU5-10 (DBH)
 uis,MGLINT,other,"MA thesis in Mathematics Education for international students: DBH has it under M-GLU5-10, but the students are not in the five-year programme"
+hvl,MGUK550,MGLU 5-10,"MGUKØ550 (kroppsøving) without the Ø; the front pages say MGUKØ550"
+hvl,203 MGUMA550 1,MGLU 5-10,"The WISEflow code of an exam in MGUMA550 (matematikk)"

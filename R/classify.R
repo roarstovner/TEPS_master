@@ -51,7 +51,7 @@ classify_nva <- function(nva, keys, aliases, brage, frontpages) {
   direct <- coalesce(nva$signal_course, nva$signal_brage, nva$signal_files, nva$signal_tags, nva$signal_frontpage)
   direct[two_year] <- NA
   not_named <- nva$nva_id %in% frontpages$nva_id[is.na(frontpages$programme)] # front page read, no teacher education
-  nva$signal_exam <- signal_exam(nva, direct, course_other | two_year, not_named)
+  nva$signal_exam <- signal_exam(nva, direct, course_other | two_year, not_named, coded = !is.na(nva$signal_course))
 
   # The order is the priority of the signals for the programme. A code in the
   # record beats the Brage collection, which can mix levels (UiT's 10037/8170
