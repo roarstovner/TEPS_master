@@ -61,7 +61,8 @@ meta <- list(
   programmes = browser_programmes,
   signals = browser_signals,
   citation = paste0(
-    "Stovner, R. (2026). Masteroppgaver fra lærerutdanningene i NVA, 2022–2026 [datasett]. Versjon ",
+    "Stovner, R. (", str_sub(nva_date, 1, 4), "). Masteroppgaver fra lærerutdanningene i NVA, ",
+    min(theses$year), "–", max(theses$year), " [datasett]. Versjon ",
     version, "."
   ),
   repo = "https://github.com/roarstovner/TEPS_master"

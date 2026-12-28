@@ -6,7 +6,7 @@
 # graduates of the five-year programmes in DBH table 104. coverage is below 1
 # when not every thesis is published, and can exceed 1 when a thesis is
 # published the year after the degree (or a non-five-year thesis is included).
-nva_coverage <- function(nva_masters, dbh104, institutions, years = 2022:2026) {
+nva_coverage <- function(nva_masters, dbh104, institutions, years) {
   institution_of_code <- institutions |>
     tidyr::separate_longer_delim(dbh_codes, ";") |>
     distinct(Institusjonskode = dbh_codes, institution = institution_short)
@@ -63,7 +63,7 @@ nva_brage_agreement <- function(nva_no_brage, brage, years = 2022:2024) {
 # suspicious: the theses are split so differently from the graduates that chance
 # is an unlikely reason (binomial test, p < 0.001). Often a thesis course both
 # levels use, which DBH has under one of them (data-raw/nva_shared_courses.csv).
-nva_level_check <- function(nva_masters, dbh104, institutions, years = 2022:2026) {
+nva_level_check <- function(nva_masters, dbh104, institutions, years) {
   one_to_seven <- \(programme, n) sum(n[programme %in% "MGLU 1-7"])
   five_to_ten <- \(programme, n) sum(n[programme %in% "MGLU 5-10"])
   institution_of_code <- institutions |>
@@ -88,4 +88,19 @@ nva_level_check <- function(nva_masters, dbh104, institutions, years = 2022:2026
       \(a, b, share) binom.test(a, a + b, share)$p.value < 0.001
     )) |>
     arrange(institution, year)
+}
+
+# Theses to look at by hand: those identified by their exam alone, where less than
+# 90 % of what we know about the exam is teacher education. signal_exam() accepts
+# such an exam (down to 80 %) if a thesis in it has a teacher-education code. The
+# limit was set from 13 exams (methods.qmd, 2026-12-26), so a new exam near it can
+# be a mixed one. classified is classify_nva()'s table. The newest year comes first.
+nva_exam_check <- function(classified, from_year = 2022) {
+  classified |>
+    filter(year >= from_year, evidence %in% "exam", exam_share < 0.9) |>
+    transmute(
+      institution = institution_short, year, exam = flow, share = round(exam_share, 2),
+      programme, title = str_squish(title), url = paste0("https://nva.sikt.no/registration/", nva_id)
+    ) |>
+    arrange(desc(year), institution, exam, title)
 }

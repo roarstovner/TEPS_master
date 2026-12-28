@@ -151,25 +151,33 @@ signal_exam <- function(nva, direct, other, not_named = FALSE, coded = FALSE) {
     known <- n[answers != unknown_programme]
     if (answer != unknown_programme && n[[answer]] / sum(known) < 0.9) unknown_programme else answer
   }
-  flows <- tibble::tibble(nva[c("institution_short", "flow")], direct, other, silent = not_named & is.na(direct) & !other, coded) |>
+  flows <- tibble::tibble(
+    nva[c("institution_short", "flow")], direct, other, coded,
+    share = exam_share(nva, direct, other, not_named)
+  ) |>
     filter(!is.na(flow)) |>
     summarise(
-      n_teacher_ed = sum(!is.na(direct)), n_other = sum(other), n_silent = sum(silent),
+      n_teacher_ed = sum(!is.na(direct)), n_other = sum(other), share = first(share),
       enough = if (any(coded)) 0.8 else 0.9,
       programme = most_common(direct),
       .by = c(institution_short, flow)
     ) |>
-    filter(
-      n_teacher_ed > 0,
-      n_teacher_ed / (n_teacher_ed + n_other) >= 0.9,
-      n_teacher_ed / (n_teacher_ed + n_other + n_silent) >= enough
-    )
+    filter(n_teacher_ed > 0, n_teacher_ed / (n_teacher_ed + n_other) >= 0.9, share >= enough)
 
   programme <- flows$programme[match(
     paste(nva$institution_short, nva$flow),
     paste(flows$institution_short, flows$flow)
   )]
   if_else(other, NA_character_, programme)
+}
+
+# The share of teacher education in the exam of each record, among the records we
+# know something about (see signal_exam()). NA without an exam, or if nothing is
+# known. nva_exam_check() uses it to list the exams that were close to the limit.
+exam_share <- function(nva, direct, other, not_named = FALSE) {
+  tibble::tibble(nva[c("institution_short", "flow")], teacher_ed = !is.na(direct), known = teacher_ed | other | not_named) |>
+    mutate(share = if_else(is.na(flow) | !any(known), NA_real_, sum(teacher_ed) / sum(known)), .by = c(institution_short, flow)) |>
+    pull(share)
 }
 
 # Was the thesis handed in in an exam of two-year masters? TRUE if at least five

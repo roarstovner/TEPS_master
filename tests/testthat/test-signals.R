@@ -1,5 +1,4 @@
-# Made-up keys for an institution "x" (as dbh_keys() returns them) and
-# records in the columns the signals read (as nva_prepare() returns them).
+# Made-up keys for an institution "x" (as dbh_keys() returns them). records() is in setup.R.
 keys <- list(x = tibble::tribble(
   ~key, ~year, ~programme,
   "UTLED4090", 2024L, "Lektor 8-13",
@@ -8,10 +7,6 @@ keys <- list(x = tibble::tribble(
   "MPED4000", 2024L, "other"
 ))
 
-records <- function(...) {
-  tibble::tibble(nva_id = NA_character_, institution_short = "x", year = 2024L, ...) |>
-    mutate(nva_id = paste0("r", row_number()))
-}
 
 
 test_that("signal_course() looks the code up in DBH, then in the alias table", {

@@ -138,7 +138,8 @@ institution that published them, otherwise to the first one in
   read without finding teacher education. A record whose own course code is
   another programme never gets an answer. If a record in the exam has a course
   code of teacher education, 80 % is enough when the rest are only front pages
-  that do not name it (2026-12-26). An exam can also remove theses: if at
+  that do not name it (2026-12-26). The pipeline lists the theses that rest on such
+  an exam alone (`nva_exam_check()`), to be looked at by hand every year. An exam can also remove theses: if at
   least five front pages in it name a two-year master, and no record in it has a
   code, file name, keyword or front page of teacher education, none of its
   records is teacher education, even if it is in a Brage collection.

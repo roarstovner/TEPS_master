@@ -18,7 +18,7 @@ library(purrr)
 
 source("R/programmes.R") # programme_of_studium
 
-years <- 2015:2026
+years <- 2015:as.integer(format(Sys.Date(), "%Y"))
 out_dir <- file.path("data/dbh", Sys.Date())
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 

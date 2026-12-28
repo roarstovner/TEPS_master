@@ -23,6 +23,7 @@ for (file in list.files("R", full.names = TRUE)) source(file)
 # The same dates as in nva_masters.R
 nva_date <- "2026-12-09"
 dbh_date <- "2026-12-09"
+last_year <- as.integer(substr(nva_date, 1, 4)) # the years follow the harvest
 
 institutions <- read_csv("data-raw/nva_institutions.csv", col_types = cols(.default = "c"))
 aliases <- read_csv("data-raw/nva_course_aliases.csv", col_types = cols(.default = "c"))
@@ -31,7 +32,7 @@ units <- read_csv("data-raw/nva_frontpage_units.csv", col_types = cols(.default 
 listed <- read_csv("data-raw/nva_frontpage_names.csv", col_types = cols(.default = "c"))
 listed <- split(listed, listed$institution_short)
 shared <- read_csv("data-raw/nva_shared_courses.csv", col_types = cols(.default = "c"))
-keys <- dbh_keys_by_institution(institutions, file.path("data/dbh", dbh_date), years = 2021:2026, shared)
+keys <- dbh_keys_by_institution(institutions, file.path("data/dbh", dbh_date), years = 2021:last_year, shared)
 names <- dbh_thesis_names_by_institution(institutions, file.path("data/dbh", dbh_date), keys)
 
 # Candidates: what the other signals leave -----------------------------------

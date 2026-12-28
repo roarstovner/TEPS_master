@@ -16,6 +16,7 @@ for (file in list.files("R", full.names = TRUE)) source(file)
 
 nva_date <- "2026-12-09"
 dbh_date <- "2026-12-09"
+last_year <- as.integer(substr(nva_date, 1, 4)) # the years follow the harvest
 
 institutions <- read_csv("data-raw/nva_institutions.csv", col_types = cols(.default = "c"))
 
@@ -31,7 +32,7 @@ nva <- nva_read_or_harvest(institutions, nva_dir)
 
 dbh_dir <- file.path("data/dbh", dbh_date)
 shared <- read_csv("data-raw/nva_shared_courses.csv", col_types = cols(.default = "c"))
-keys <- dbh_keys_by_institution(institutions, dbh_dir, years = 2021:2026, shared)
+keys <- dbh_keys_by_institution(institutions, dbh_dir, years = 2021:last_year, shared)
 
 # Classification --------------------------------------------------------------
 
@@ -58,7 +59,7 @@ saveRDS(nva_masters, "data/nva_masters.RDS")
 
 # Authors per graduate (DBH table 104), and how many of the Brage theses of
 # 2022-24 the pipeline finds without the Brage signal.
-coverage <- nva_coverage(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions)
+coverage <- nva_coverage(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions, years = 2022:last_year)
 agreement <- nva |>
   classify_nva(keys, aliases, brage[0, ], frontpages) |>
   nva_brage_agreement(brage)
@@ -75,9 +76,16 @@ coverage |>
 
 cat("\nCheck the level: the split between MGLU 1-7 and 5-10 is far from the graduates'.\n")
 cat("A shared thesis course may be missing in data-raw/nva_shared_courses.csv.\n")
-nva_level_check(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions) |>
+nva_level_check(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions, years = 2022:last_year) |>
   filter(suspicious) |>
   print(n = Inf)
+
+cat("\nCheck these theses by hand: only their exam says teacher education, and the exam is\n")
+cat("close to the limit (share below 0.9). See README, \"Yearly update\".\n")
+nva_exam_check(classified) |>
+  mutate(line = paste0("  ", str_trunc(title, 90), "\n    ", url)) |>
+  summarise(lines = paste(line, collapse = "\n"), .by = c(institution, year, exam, share)) |>
+  with(cat(paste0(institution, " ", year, ", exam ", exam, ", share ", share, "\n", lines), sep = "\n"))
 
 cat("\nBrage theses found without the Brage signal (share of those in NVA):\n")
 print(agreement, n = Inf)

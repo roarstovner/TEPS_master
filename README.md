@@ -68,7 +68,7 @@ DBH table 104                   ──▶  7 coverage.R     theses vs graduates 
 | `classify.R` | Gives each record to one institution, runs the signals, combines them | `nva_prepare()`, `classify_nva()` |
 | `deduplicate.R` | Merges the one-record-per-student copies of a group thesis | `nva_deduplicate()` |
 | `output.R` | The columns of the finished table and its checks | `nva_masters_table()`, `validate_nva_masters()` |
-| `coverage.R` | Theses found against DBH graduates; Brage theses found without Brage; is the MGLU level plausible | `nva_coverage()`, `nva_brage_agreement()`, `nva_level_check()` |
+| `coverage.R` | Theses found against DBH graduates; Brage theses found without Brage; is the MGLU level plausible; exams to look at by hand | `nva_coverage()`, `nva_brage_agreement()`, `nva_level_check()`, `nva_exam_check()` |
 | `browser_data.R` | Helpers for `data-raw/browser_data.R`, outside the pipeline: what the browser shows (programme, language, keywords, abstract, signals in plain words) | `browser_programme()`, `browser_keywords()`, `browser_abstract()` |
 
 ### The theses browser
@@ -105,15 +105,40 @@ made-up records, so they double as examples of what each rule does.
 - **key**: a course or programme code from DBH, without spaces and
   version suffix, used for the lookup.
 
-### With a new harvest
+### Yearly update
 
-1. Set `nva_date` (and `dbh_date`) in `data-raw/nva_masters.R` and
-   `data-raw/nva_frontpages.R`, and run the pipeline.
-2. Run `data-raw/nva_frontpages.R`. It reads only theses not read before.
-3. Run the pipeline again. Look at the coverage and the level check it prints:
-   coverage far above 1, or a level split far from the graduates', means that a
-   rule needs a look.
-4. Update the theses browser (`app/browser/README.md`).
+The whole procedure, in order. Do it on a branch, in December: the year's theses are
+then in NVA (the harvest of 9 December 2026 had 85 % of that year's graduates), and
+the scripts take the year of the harvest as the last year.
+
+1. **DBH.** `Rscript data-raw/dbh_extracts.R` fetches the tables into
+   `data/dbh/<today>/`.
+2. **Dates.** Set `nva_date` (today) and `dbh_date` (the folder from step 1) in
+   both `data-raw/nva_masters.R` and `data-raw/nva_frontpages.R`. The years follow
+   `nva_date`.
+3. **Harvest.** `Rscript data-raw/nva_masters.R` (about an hour the first time).
+4. **Front pages.** `Rscript data-raw/nva_frontpages.R` reads the theses not read
+   before. Then run `data-raw/nva_masters.R` again.
+5. **Look at what the pipeline prints.** Each check says what to look for:
+    - *Coverage.* Compare with last year: `git diff data/nva_coverage.csv`. Far
+      above 1: something is included that should not be. Much lower than before:
+      a new course code, or a department whose front pages should be read
+      (`data-raw/nva_frontpage_units.csv`).
+    - *Level.* A split between MGLU 1-7 and 5-10 far from the graduates': a shared
+      thesis course may be missing in `data-raw/nva_shared_courses.csv`.
+    - *Exams close to the limit.* Theses that only their exam says are teacher
+      education, in an exam that is 80-90 % so. The newest year comes first, and
+      only that year is new to you. Open the links. If several are from another
+      programme, the exam is a mixed one: add the name of a two-year master to
+      `data-raw/nva_frontpage_names.csv`, or change the limit in `signal_exam()`.
+6. **Tests.** `Rscript -e 'testthat::test_dir("tests/testthat")'`.
+7. **Write it down.** In `methods.qmd`: the numbers it quotes, the known
+   limitations and their date, and an entry in the decision log for the harvest
+   and for each rule that changed.
+8. **The theses browser.** The steps in `app/browser/README.md`, "Update after a
+   new harvest", from step 2.
+9. **Commit, merge and push.** Archive the harvest and the DBH extracts with the
+   published dataset.
 
 ### Where to change what
 

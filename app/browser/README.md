@@ -35,6 +35,9 @@ change.
 
 ## Update after a new harvest
 
+The whole yearly procedure is in the main `README.md`, "Yearly update"; this is its
+last part.
+
 In order, from the project root unless noted:
 
 1. `Rscript data-raw/nva_masters.R` harvests and classifies; writes `data/`.
