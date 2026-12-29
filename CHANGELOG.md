@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- Front page rule misses 'Lektor i realfag' as the programme name (#78)
 - Yearly update: harvest of 2026-12-29 (#77)
 - Rydd bort .local/investigating_nva/R når pipelinen er på plass (#25)
 - 2025-overgangen: poster importert fra Brage våren 2025 mangler emnekode (#19)
