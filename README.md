@@ -18,7 +18,7 @@ git-ignored). Set `nva_date` and `dbh_date` at the top of the script. A
 new date harvests NVA again (about an hour); to harvest one institution
 again, delete its file in `data/nva/<date>/`.
 
-Three scripts are run only now and then:
+Some scripts are run only now and then:
 
 - `data-raw/dbh_extracts.R` fetches the DBH tables into
   `data/dbh/<today>/` (about 1 100 requests).
@@ -33,6 +33,7 @@ Three scripts are run only now and then:
   deletes them at once; it needs `pdftotext`. The text it reads stays in
   `data/frontpages/` on your machine (names and phone numbers: not in git,
   not in the archive).
+- `data-raw/compare_data.R` lists what changed in the dataset since the last commit.
 
 `data-raw/browser_data.R` turns `data/nva_masters.RDS` into the files of the
 theses browser (`app/browser/public/data/`). It is run after the pipeline; see
@@ -108,18 +109,22 @@ made-up records, so they double as examples of what each rule does.
 ### Yearly update
 
 The whole procedure, in order. Do it on a branch, in December: the year's theses are
-then in NVA (the harvest of 9 December 2026 had 85 % of that year's graduates), and
+then in NVA (the harvests of December 2026 had 85 % of that year's graduates), and
 the scripts take the year of the harvest as the last year.
 
 1. **DBH.** `Rscript data-raw/dbh_extracts.R` fetches the tables into
-   `data/dbh/<today>/`.
+   `data/dbh/<today>/` (about 15 minutes).
 2. **Dates.** Set `nva_date` (today) and `dbh_date` (the folder from step 1) in
    both `data-raw/nva_masters.R` and `data-raw/nva_frontpages.R`. The years follow
    `nva_date`.
-3. **Harvest.** `Rscript data-raw/nva_masters.R` (about an hour the first time).
+3. **Harvest.** `Rscript data-raw/nva_masters.R` (up to an hour the first time).
+   If it stops, run it again: the institutions already fetched are kept.
 4. **Front pages.** `Rscript data-raw/nva_frontpages.R` reads the theses not read
    before. Then run `data-raw/nva_masters.R` again.
-5. **Look at what the pipeline prints.** Each check says what to look for:
+5. **Look at what changed.** `Rscript data-raw/compare_data.R` lists the theses that
+   are new, gone or have another programme since the last commit. Open some of the new
+   ones, and find out why each of the gone ones is gone.
+6. **Look at what the pipeline prints.** Each check says what to look for:
     - *Coverage.* Compare with last year: `git diff data/nva_coverage.csv`. Far
       above 1: something is included that should not be. Much lower than before:
       a new course code, or a department whose front pages should be read
@@ -131,13 +136,13 @@ the scripts take the year of the harvest as the last year.
       only that year is new to you. Open the links. If several are from another
       programme, the exam is a mixed one: add the name of a two-year master to
       `data-raw/nva_frontpage_names.csv`, or change the limit in `signal_exam()`.
-6. **Tests.** `Rscript -e 'testthat::test_dir("tests/testthat")'`.
-7. **Write it down.** In `methods.qmd`: the numbers it quotes, the known
+7. **Tests.** `Rscript -e 'testthat::test_dir("tests/testthat")'`.
+8. **Write it down.** In `methods.qmd`: the numbers it quotes, the known
    limitations and their date, and an entry in the decision log for the harvest
    and for each rule that changed.
-8. **The theses browser.** The steps in `app/browser/README.md`, "Update after a
+9. **The theses browser.** The steps in `app/browser/README.md`, "Update after a
    new harvest", from step 2.
-9. **Commit, merge and push.** Archive the harvest and the DBH extracts with the
+10. **Commit, merge and push.** Archive the harvest and the DBH extracts with the
    published dataset.
 
 ### Where to change what

@@ -40,7 +40,7 @@ may be added later.
 - **DBH (HKDIR).** Table 208 (courses, with study programme and a
   master's thesis flag), table 347 (study programmes, with studiumkode)
   and table 104 (graduates by studiumkode), fetched with `rdbhapi` on
-  2026-12-09 and stored in `data/dbh/2026-12-09/`
+  2026-12-29 and stored in `data/dbh/2026-12-29/`
   (`data-raw/dbh_extracts.R` fetches them the same way). Tables 208 and 347
   are fetched per institution code and year (2015–26).
 
@@ -162,7 +162,7 @@ title are merged: authors are joined (a name written "First Last" or
 fields come from the first record (teacher education first, then the
 oldest). Placeholder titles ("Masteroppgave kliniske kasus", "Klinisk
 masteroppgave i odontologi", no title) are never merged. Merging removed
-3 131 of 76 719 records from 2022 on, 278 of them teacher
+3 149 of 76 976 records from 2022 on, 278 of them teacher
 education.
 
 **Output.** `data/nva_masters.RDS`: `id` (NVA identifier), `institution`,
@@ -186,8 +186,8 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-9 095 theses with 10 570 authors, against 13 621 graduates (coverage
-0.76 in 2022, 0.74 in 2023, 0.74 in 2024, 0.80 in 2025 and 0.85 in 2026). In
+9 105 theses with 10 580 authors, against 13 621 graduates (coverage
+0.76 in 2022, 0.74 in 2023, 0.74 in 2024, 0.80 in 2025 and 0.86 in 2026). In
 2026 coverage is 0.85–1.1 at 10 of the 14 institutions with theses. Without
 using the Brage signal, the pipeline finds 1 563 of the 3 333 Brage theses of
 2022–24 that are in NVA (47 %), 1 523 of them with the same level or in a
@@ -729,10 +729,35 @@ front pages of the 73 theses with an open PDF show that others use them too: abo
 43 mention the lektor programme, and several are ordinary theses in mathematics
 or physics. No rule is added, and the data are not changed.
 
-## Known limitations (as of 2026-12-26)
+### 2026-12-29 — New harvest at the end of 2026
 
-- **The MGLU level is unknown for 1 112 theses.** Most are at NTNU (451),
-  OsloMet (304), UiT (184) and USN (116), where MGLU 1-7 and 5-10 share a thesis
+NVA and DBH were fetched again with the yearly procedure (`README.md`, "Yearly
+update"), three weeks after the harvest of 2026-12-09. It was also the first run of
+the whole procedure. No rule changed. DBH's graduates and thesis courses are the
+same; table 347 has 12 rows fewer, all from before 2018.
+
+9 095 → 9 105 theses: ten new, none gone, and no thesis changed programme. Nine have
+a course code; the tenth, a thesis from NTNU in 2022, says "Lektorutdanning i
+samfunnsfag" on the front page. One abstract was published when its embargo ended.
+Coverage in 2026 is 0.86 (0.85 before).
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| Nord | 2026 | 111 | 112 | 0.98 | 0.98 |
+| NTNU | 2022 | 323 | 324 | 0.72 | 0.72 |
+| NTNU | 2026 | 377 | 379 | 0.94 | 0.94 |
+| UiO | 2026 | 119 | 120 | 1.02 | 1.02 |
+| UiS | 2025 | 125 | 126 | 0.86 | 0.87 |
+| UiS | 2026 | 118 | 120 | 1.01 | 1.02 |
+| USN | 2026 | 151 | 153 | 0.88 | 0.89 |
+
+The harvest stopped at Steinerhøyskolen, which has no master's theses in NVA since
+2021. An institution without theses now gives an empty file.
+
+## Known limitations (as of 2026-12-29)
+
+- **The MGLU level is unknown for 1 114 theses.** Most are at NTNU (452),
+  OsloMet (304), UiT (184) and USN (117), where MGLU 1-7 and 5-10 share a thesis
   course, or at OsloMet in 2024 and UiT from 2022 a Brage collection. For the rest
   at NTNU, UiS, OsloMet and UiT the level comes from the front page (at OsloMet
   often a class code such as "M1GLU21H"). Since 1-7 at UiT also has courses of
@@ -741,8 +766,8 @@ or physics. No rule is added, and the data are not changed.
   theses without a front page to read are identified by Brage and their exam. The
   exams they belong to have no front page that names a two-year master.
 - **NTNU, UiO, UiB and UiS, 2022–24.** There are no Brage exports and no codes in
-  NVA. Identified authors / graduates: NTNU 1 030 / 1 492, UiO 486 / 592, UiS
-  411 / 484, UiB 1 / 303. The first three rest on front pages. At NTNU many
+  NVA. Identified authors / graduates: NTNU 1 031 / 1 492, UiO 486 / 592, UiS
+  412 / 484, UiB 1 / 303. The first three rest on front pages. At NTNU many
   front pages only say "Masteroppgave i norskdidaktikk 5.-10. trinn", which is
   also the name of a two-year master, so most of the missing theses there are
   probably in NVA but not identified.
@@ -796,7 +821,7 @@ or physics. No rule is added, and the data are not changed.
   by the front page only. In 2026 NVA has
   only 18 master's theses from NLA, none with the code `GLU`, most from
   theology and other programmes, against 69 graduates. As of the harvest
-  (2026-12-09) NLA's 2026 teacher-education theses appear not to be in
+  (2026-12-29) NLA's 2026 teacher-education theses appear not to be in
   NVA yet.
 - **Steiner has no graduates to miss.** Steinerhøyskolen's MGLU 1-7
   (`MALU`) is in table 347 from 2019, but table 104 has no graduates from

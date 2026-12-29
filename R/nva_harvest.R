@@ -119,8 +119,9 @@ nva_harvest <- function(inst_row, since = 2021) {
   by_publisher <- lapply(publishers, \(p) nva_search_masters(publisher = p, since = since))
   by_org <- nva_search_masters(top_level_organization = inst_row$cristin_org, since = since)
 
-  bind_rows(c(by_publisher, list(by_org))) |>
-    distinct(nva_id, .keep_all = TRUE)
+  hits <- bind_rows(c(by_publisher, list(by_org)))
+  if (nrow(hits) == 0) return(tibble::tibble(nva_id = character())) # Steiner has no theses since 2021
+  distinct(hits, nva_id, .keep_all = TRUE)
 }
 
 # The harvests of all institutions in one table, with institution_short. Each

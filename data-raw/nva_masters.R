@@ -14,8 +14,8 @@ library(stringr)
 
 for (file in list.files("R", full.names = TRUE)) source(file)
 
-nva_date <- "2026-12-09"
-dbh_date <- "2026-12-09"
+nva_date <- "2026-12-29"
+dbh_date <- "2026-12-29"
 last_year <- as.integer(substr(nva_date, 1, 4)) # the years follow the harvest
 
 institutions <- read_csv("data-raw/nva_institutions.csv", col_types = cols(.default = "c"))
