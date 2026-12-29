@@ -104,7 +104,9 @@ institution that published them, otherwise to the first one in
        "MLREAL");
     3. lektor education, on the first page ("lektorprogram",
        "lektorutdanning", and in English "Advanced Teacher Education" at UiS
-       and "… with Teacher Education" at NTNU);
+       and "… with Teacher Education" at NTNU), or only "Lektor" where the page
+       gives the programme ("Masteroppgave i Lektor i nordisk", "Studieprogram:
+       Lektor i realfag");
     4. the name of a thesis course that only teacher education has that year
        in DBH, on the first page ("Masteroppgave i KRLE" at NTNU);
     5. primary teacher education without a level, on the first page (level
@@ -186,8 +188,8 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-9 105 theses with 10 580 authors, against 13 621 graduates (coverage
-0.76 in 2022, 0.74 in 2023, 0.74 in 2024, 0.80 in 2025 and 0.86 in 2026). In
+9 144 theses with 10 620 authors, against 13 621 graduates (coverage
+0.76 in 2022, 0.75 in 2023, 0.74 in 2024, 0.80 in 2025 and 0.86 in 2026). In
 2026 coverage is 0.85–1.1 at 10 of the 14 institutions with theses. Without
 using the Brage signal, the pipeline finds 1 563 of the 3 333 Brage theses of
 2022–24 that are in NVA (47 %), 1 523 of them with the same level or in a
@@ -754,6 +756,35 @@ Coverage in 2026 is 0.86 (0.85 before).
 The harvest stopped at Steinerhøyskolen, which has no master's theses in NVA since
 2021. An institution without theses now gives an empty file.
 
+### 2026-12-29 — "Lektor" alone on the front page
+
+Roar looked at the UiS thesis "Antimicrobial Resistance and the circular economy of
+water", which only its exam identified as teacher education, and judged that it is.
+Its front page says so too: "Studieprogram: Lektor i Realfag". The rule for front
+pages knew only "lektorprogram", "lektorutdanning" and "for lektorstudenter".
+
+All first pages already read that have "lektor" as a word of its own were therefore
+looked at. NTNU and UiS often write only "Lektor" ("Masteroppgave i Lektor i nordisk",
+"Lektor historie", "Lektor 8.-13. humanistiske fag"). This now counts as Lektor 8-13,
+but only close after "Masteroppgave i" or "Studieprogram:", so that a supervisor
+("førstelektor i praktisk teologi"), a title or a preface ("arbeid som lektor") does
+not count. The typing error "Lektorutanning" counts too.
+
+9 105 → 9 144 theses: 39 new, none lost, and no thesis changed programme. All are
+Lektor 8-13. 27 name the programme on the front page, and the programme line of each
+was read. The other 12, all from NTNU, come from their exam: more front pages in four
+exams now name teacher education, so that 89–100 % of the theses we know something
+about there are teacher education. Ten of the 12 have no open PDF to read.
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| NTNU | 2022 | 324 | 325 | 0.72 | 0.72 |
+| NTNU | 2023 | 292 | 301 | 0.65 | 0.67 |
+| NTNU | 2024 | 335 | 350 | 0.70 | 0.73 |
+| NTNU | 2025 | 418 | 425 | 0.94 | 0.95 |
+| UiS | 2022 | 107 | 110 | 0.81 | 0.83 |
+| UiS | 2023 | 127 | 131 | 0.84 | 0.88 |
+
 ## Known limitations (as of 2026-12-29)
 
 - **The MGLU level is unknown for 1 114 theses.** Most are at NTNU (452),
@@ -766,8 +797,8 @@ The harvest stopped at Steinerhøyskolen, which has no master's theses in NVA si
   theses without a front page to read are identified by Brage and their exam. The
   exams they belong to have no front page that names a two-year master.
 - **NTNU, UiO, UiB and UiS, 2022–24.** There are no Brage exports and no codes in
-  NVA. Identified authors / graduates: NTNU 1 031 / 1 492, UiO 486 / 592, UiS
-  412 / 484, UiB 1 / 303. The first three rest on front pages. At NTNU many
+  NVA. Identified authors / graduates: NTNU 1 056 / 1 492, UiO 486 / 592, UiS
+  420 / 484, UiB 1 / 303. The first three rest on front pages. At NTNU many
   front pages only say "Masteroppgave i norskdidaktikk 5.-10. trinn", which is
   also the name of a two-year master, so most of the missing theses there are
   probably in NVA but not identified.

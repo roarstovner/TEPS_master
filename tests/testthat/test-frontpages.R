@@ -54,6 +54,36 @@ test_that("lektor education counts on the first page, not where a later page onl
   )
 })
 
+test_that("\"Lektor\" alone counts where the page gives the programme", {
+  expect_equal(
+    programme(c(
+      "Masteroppgave i Lektor i nordisk Veileder: A", # NTNU
+      "Masteroppgave i Lektor historie Veileder: A",
+      "Masteroppgave i Idrettsvitenskap, Lektor i kroppsøving og idrettsfag Veileder: A",
+      "Master’s thesis in Lektor i Statsvitenskap Supervisor: A",
+      "Masteroppgave i sosiologi, Lektorutanning i samfunnsfag", # a typing error
+      "MASTEROPPGAVE Studieprogram/spesialisering: Lektor i Realfag med fordypning i Vårsemesteret, 2022", # UiS
+      "Studieprogram: Høstsemesteret, 2022 Lektor 8.-13. humanistiske fag, Nordisk",
+      "Studieprogram: Historie Lektor Vårsemesteret, 2023",
+      "Study programme / specialisation: The spring semester, 2023 Lektor realfag, 8. -13."
+    )),
+    rep("Lektor 8-13", 9)
+  )
+})
+
+test_that("a supervisor, a title or a preface with the word \"lektor\" does not count", {
+  expect_equal(
+    programme(c(
+      "Masteroppgave i teologi Veileder: lektor A",
+      "Masteroppgave i teologi Veileder: Førstelektor i praktisk teologi",
+      "Studieprogram: Teologi Forfatter: A Veileder: Universitetslektor i sjelesorg",
+      "Å være lektor i videregående skole Masteroppgave i pedagogikk",
+      "Masteroppgave i pedagogikk\fNå skal det bli godt å få være lektor med opprykk"
+    )),
+    rep(NA_character_, 5)
+  )
+})
+
 test_that("LUPE is named in full", {
   expect_equal(programme("Masteroppgave i lærerutdanning i praktiske og estetiske fag for trinn 1-13, kroppsøving og idrettsfag"), "LUPE")
 })

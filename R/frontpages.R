@@ -76,8 +76,9 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 #      5.-10. trinn", "GLU 1-7", OsloMet's class codes "M1GLU21H", "M5GLU");
 #   2. a course or programme code of teacher education ("AVH5055", "MLREAL");
 #   3. on the first page: lektor education, also in English ("Natural Science
-#      with Teacher Education" at NTNU), or "lærerutdanning i praktiske og
-#      estetiske fag" (LUPE);
+#      with Teacher Education" at NTNU), or only "Lektor" where the page gives
+#      the programme ("Masteroppgave i Lektor i nordisk", "Studieprogram: Lektor
+#      i realfag"), or "lærerutdanning i praktiske og estetiske fag" (LUPE);
 #   4. on the first page: a name listed for the institution. It can be a
 #      two-year master ("skolerettet utdanningsvitenskap" at OsloMet), which
 #      gives "other": the thesis is then not five-year teacher education,
@@ -112,10 +113,16 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     programme_from_codes_in_text(words, year, keys),
     programme_from_letter_codes(first_page, keys)
   )
+  # "Lektor" as a word of its own, close after "Masteroppgave i" or "Studieprogram:".
+  # No colon between them, so that "Veileder: lektor A" does not count.
+  lektor_as_programme <- paste0(
+    "((master|hoved)oppg\\w+ i|thesis in|(studieprogram|study program)[^:]{0,20}:)",
+    "[^:]{0,45}(?<![\\w-])lektor(?![\\w-])"
+  )
   lektor <- programme_from_keywords(first_page, c(
     "Lektor 8-13" = paste0(
-      "(?i)lektor ?(program|utdann?ing|degree)|for lektorstudent|(integrated|advanced) teacher (education|training|programme?)",
-      "|lecturer education|lector program|with teacher education"
+      "(?i)lektor ?(program|utd?ann?ing|degree)|for lektorstudent|(integrated|advanced) teacher (education|training|programme?)",
+      "|lecturer education|lector program|with teacher education|", lektor_as_programme
     ),
     "LUPE" = "(?i)l(æ|ae)r[ea]?r?utdann?ing i praktiske og estetiske fag"
   ))
