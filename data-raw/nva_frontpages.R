@@ -68,7 +68,10 @@ found <- candidates |>
 cat("\nTheses read, and the programme named on the front page:\n")
 count(found, institution_short, year, programme) |> print(n = Inf)
 
+# The theses checked by hand count also when they are not among the candidates, such as
+# a two-year master in a Brage collection (data-raw/check_two_year_masters.R).
 found |>
   select(nva_id, programme) |>
+  bind_rows(by_hand |> filter(!nva_id %in% found$nva_id) |> select(nva_id, programme)) |>
   arrange(nva_id) |>
   write_csv("data/nva_frontpages.csv", na = "")

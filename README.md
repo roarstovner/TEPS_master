@@ -33,6 +33,12 @@ Some scripts are run only now and then:
   deletes them at once; it needs `pdftotext`. The text it reads stays in
   `data/frontpages/` on your machine (names and phone numbers: not in git,
   not in the archive).
+- `data-raw/check_two_year_masters.R` reads the front pages of the included theses
+  that only a Brage collection or their exam says are teacher education, and lists those
+  that point to another programme, such as a two-year master. It changes
+  nothing: look at each one, and give those that should go a row with `"other"` in
+  `data-raw/nva_checked_by_hand.csv`. The list also goes to
+  `data/frontpages/two_year_check.csv`, on your machine only.
 - `data-raw/compare_data.R` lists what changed in the dataset since the last commit.
 
 `data-raw/browser_data.R` turns `data/nva_masters.RDS` into the files of the
@@ -65,7 +71,7 @@ DBH table 104                   ──▶  7 coverage.R     theses vs graduates 
 | `nva_harvest.R` | Harvests `DegreeMaster` records from NVA, one row per record | `nva_harvest()`, `nva_slim_record()` |
 | `dbh_codes.R` | Which course and programme codes are teacher education, per year; shared courses; names of thesis courses | `dbh_keys()`, `mark_shared_courses()`, `programme_from_code()` |
 | `signals.R` | One function per kind of evidence | `signal_course()`, `signal_files()`, `signal_tags()`, `signal_description()`, `signal_brage()`, `signal_frontpage()`, `signal_exam()` |
-| `frontpages.R` | For `data-raw/nva_frontpages.R`, outside the pipeline: which front pages to read, reading them, and the programme they name | `frontpage_candidates()`, `read_frontpages()`, `programme_from_frontpage()` |
+| `frontpages.R` | For `data-raw/nva_frontpages.R`, outside the pipeline: which front pages to read, reading them, and the programme they name | `frontpage_candidates()`, `read_frontpages()`, `programme_from_frontpage()`, `two_year_candidates()`, `other_programme_quote()` |
 | `classify.R` | Gives each record to one institution, runs the signals, combines them | `nva_prepare()`, `classify_nva()` |
 | `deduplicate.R` | Merges the one-record-per-student copies of a group thesis | `nva_deduplicate()` |
 | `output.R` | The columns of the finished table and its checks | `nva_masters_table()`, `validate_nva_masters()` |
@@ -122,6 +128,8 @@ the scripts take the year of the harvest as the last year.
    If it stops, run it again: the institutions already fetched are kept.
 4. **Front pages.** `Rscript data-raw/nva_frontpages.R` reads the theses not read
    before. Then run `data-raw/nva_masters.R` again.
+   Then `Rscript data-raw/check_two_year_masters.R`, and look at the theses it lists.
+   After new rows in `data-raw/nva_checked_by_hand.csv`, run this step once more.
 5. **Look at what changed.** `Rscript data-raw/compare_data.R` lists the theses that
    are new, gone or have another programme since the last commit. Open some of the new
    ones, and find out why each of the gone ones is gone.

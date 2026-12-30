@@ -320,3 +320,27 @@ test_that("a preface that ends further education for teachers gives \"other\"", 
     c("other", "other", "unknown")
   )
 })
+
+test_that("only theses that rest on Brage or their exam, with an open PDF, are checked for two-year masters", {
+  masters <- tibble::tibble(
+    id = paste0("r", 1:5), has_pdf = c(TRUE, TRUE, TRUE, FALSE, TRUE),
+    evidence = c("brage", "exam", "brage+exam", "brage", "course+brage")
+  )
+  expect_equal(two_year_candidates(masters)$id, c("r1", "r2", "r3"))
+})
+
+test_that("a front page that points to another programme is quoted", {
+  quote <- \(text) other_programme_quote(text, rep(2024L, length(text)), keys)
+  expect_match(quote("Studieprogram: Master i Design, kunst og håndverk"), "Master i Design, kunst og håndverk")
+  expect_match(quote("Master thesis 2024 Master in English and Literacy Studies"), "Master in English and Literacy Studies")
+  expect_match(quote("Tiltaksarbeid\f\fDenne oppgaven markerer avslutningen på masterstudie i tilpasset opplæring"), "masterstudie i tilpasset opplæring")
+  expect_equal(quote("AVH5050: Tekst og tolkning"), "code AVH5050") # DBH has it under another programme
+})
+
+test_that("a subject, or a code of teacher education, does not point to another programme", {
+  quote <- \(text) other_programme_quote(text, rep(2024L, length(text)), keys)
+  expect_equal(
+    quote(c("Masteroppgave i nordisk Veileder: A", "Master’s thesis in English Literature", "Master thesis in History", "AVH5055: Masteroppgave", "")),
+    rep(NA_character_, 5)
+  )
+})

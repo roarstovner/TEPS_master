@@ -105,7 +105,7 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 # there. A subject that two-year masters use too ("Masteroppgave i
 # norskdidaktikk" at NTNU) or a department is not enough. "Master med integrert
 # praktisk-pedagogisk utdanning" is a two-year programme and counts as nothing.
-programme_from_frontpage <- functionprogramme_from_frontpage <- function(text, year, keys, names = no_thesis_names, teacher_ed = FALSE, listed = no_listed_names) {
+programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, teacher_ed = FALSE, listed = no_listed_names) {
   text <- clean_text(text)
   first_page <- str_squish(str_extract(text, "^[^\\f]*"))
   title_pages <- pages_with_programme(text, always = 1)
@@ -282,4 +282,52 @@ programme_from_thesis_name <- function(text, year, names) {
       slice_max(str_length(name), n = 1)
     if (nrow(hit) == 0) NA_character_ else na_if(hit$programme, other_programme)
   })
+}
+
+# The included theses (rows of data/nva_masters.RDS) that only a Brage collection or
+# their exam says are teacher education, and that have an open PDF. Nothing in
+# the thesis itself has been asked, so data-raw/check_two_year_masters.R reads
+# their front pages.
+two_year_candidates <- function(masters) {
+  masters |> filter(evidence %in% c("brage", "exam", "brage+exam"), has_pdf)
+}
+
+# What on the front page points to a programme other than five-year teacher
+# education: a short quote for a person to judge, or NA. text, year and keys as in
+# programme_from_frontpage(), which is asked first: only a thesis whose front page
+# names no five-year programme is worth judging. Most certain first:
+#   1. the field that gives the programme ("Studieprogram: Master i design, kunst
+#      og håndverk"), or a master's named on the title pages or in the preface
+#      ("Erfaringsbasert master i ...", "masterstudiet i tilpasset opplæring");
+#   2. a course or programme code that DBH has under another programme
+#      ("60MASTON").
+# It never removes a thesis: lektor students also write in courses that DBH has
+# under other programmes.
+other_programme_quote <- function(text, year, keys) {
+  text <- clean_text(text)
+  title_pages <- pages_with_programme(text, always = 1:2)
+  whole <- str_squish(str_replace_all(text, "\\f", " "))
+  field <- str_extract(title_pages, "(?i)(studieprogram|study program(me)?|program(me)?|studium|studie)(navn)? ?: ?.{3,80}")
+  # "master i" with the name after it, but not "masteroppgave i", which gives only a subject
+  masters_name <- "(?i)([\\w-]+ )?(?<![a-zæøå])(master|masterstudi(e|et|um)|mastergrad(en|sstudi\\w+)?|masterprogram(met)?) i(n|nnen|nnenfor)? [^.:]{3,60}"
+  name <- coalesce(
+    str_extract(title_pages, masters_name),
+    str_extract(whole, "(?i)(erfaringsbasert|profesjonsrettet|toårig|2-årig) master.{0,60}"),
+    str_extract(whole, paste0("(?i)(avslut|slutt|punktum|marker|fullfør)[^.!?]{0,60}", str_remove(masters_name, fixed("(?i)"))))
+  )
+  code <- other_codes_in_text(title_pages, year, keys)
+  parts <- list(field, name, if_else(is.na(code), NA_character_, paste("code", code)))
+  quote <- pmap_chr(parts, \(...) paste(na.omit(c(...)), collapse = " // "))
+  na_if(quote, "")
+}
+
+# The codes in a text that DBH has under another programme than teacher education,
+# joined with ", "; NA without any. A code has letters and at least two digits.
+other_codes_in_text <- function(text, year, keys) {
+  tokens <- str_extract_all(text, "(?<![\\w-])(?=[\\w-]*\\d\\d)(?=[\\w-]*[A-Za-zÆØÅæøå]{2})[\\wÆØÅæøå][\\wÆØÅæøå-]{4,14}(?![\\w-])")
+  found <- tibble::tibble(row = rep(seq_along(text), lengths(tokens)), code = unlist(tokens)) |>
+    distinct() |>
+    filter(programme_from_code(code, year[row], keys) %in% other_programme) |>
+    summarise(codes = paste(code, collapse = ", "), .by = row)
+  found$codes[match(seq_along(text), found$row)]
 }
