@@ -6,10 +6,10 @@
 # It changes nothing in the data: a person must look at each thesis, because lektor
 # students also write in courses that DBH has under other programmes. A thesis that
 # should go gets a row with "other" and a quote in
-# data-raw/nva_checked_by_hand.csv. One that should stay gets a row with its
-# programme there, and is not listed again.
+# data-raw/nva_checked_by_hand.csv; then run data-raw/nva_frontpages.R and
+# data-raw/nva_masters.R again.
 #
-# Run it after data-raw/nva_masters.R. It takes 2-3 seconds per thesis not read
+# Run it after data-raw/nva_masters.R (README, "Yearly update"). It takes 2-3 seconds per thesis not read
 # before, and a stopped run goes on where it was. Needs pdftotext (poppler). The
 # list goes to data/frontpages/two_year_check.csv, on this machine only, like
 # the text of the pages: the quotes can hold names.

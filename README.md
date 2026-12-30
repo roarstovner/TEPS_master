@@ -122,18 +122,31 @@ the scripts take the year of the harvest as the last year.
 1. **DBH.** `Rscript data-raw/dbh_extracts.R` fetches the tables into
    `data/dbh/<today>/` (about 15 minutes).
 2. **Dates.** Set `nva_date` (today) and `dbh_date` (the folder from step 1) in
-   both `data-raw/nva_masters.R` and `data-raw/nva_frontpages.R`. The years follow
-   `nva_date`.
+   `data-raw/nva_masters.R`, `data-raw/nva_frontpages.R` and
+   `data-raw/check_two_year_masters.R`. The years follow `nva_date`.
 3. **Harvest.** `Rscript data-raw/nva_masters.R` (up to an hour the first time).
    If it stops, run it again: the institutions already fetched are kept.
 4. **Front pages.** `Rscript data-raw/nva_frontpages.R` reads the theses not read
    before. Then run `data-raw/nva_masters.R` again.
-   Then `Rscript data-raw/check_two_year_masters.R`, and look at the theses it lists.
-   After new rows in `data-raw/nva_checked_by_hand.csv`, run this step once more.
-5. **Look at what changed.** `Rscript data-raw/compare_data.R` lists the theses that
+5. **Two-year masters.** `Rscript data-raw/check_two_year_masters.R` reads the front
+   pages of the included theses that only a Brage collection or their exam says are
+   teacher education, and lists those that point to another programme. Only
+   theses not read before are read, so there are few after the first year. Open the
+   new ones and read the front page and the preface:
+    - *A two-year master* (the page names one, or the author ends further
+      education): a row with `"other"` and a quote in
+      `data-raw/nva_checked_by_hand.csv`. If the same name will come back, add
+      it to `data-raw/nva_frontpage_names.csv` too, for the theses that step 4 reads.
+    - *Five-year teacher education* ("fem år", "lektorutdanningen"): leave it.
+      Lektor students also write in courses that DBH has under other programmes. It
+      is listed again next year, so note it in the decision log.
+    - *Unclear*: leave it in, and note it under the known limitations.
+
+   After new rows, run step 4 again.
+6. **Look at what changed.** `Rscript data-raw/compare_data.R` lists the theses that
    are new, gone or have another programme since the last commit. Open some of the new
    ones, and find out why each of the gone ones is gone.
-6. **Look at what the pipeline prints.** Each check says what to look for:
+7. **Look at what the pipeline prints.** Each check says what to look for:
     - *Coverage.* Compare with last year: `git diff data/nva_coverage.csv`. Far
       above 1: something is included that should not be. Much lower than before:
       a new course code, or a department whose front pages should be read
@@ -145,13 +158,13 @@ the scripts take the year of the harvest as the last year.
       only that year is new to you. Open the links. If several are from another
       programme, the exam is a mixed one: add the name of a two-year master to
       `data-raw/nva_frontpage_names.csv`, or change the limit in `signal_exam()`.
-7. **Tests.** `Rscript -e 'testthat::test_dir("tests/testthat")'`.
-8. **Write it down.** In `methods.qmd`: the numbers it quotes, the known
+8. **Tests.** `Rscript -e 'testthat::test_dir("tests/testthat")'`.
+9. **Write it down.** In `methods.qmd`: the numbers it quotes, the known
    limitations and their date, and an entry in the decision log for the harvest
    and for each rule that changed.
-9. **The theses browser.** The steps in `app/browser/README.md`, "Update after a
+10. **The theses browser.** The steps in `app/browser/README.md`, "Update after a
    new harvest", from step 2.
-10. **Commit, merge and push.** Archive the harvest and the DBH extracts with the
+11. **Commit, merge and push.** Archive the harvest and the DBH extracts with the
    published dataset.
 
 ### Where to change what

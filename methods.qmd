@@ -148,6 +148,13 @@ institution that published them, otherwise to the first one in
   reads the pages and writes `data/nva_frontpages.csv` (NVA id and programme;
   no programme means that the pages were read and teacher education is not
   named).
+
+  Theses with a level from a Brage collection, or with only their exam as evidence in a
+  department that is not listed, are not read above. A collection or an exam can
+  hold a two-year master by mistake, so `data-raw/check_two_year_masters.R` reads the
+  front pages of the included theses that rest on these two alone. It lists those that
+  name no five-year programme but point to another one, and a person decides. This is
+  a step in the yearly update (README).
 - **Exam (`exam`).** Records handed in in the same Wiseflow or Inspera
   exam (from `exam_id` or the file names) are one group per institution.
   The most common type among the records identified by the signals above
@@ -207,7 +214,7 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-9 428 theses with 10 911 authors, against 13 621 graduates (coverage
+9 417 theses with 10 900 authors, against 13 621 graduates (coverage
 0.79 in 2022, 0.77 in 2023, 0.77 in 2024, 0.82 in 2025 and 0.86 in 2026). In
 2026 coverage is 0.85–1.1 at 10 of the 16 institutions with theses. Without
 using the Brage signal, the pipeline finds 1 832 of the 3 333 Brage theses of
@@ -891,9 +898,49 @@ removed. 52 theses get a level, most at USN, and 3 at UiT lose it. Coverage goes
 | USN | 2024 | 160 | 172 | 0.78 | 0.83 |
 | USN | 2025 | 209 | 213 | 0.81 | 0.82 |
 
+### 2026-12-30 — Two-year masters among the included theses
+
+Roar asked whether two-year masters are wrongly included. Front pages were only read for
+theses without a level from another signal, so a two-year master in a Brage collection
+for MGLU was never seen. Titles cannot tell: nine theses at UiT looked wrong by title,
+and all nine front pages name the lektor programme.
+
+`data-raw/check_two_year_masters.R` therefore reads the front pages of the theses that
+only a Brage collection or their exam says are teacher education: 1 492 with an open
+PDF. 1 201 name a five-year programme, 251 name neither, 9 have no text, and 31 point to
+another programme. Theses with other evidence were left out, because none of the 48 in
+a sample named a two-year master.
+
+The script only makes a list. Removing the 31 by rule was considered, but 17 of them are
+teacher education, or nothing but the subject or a course code speaks against
+it: USN's students write only a subject or a course ("Naturfag", "MG2ENG8") where the
+form asks for the programme, INN's write "Master i realfagenes didaktikk", and USN's
+lektor students in history write in `MAS5000`, which DBH has under a two-year master.
+
+*Removed.* 11 theses, decided by Roar, listed with a quote in
+`data-raw/nva_checked_by_hand.csv`. Nine at USN are from "Master i design, kunst og
+håndverk" (`60MASTON`); the library had put them in the MGLU collections. One at Nord is
+from "Master i tilpasset opplæring". One at UiA, among the 251, is by a teacher with the
+four-year education who came back for a master's degree. Four of the 31 are
+uncertain and kept, like five found in other ways (see the known limitations).
+
+The check is now a step in the yearly update (README), since a new exam can bring in
+two-year masters too. It is quick after the first time, because the pages are stored.
+
+9 428 → 9 417 theses. No other thesis changed. The total coverage is the same in two
+decimals in every year.
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| Nord | 2022 | 89 | 88 | 0.85 | 0.84 |
+| UiA | 2022 | 161 | 160 | 1.04 | 1.03 |
+| USN | 2022 | 182 | 179 | 1.01 | 1.00 |
+| USN | 2023 | 215 | 214 | 0.83 | 0.83 |
+| USN | 2024 | 172 | 167 | 0.83 | 0.81 |
+
 ## Known limitations (as of 2026-12-30)
 
-- **The MGLU level is unknown for 1 063 theses.** Most are at NTNU (455),
+- **The MGLU level is unknown for 1 061 theses.** Most are at NTNU (455),
   OsloMet (304), UiT (174) and USN (77), where MGLU 1-7 and 5-10 share a thesis
   course, or at OsloMet in 2024 and UiT from 2022 a Brage collection. For the rest
   at NTNU, UiS, OsloMet and UiT the level comes from the front page (at OsloMet
@@ -928,6 +975,18 @@ removed. 52 theses get a level, most at USN, and 3 at UiT lose it. Coverage goes
   2025) do not include them. Front pages find many of them at INN, UiA, UiT and
   USN. Coverage in 2025 is still lowest at UiB (0.17), NLA (0.36), NMBU (0.37) and
   Volda (0.42).
+- **Theses that rest on Brage or their exam alone.** 1 481 of them have an open PDF, and
+  their front pages have been read (see the decision log, 2026-12-30). 250 name neither
+  a five-year programme nor another one, 203 of them at UiA, whose title page does not
+  give the programme; 9 have no text to read. 685 have no open PDF and cannot be
+  checked. A few two-year masters may remain among these.
+- **Nine more uncertain theses, kept for now.** Three at UiA (2024) have `EN-505` or
+  `MA-502` on the front page, courses of two-year masters in DBH, but are in the lektor
+  collection. Two at UiS (2022 "Skolevegring", 2025 "Å holde roen") name "Master i
+  spesialpedagogikk". One at INN (2025, "Hvor mye listverk") tells of four years of
+  part-time study, and one at UiO (2026, "Athen som stormakt") names the two-year
+  "Profesjonsrettet master", but has a lektor course code. Two in arts and crafts at USN
+  ("Graffiti gir mening", 2022, "Tanker av tråder", 2024) could not be read.
 - **USN 2025: two uncertain theses.** Two theses in arts and crafts of 60 ECTS
   ("Fra blikk til strek", "Støtt meg") are included because the preface tells of
   five years of teacher education, but they may belong to a two-year master.
