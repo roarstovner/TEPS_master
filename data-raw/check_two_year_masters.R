@@ -3,8 +3,9 @@
 # those and lists the ones that name no five-year programme but point to another
 # one (a two-year master, or a course that DBH has under another programme).
 #
-# It changes nothing in the data: a person must look at each thesis, because lektor
-# students also write in courses that DBH has under other programmes. A thesis that
+# It changes nothing in the data: a person must read each thesis, because lektor
+# students also write in courses that DBH has under other programmes, and MGLU
+# students can use the cover of a two-year master (arts and crafts at USN). A thesis that
 # should go gets a row with "other" and a quote in
 # data-raw/nva_checked_by_hand.csv; then run data-raw/nva_frontpages.R and
 # data-raw/nva_masters.R again.

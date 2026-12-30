@@ -131,15 +131,18 @@ the scripts take the year of the harvest as the last year.
 5. **Two-year masters.** `Rscript data-raw/check_two_year_masters.R` reads the front
    pages of the included theses that only a Brage collection or their exam says are
    teacher education, and lists those that point to another programme. Only
-   theses not read before are read, so there are few after the first year. Open the
-   new ones and read the front page and the preface:
-    - *A two-year master* (the page names one, or the author ends further
-      education): a row with `"other"` and a quote in
+   theses not read before are read, so there are few after the first year. The
+   cover is a reason to look, not to remove: MGLU students in arts and crafts at USN use the
+   cover and the course code of a two-year master. Open the new ones and search the
+   *whole* text for what the author says ("grunnskolelærer", "lektor", "fem år",
+   "videreutdanning", "deltid"):
+    - *A two-year master* (the author says so, or both the course code and the
+      other theses in the exam do): a row with `"other"` and a quote in
       `data-raw/nva_checked_by_hand.csv`. If the same name will come back, add
       it to `data-raw/nva_frontpage_names.csv` too, for the theses that step 4 reads.
-    - *Five-year teacher education* ("fem år", "lektorutdanningen"): leave it.
-      Lektor students also write in courses that DBH has under other programmes. It
-      is listed again next year, so note it in the decision log.
+    - *Five-year teacher education* (the author says so): a row with the programme, or
+      `"unknown"` if the level is not given (Brage's level still counts), and a quote.
+      Then it is not listed again.
     - *Unclear*: leave it in, and note it under the known limitations.
 
    After new rows, run step 4 again.
