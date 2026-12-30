@@ -344,3 +344,26 @@ test_that("a subject, or a code of teacher education, does not point to another 
     rep(NA_character_, 5)
   )
 })
+
+test_that("a break from further education, or to educate teachers further, does not end further education", {
+  cover <- "Masteroppgave i norskdidaktikk\f"
+  expect_equal(
+    programme(paste0(cover, c(
+      "Denne masteroppgaven markerer slutten på min videreutdanning som lærer",
+      "Etter to år med videreutdanning har jeg nå fullført min masteroppgave",
+      "Det blir noen år med pause fra videreutdanning og andre studier",
+      "Hun avslutter studien med at det å videreutdanne lærere kan være viktig"
+    ))),
+    c("other", "other", NA, NA)
+  )
+})
+
+test_that("a title page that names MGLU with a level outweighs a sentence about further education", {
+  expect_equal(
+    programme(c(
+      "MASTEROPPGAVE M1GLU18H Mai 2023\fForord Oppgaven markerer slutten på min videreutdanning",
+      "Masteroppgave i norskdidaktikk\fForord Oppgaven markerer slutten på min videreutdanning"
+    )),
+    c("MGLU 1-7", "other")
+  )
+})

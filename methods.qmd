@@ -139,7 +139,9 @@ institution that published them, otherwise to the first one in
   thesis is not teacher education whatever the other signals say, unless the
   same page names primary teacher education with a level. The same goes for a
   preface that ends further education for teachers ("avslutningen på vår
-  videreutdanning"): these are practising teachers in a two-year master.
+  videreutdanning"): these are practising teachers in a two-year master. Here too, a
+  title page that names primary teacher education with a level counts more, and "noen år
+  med pause fra videreutdanning" does not count.
 
   A few theses name the programme in a way that no general rule catches: a PDF with a
   damaged font, or a single unusual sentence. They were read by a person and are listed
@@ -937,6 +939,20 @@ decimals in every year.
 | USN | 2022 | 182 | 179 | 1.01 | 1.00 |
 | USN | 2023 | 215 | 214 | 0.83 | 0.83 |
 | USN | 2024 | 172 | 167 | 0.83 | 0.81 |
+
+### 2026-12-30 — The rule for further education is tightened
+
+A preface that ends further education for teachers takes a thesis out, whatever the other
+evidence says. The check for two-year masters showed that the rule could be wrong: of
+its 34 hits among all stored front pages, two were five-year theses. One (USN 2023) looks
+forward to "noen år med pause fra videreutdanning", and one (OsloMet 2023, class code
+`M1GLU18H`) cites a study about "å videreutdanne lærere". Neither had been removed, because
+the rule had not been used on them, but a thesis could have been in a later year.
+
+Now "pause" before the word and the verb "videreutdanne" do not count, and a title page
+that names primary teacher education with a level outweighs the sentence, as it already
+did for a listed two-year master. The other 32 hits are the same, among them the 12 theses
+removed at UiT. The data do not change: 9 417 theses.
 
 ## Known limitations (as of 2026-12-30)
 

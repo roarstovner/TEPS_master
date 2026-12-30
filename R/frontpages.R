@@ -94,7 +94,8 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 #      gives "other": the thesis is then not five-year teacher education,
 #      whatever the other signals say. Such a name comes before all of the
 #      above, unless the first page itself has the level (1): the preface of a
-#      two-year master may tell of an earlier teacher education;
+#      two-year master may tell of an earlier teacher education. A preface that ends
+#      further education for teachers counts in the same way;
 #   5. on the first page: the name of a thesis course that only teacher
 #      education has ("Masteroppgave i KRLE" at NTNU);
 #   6. on the first page: primary teacher education without a level ("unknown");
@@ -140,14 +141,15 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     "LUPE" = "(?i)l(æ|ae)r[ea]?r?utdann?ing i praktiske og estetiske fag"
   ))
   from_list <- programme_from_listed_name(title_pages, listed)
-  two_year <- from_list %in% other_programme & is.na(programme_from_keywords(title_pages, level_patterns))
+  two_year <- (from_list %in% other_programme | is_further_education(text)) &
+    is.na(programme_from_keywords(title_pages, level_patterns))
   from_name <- programme_from_thesis_name(first_page, year, names)
   without_level <- programme_from_keywords(title_pages, c(
     "unknown" = "(?i)(?<!(institutt|avdeling|fakultet|seksjon) for )grunnsk[ou]lel(æ|ae)r[ea]rutdanning|(?<![A-Za-z])M?A?GLU(?![A-Za-z])"
   ))
 
   first_pages <- if_else(
-    two_year | is_further_education(text), other_programme,
+    two_year, other_programme,
     coalesce(with_level, from_code, lektor, from_list, from_name, without_level)
   )
   # The preface matters only where the first pages give no programme (it is slow to search)
@@ -196,11 +198,12 @@ pages_with_programme <- function(text, always) {
 
 # Does the preface say that the author ends further education for teachers
 # ("avslutningen på vår videreutdanning")? UiT's MA for practising teachers has the
-# same thesis courses as the five-year programme.
+# same thesis courses as the five-year programme. "Noen år med pause fra
+# videreutdanning" does not count, nor does "å videreutdanne lærere".
 is_further_education <- function(text) {
   str_squish(str_replace_all(text, "\\f", " ")) |>
     str_detect(paste0(
-      "(?i)(slut[tn]|punktum|år med)[^.!?]{0,60}(?<!pedagogisk )(videre ?utdann|lærerspesialistutdann)"
+      "(?i)(slut[tn]|punktum|år med)((?!pause)[^.!?]){0,60}(?<!pedagogisk )(videre ?utdann(ing|else)|lærerspesialistutdann)"
     )) |>
     coalesce(FALSE)
 }
