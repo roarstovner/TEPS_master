@@ -1002,6 +1002,42 @@ is lost (see the known limitations).
 
 The lesson is in the yearly update (README): the cover is a reason to look, not to remove.
 
+### 2026-12-30 — The 11 USN theses in arts and crafts stay out
+
+*Why again.* 11 theses at USN were removed earlier the same day because their front
+pages name "Master i design, kunst og håndverk" (or `60MASTON`, or its programme code
+747). The entry above shows that MGLU students use the same cover, so the cover does not
+prove a two-year master. All files of the 11 have now been searched in full text for
+what the authors say about themselves.
+
+*Result.* None of them is five-year teacher education, and all 11 stay out. No author
+writes of becoming a "grunnskolelærer" or of five years of teacher education. Most are
+experienced teachers who took the master's beside their work:
+
+| Thesis | What the author says |
+|---|---|
+| 2023, "Taktile møter" | "Selv arbeider jeg som faglærer ved en spesialskole"; earlier "Lærerspesialist studier på Notodden" |
+| 2023, "Eksperimentering med tekstilrester" | Educated as "faglærer i formgivning, kunst og håndverk"; the group was together "i alle fire årene" |
+| 2023, "Lærelyst" | Teacher in upper secondary school; "disse 4 årene"; thanks the employer for time off for "master-samlingsdager" |
+| 2023, "Pedagogiske praksiser i kreative fellesskap" | "Min utdanning som faglærer i design, kunst og håndverk" |
+| 2023, "Gjenbruk av plast" | "Etter mange år som faglærer i videregående skole", "deltidsstudent" |
+| 2023, "Identitet og selvbilde i skapende prosesser" | Teacher in lower secondary school; fellow students "helt fra lærerspesialistutdanningen" |
+| 2023, "Tilstede i bevegelse og linjer" | "Eg er lærar i kunst og handverk i 8. klasse dette skuleåret. Samtidig studerer eg" |
+| 2023, "Be(come)ing aware" | A flower designer, weaver and seamstress, and "a teacher of students and future teachers" |
+| 2023, "Medvirkning i kunst og håndverk" | Took "førskolelærerstudiet" and has led departments in kindergartens |
+| 2023, "Karaktertrekk i leire" | "Jeg har de siste 20 årene undervist i både barneskole og ungdomsskole" |
+| 2024, "Nysgjerrighet" | Little: a wish "om å ta en master i kunst og håndverk". Rests mostly on the next paragraph |
+
+*The library agrees.* In 2022–24 all 38 theses that NVA has under USN's Institutt for
+estetiske fag (`222.59.5.0`), these 11 among them, are outside the library's two MGLU
+collections. The arts and crafts theses that were put back are in those collections and are
+registered directly under the faculty (`222.59.0.0`). So at USN the unit and the collection
+tell the two programmes apart where the cover does not. The unit probably follows
+from the collection, so this counts as one piece of evidence, not two.
+
+*Consequences.* The data are unchanged (9 423 theses). The 11 have no row in
+`data-raw/nva_checked_by_hand.csv`: the exam rule already leaves them out.
+
 ## Known limitations (as of 2026-12-30)
 
 - **The MGLU level is unknown for 1 060 theses.** Most are at NTNU (455),

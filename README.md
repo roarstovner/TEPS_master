@@ -133,7 +133,9 @@ the scripts take the year of the harvest as the last year.
    teacher education, and lists those that point to another programme. Only
    theses not read before are read, so there are few after the first year. The
    cover is a reason to look, not to remove: MGLU students in arts and crafts at USN use the
-   cover and the course code of a two-year master. Open the new ones and search the
+   cover and the course code of a two-year master. (There the unit helps: the two-year
+   theses are under Institutt for estetiske fag in NVA, the MGLU theses under the
+   faculty, see the decision log, 2026-12-30.) Open the new ones and search the
    *whole* text for what the author says ("grunnskolelærer", "lektor", "fem år",
    "videreutdanning", "deltid"):
     - *A two-year master* (the author says so, or both the course code and the
