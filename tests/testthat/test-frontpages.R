@@ -144,7 +144,7 @@ test_that("a subject or a department is not enough", {
 })
 
 test_that("front pages are read for theses without a known level and with an open PDF, in the listed units", {
-  units <- tibble::tibble(institution_short = c("a", "b", "d"), unit = c(NA, "194.67.80", NA), from_year = c(NA, NA, "2024"))
+  units <- tibble::tibble(institution_short = c("a", "b", "d"), unit = c(NA, "194.67.80", NA), from_year = c(NA, NA, "2024"), courses = NA_character_)
   classified <- tibble::tribble(
     ~nva_id, ~institution_short, ~year, ~signal_course, ~files, ~creator_affiliations,
     "r1", "a", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # the whole institution is listed
@@ -158,8 +158,19 @@ test_that("front pages are read for theses without a known level and with an ope
     "r9", "d", 2023L, NA, "Oppgave.pdf <OpenFile>", NA, # this institution is read from 2024
     "r10", "d", 2024L, NA, "Oppgave.pdf <OpenFile>", NA
   ) |>
-    mutate(course_other = nva_id == "r8", abstract = NA_character_, signal_files = NA_character_, signal_tags = NA_character_, signal_brage = NA_character_)
+    mutate(course_other = nva_id == "r8", course = NA_character_, abstract = NA_character_, signal_files = NA_character_, signal_tags = NA_character_, signal_description = NA_character_, signal_brage = NA_character_)
   expect_equal(frontpage_candidates(classified, units)$nva_id, c("r1", "r5", "r10"))
+})
+
+test_that("where courses are listed, only their theses are read, although DBH has them under another programme", {
+  units <- tibble::tibble(institution_short = "uib", unit = NA, from_year = NA, courses = "NOLISP350;RELV350")
+  classified <- tibble::tibble(
+    nva_id = paste0("r", 1:4), institution_short = "uib", year = 2023L, files = "Oppgave.pdf <OpenFile>",
+    course = c("NOLISP350", "RELV350", "JUS399", NA), course_other = c(TRUE, TRUE, TRUE, FALSE),
+    creator_affiliations = NA_character_, abstract = NA_character_, signal_course = NA_character_, signal_files = NA_character_,
+    signal_tags = NA_character_, signal_description = NA_character_, signal_brage = NA_character_
+  )
+  expect_equal(frontpage_candidates(classified, units)$nva_id, c("r1", "r2"))
 })
 
 test_that("a programme code without digits counts in capitals, as a word of its own", {
@@ -221,4 +232,91 @@ test_that("a subject with a level gives the level of a thesis known to be teache
   expect_equal(programme(text, teacher_ed = TRUE), "MGLU 1-7")
   expect_equal(programme(paste0(text, "\fEtter fem år på lærerutdanningen")), "MGLU 1-7")
   expect_equal(programme(paste0(text, "\fEtter fem år på lektorutdanningen")), "MGLU 1-7")
+})
+
+test_that("English names of lektor education count, also at UiO", {
+  expect_equal(
+    programme(c(
+      "MA Thesis in English literature, Secondary Teacher Training, 30 credits",
+      "Secondary Teacher Programme Department of Literature",
+      "Department of Teacher Education and School Research"
+    )),
+    c("Lektor 8-13", "Lektor 8-13", NA)
+  )
+})
+
+test_that("a later title page counts like the first page, but not an ordinary page", {
+  expect_equal(
+    programme(c(
+      "Elevers lesing Kari Nordmann\f\fMASTER'S THESIS Study programme: Advanced Teacher Education for levels 8-13", # UiS
+      "Bitch\f\fLanguage studies with teacher education Submission date: May 2022", # NTNU
+      "Elevers lesing\f\fInformantene har gått på en lektorutdanning"
+    )),
+    c("Lektor 8-13", "Lektor 8-13", NA)
+  )
+})
+
+test_that("the semester in the middle of the programme (UiS's form) does not hide it", {
+  expect_equal(
+    programme(c(
+      "Study programme: Advanced teacher Spring term, 2022 education for levels 8-13",
+      "Studieprogram: Grunnskolelærer for trinn 5 - Vårsemesteret, 2022 10"
+    )),
+    c("Lektor 8-13", "MGLU 5-10")
+  )
+})
+
+test_that("a level in brackets counts, but not a form that is not filled in", {
+  expect_equal(programme(c("Teacher Education [1-7]", "Teacher Education [1-7/ 5-10]", "Thesis in Teacher Education Year 1.-7")), c("MGLU 1-7", NA, "MGLU 1-7"))
+})
+
+test_that("codes with a space, a stray hyphen or mathematical letters are read", {
+  expect_equal(
+    programme(c("AVH 5055 Masteroppgave", "Course code: AVH- 5055", "Master i historie...AVH5055...Mai 2024", "\U0001D434\U0001D449\U0001D43B5055")),
+    rep("Lektor 8-13", 4)
+  )
+})
+
+test_that("a lektor code without digits counts on later pages too", {
+  expect_equal(programme("Master's thesis in Biology\fPreface. A part of my teacher education (MLREAL) at NTNU"), "Lektor 8-13")
+})
+
+test_that("a preface that ends primary teacher education now counts without \"fem år\"", {
+  expect_equal(
+    programme(paste0("Masteroppgave i norskdidaktikk\f", c(
+      "Denne masteroppgaven markerer slutten på grunnskolelærerutdanningen ved NTNU",
+      "markerer slutten på mitt studieløp som grunnskolelærer 1.-7. trinn",
+      "Denne masteroppgåva markerer slutten på mi tid ved Grunnskulelærarutdanninga",
+      "slutten på mine fem år på grunnskolelærer-\n utdanningen", # divided at the end of the line
+      "jeg avslutter med dette grunnskoleutdanningen for 5.-10. trinn",
+      "Jeg avsluttet grunnskolelærerutdanningen i 2018", # an earlier degree
+      "Utvalget er studenter ved grunnskolelærerutdanningen"
+    ))),
+    c("unknown", "MGLU 1-7", "unknown", "unknown", "MGLU 5-10", NA, NA)
+  )
+})
+
+test_that("a preface where the author writes as a lektor student counts", {
+  expect_equal(
+    programme(paste0("Masteroppgave\f", c(
+      "slutten på et femårig lektorløp ved NTNU",
+      "Nå som jeg skriver mine siste ord som lektorstudent",
+      "Oppgaven er skrevet under lektorutdanning i realfag",
+      "This thesis concludes my Master's degree in Natural Science with Teacher Education",
+      "Informantene var lektorstudenter"
+    ))),
+    c(rep("Lektor 8-13", 4), NA)
+  )
+})
+
+test_that("a preface that ends further education for teachers gives \"other\"", {
+  uit_keys <- tibble::tibble(key = "LER-3903", year = 2024L, programme = "unknown")
+  expect_equal(
+    programme_from_frontpage(paste0("Masteroppgave i matematikkdidaktikk, LER-3903\f", c(
+      "markerer avslutningen på vår videreutdanning som lærere ved UiT",
+      "setter punktum for min videreutdanning",
+      "markerer slutten på fem år. Mange lærere tar videreutdanning" # not the same sentence
+    )), rep(2024L, 3), uit_keys, no_thesis_names),
+    c("other", "other", "unknown")
+  )
 })

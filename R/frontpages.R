@@ -29,22 +29,32 @@ read_frontpage <- function(id, pages = 10) {
 # other signals or without a level from them (a shared course, or only the
 # exam), without the course code of another programme, with an open PDF, and
 # from a unit in units
-# (data-raw/nva_frontpage_units.csv: institution_short, unit, from_year; an
-# empty unit is the whole institution, "194.67.80" also covers the units below
-# it; an empty from_year is 2022).
+# (data-raw/nva_frontpage_units.csv: institution_short, unit, from_year, courses;
+# an empty unit is the whole institution, "194.67.80" also covers the units below
+# it; an empty from_year is 2022). A row with courses ("NOLISP350;RELV350") reads
+# only the theses with these course codes, and reads them although DBH has the
+# courses under another programme: at UiB lektor students write in the ordinary
+# master's courses.
 # classified comes from classify_nva() without front pages.
 frontpage_candidates <- function(classified, units) {
   units <- units |> mutate(from_year = coalesce(as.integer(from_year), 2022L))
   affiliations <- coalesce(classified$creator_affiliations, "")
-  in_units <- pmap_lgl(list(classified$institution_short, classified$year, affiliations), \(i, year, affiliations) {
-    unit <- units$unit[units$institution_short == i & units$from_year <= year]
-    any(is.na(unit)) || any(str_detect(paste0("||", affiliations), fixed(paste0("||", unit, "."))))
+  in_units <- function(units) {
+    pmap_lgl(list(classified$institution_short, classified$year, affiliations), \(i, year, affiliations) {
+      unit <- units$unit[units$institution_short == i & units$from_year <= year]
+      any(is.na(unit)) || any(str_detect(paste0("||", affiliations), fixed(paste0("||", unit, "."))))
+    })
+  }
+  listed_courses <- units |> filter(!is.na(courses)) |> tidyr::separate_longer_delim(courses, ";")
+  in_course <- pmap_lgl(list(classified$institution_short, classified$year, classified$course), \(i, year, course) {
+    course %in% listed_courses$courses[listed_courses$institution_short == i & listed_courses$from_year <= year]
   })
   has_level <- \(x) x %in% programme_labels
   level_known <- has_level(classified$signal_course) | has_level(classified$signal_files) |
-    has_level(classified$signal_tags) | has_level(classified$signal_brage)
+    has_level(classified$signal_tags) | has_level(classified$signal_description) |
+    has_level(classified$signal_brage)
   classified |>
-    filter(in_units, !level_known, !course_other, year >= 2022, has_open_pdf(files), is.na(embargo_date(abstract)))
+    filter(in_units(filter(units, is.na(courses))) & !course_other | in_course, !level_known, year >= 2022, has_open_pdf(files), is.na(embargo_date(abstract)))
 }
 
 # Read the records in ids that are not in the cache file yet, and those that
@@ -95,23 +105,26 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 # there. A subject that two-year masters use too ("Masteroppgave i
 # norskdidaktikk" at NTNU) or a department is not enough. "Master med integrert
 # praktisk-pedagogisk utdanning" is a two-year programme and counts as nothing.
-programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, teacher_ed = FALSE, listed = no_listed_names) {
+programme_from_frontpage <- functionprogramme_from_frontpage <- function(text, year, keys, names = no_thesis_names, teacher_ed = FALSE, listed = no_listed_names) {
+  text <- clean_text(text)
   first_page <- str_squish(str_extract(text, "^[^\\f]*"))
-  two_pages <- str_extract(text, "^[^\\f]*(\\f[^\\f]*)?")
-  one_line <- str_squish(str_replace_all(two_pages, "\\f", " "))
+  title_pages <- pages_with_programme(text, always = 1)
+  start_pages <- pages_with_programme(text, always = 1:2)
 
-  glu <- "(g?runnsk[ou]le(l(æ|ae)r[ea]r?)?\\w*|(?<![A-Za-z])M?A?GLU|primary (school |and lower secondary )?(school )?teacher education|(masteroppg\\w+|master) i l(æ|ae)r[ea]rutdanning)[^0-9]{0,30}"
-  teacher_education <- "teacher education,? ?(for )?(years |grades |levels )?" # "Teacher Education 1-7": the level must follow at once
+  glu <- "(g?r?unnsk[ou]le(l(æ|ae)r[ea]r?)?\\w*|(?<![A-Za-z])M?A?GLU|primary (school |and lower secondary )?(school )?teacher education|(masteroppg\\w+|master) i l(æ|ae)r[ea]rutdanning)[^0-9]{0,30}"
+  teacher_education <- "teacher education,? ?(for )?(years? |grades? |levels? )?\\[?(?!1-7 ?/)" # "Teacher Education 1-7": the level must follow at once. "[1-7/ 5-10]" is UiS's form, not filled in
   level_patterns <- c(
     "MGLU 1-7" = paste0("(?i)(", glu, "|", teacher_education, ")", one_to_seven, "|(?<![A-Za-z])M1GLU"),
     "MGLU 5-10" = paste0("(?i)(", glu, "|", teacher_education, ")", five_to_ten, "|(?<![A-Za-z])M5GLU")
   )
-  with_level <- programme_from_keywords(one_line, level_patterns)
+  with_level <- programme_from_keywords(start_pages, level_patterns)
 
-  words <- str_replace_all(two_pages, "[\\f:/\"]|\\.(?=\\s|$)", " ") # "AVH5055: Masteroppgave", "LER-3903."
+  words <- str_replace_all(start_pages, "[:/\"–]|\\.{2,}|\\.(?=\\s|$)", " ") # "AVH5055: Masteroppgave", "LER-3903."
+  # "SDID 4009" is SDID4009 and "EN 503" is EN-503
+  words <- str_replace_all(words, "\\b([A-ZÆØÅ]{2,6})-? (\\d{3,4}\\S*)", "\\1\\2 \\1-\\2")
   from_code <- coalesce(
     programme_from_codes_in_text(words, year, keys),
-    programme_from_letter_codes(first_page, keys)
+    programme_from_letter_codes(str_squish(text), keys)
   )
   # "Lektor" as a word of its own, close after "Masteroppgave i" or "Studieprogram:".
   # No colon between them, so that "Veileder: lektor A" does not count.
@@ -119,22 +132,28 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     "((master|hoved)oppg\\w+ i|thesis in|(studieprogram|study program)[^:]{0,20}:)",
     "[^:]{0,45}(?<![\\w-])lektor(?![\\w-])"
   )
-  lektor <- programme_from_keywords(first_page, c(
+  lektor <- programme_from_keywords(title_pages, c(
     "Lektor 8-13" = paste0(
       "(?i)lektor ?(program|utd?ann?ing|degree)|for lektorstudent|(integrated|advanced) teacher (education|training|programme?)",
-      "|lecturer education|lector program|with teacher education|", lektor_as_programme
+      "|secondary teacher (training|programme?)|lecturer education|lector program|with teacher education|", lektor_as_programme
     ),
     "LUPE" = "(?i)l(æ|ae)r[ea]?r?utdann?ing i praktiske og estetiske fag"
   ))
-  from_list <- programme_from_listed_name(first_page, listed)
-  two_year <- from_list %in% other_programme & is.na(programme_from_keywords(first_page, level_patterns))
+  from_list <- programme_from_listed_name(title_pages, listed)
+  two_year <- from_list %in% other_programme & is.na(programme_from_keywords(title_pages, level_patterns))
   from_name <- programme_from_thesis_name(first_page, year, names)
-  without_level <- programme_from_keywords(first_page, c(
+  without_level <- programme_from_keywords(title_pages, c(
     "unknown" = "(?i)(?<!(institutt|avdeling|fakultet|seksjon) for )grunnsk[ou]lel(æ|ae)r[ea]rutdanning|(?<![A-Za-z])M?A?GLU(?![A-Za-z])"
   ))
 
-  preface <- programme_from_preface(text)
-  first_pages <- if_else(two_year, other_programme, coalesce(with_level, from_code, lektor, from_list, from_name, without_level))
+  first_pages <- if_else(
+    two_year | is_further_education(text), other_programme,
+    coalesce(with_level, from_code, lektor, from_list, from_name, without_level)
+  )
+  # The preface matters only where the first pages give no programme (it is slow to search)
+  preface <- rep(NA_character_, length(text))
+  ask_preface <- is.na(first_pages) | first_pages %in% unknown_programme
+  preface[ask_preface] <- programme_from_preface(text[ask_preface])
   programme <- coalesce(first_pages, preface)
 
   # The level, if it is still missing. "Masteroppgave i norskdidaktikk 1.-7.
@@ -148,6 +167,42 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     coalesce(preface)
   needs_level <- programme %in% unknown_programme | is.na(first_pages) & (!is.na(preface) | teacher_ed)
   if_else(needs_level & level %in% c("MGLU 1-7", "MGLU 5-10"), level, programme)
+}
+
+# The text of the PDF, made easier to search: letters in one form (some PDFs have
+# "å" as two characters, or codes in mathematical italics), one kind of hyphen,
+# words divided at the end of a line put together, and without the semester that
+# UiS's form puts in the middle of the programme ("Advanced teacher Spring term,
+# 2022 education for levels 8-13").
+clean_text <- function(text) {
+  text |>
+    stringi::stri_trans_nfkc() |>
+    str_replace_all("[−‐‑]", "-") |>
+    str_replace_all("(?<=[a-zæøå])-[ \\n]++(?!(og|eller|and|or)\\b)(?=[a-zæøå])", "") |>
+    str_replace_all("(?i)(the )?((vår|høst)semesteret|(spring|autumn|fall) (term|semester)),?\\s+20\\d\\d", " ")
+}
+
+# The first pages where the programme can stand, in one line: the pages in
+# `always`, and those of the next pages up to the fourth that are title pages too
+# (a cover of the student's own often comes before the university's form). They
+# are known by a field such as "Study programme:" or "Supervisor:".
+pages_with_programme <- function(text, always) {
+  field <- "(?i)(studieprogram|study program|submission date|innlevert|veileder|supervisor|emnekode|course code)[^:.\\n]{0,30}:|\\n *(masteroppg[aå]ve i|master.s thesis in) "
+  map_chr(str_split(text, "\\f"), \(pages) {
+    pages <- head(pages, 4)
+    str_squish(paste(pages[seq_along(pages) %in% always | str_detect(pages, field)], collapse = " "))
+  })
+}
+
+# Does the preface say that the author ends further education for teachers
+# ("avslutningen på vår videreutdanning")? UiT's MA for practising teachers has the
+# same thesis courses as the five-year programme.
+is_further_education <- function(text) {
+  str_squish(str_replace_all(text, "\\f", " ")) |>
+    str_detect(paste0(
+      "(?i)(slut[tn]|punktum|år med)[^.!?]{0,60}(?<!pedagogisk )(videre ?utdann|lærerspesialistutdann)"
+    )) |>
+    coalesce(FALSE)
 }
 
 # The programme of the first listed name that stands in the text, in small or
@@ -170,17 +225,31 @@ five_to_ten <- "5\\.?\\s*[-–]\\s*10"
 # 5-10". "fem år" must stand close before the education, because later pages
 # mention teacher education for many reasons. Kindergarten and subject teacher
 # education ("barnehagelærerutdanning", "faglærerutdanning") do not count.
+# Without "fem år" it is enough that the thesis ends primary teacher education
+# now: "markerer slutten på grunnskolelærerutdanningen", "avslutter mitt studieløp
+# som grunnskolelærer 1-7", but not "da jeg avsluttet ..." (an earlier degree).
 # For lektor education it is enough that the author writes of it as their own:
-# "levert inn under Lektorprogrammet", "mine medstudenter på lektorstudiet".
+# "levert inn under Lektorprogrammet", "mine medstudenter på lektorstudiet",
+# "min tid som lektorstudent", "a Master's degree in Natural Science with
+# Teacher Education" (NTNU).
 programme_from_preface <- function(text) {
-  five_years <- "(?i)(?<![a-zæøå0-9])((fem|5)[ -]?(\\w+,? ){0,4}år(ene|ig|ige)?|five[ -](\\w+ )?years?) [^.!?]{0,45}?(?<![a-zæøå])"
-  glu <- "grunnsk[ou]lel(æ|ae)r[ea]r?(utdann|stud)\\w* (for )?(trinn )?"
+  five_years <- "(?i)(?<![a-zæøå0-9])((fem|5)[ -]?(\\w+,? ){0,4}(studie)?år(ene|ig|ige)?|(five|5)[ -](\\w+ )?years?) [^.!?]{0,45}?(?<![a-zæøå])"
+  glu <- "(grunnsk[ou]le(l(æ|ae)r[ea]r?)?(utdann|stud)\\w*|M?A?GLU) (for )?(trinn )?"
+  ends <- "(?i)(avslutter|avsluttende|avsluttande|slutten|fullfører|siste arbeid)[^.!?]{0,90} (på|ved|i|av|for|som|til|dette|jeg|eg|vi) (master i )?"
+  primary_teacher <- "grunnsk[ou]le(l(æ|ae)r[ea]r?(utdann\\w*|stud\\w*|e)?|utdann\\w*) (for |fra )?(trinn )?"
   own <- "(?i)(takk|medstud|avslut|slutt|marker|levert|gjennomfør|startet|begynte|\\bmin\\b|\\bmi\\b|mine|mitt|vår|tiden|tida|del av|submitted|thank)[^.!?]{0,120}(på|ved|under|fra|i|av|from|at|of|programme) "
+  written_for <- "(skrevet|skriven|masteroppg[aå]ve?n?) (på|for|under|ved|som en del av) "
+  english <- "(natural sciences?|social sciences?|language studies) (with|for) teach(er|ing) education"
   programme_from_keywords(str_squish(str_replace_all(text, "\\f", " ")), c(
-    "Lektor 8-13" = paste0(five_years, "lektor(utdann|program|stud)|", own, "lektor(programm?et|studiet|utdann?ing(en|a))"),
-    "MGLU 1-7" = paste0(five_years, glu, one_to_seven),
-    "MGLU 5-10" = paste0(five_years, glu, five_to_ten),
-    "unknown" = paste0(five_years, "(grunnsk[ou]le)?l(æ|ae)r[ea]r?(utdann|stud)")
+    "Lektor 8-13" = paste0(
+      five_years, "lektor(utdann|program|stud|løp| i )|",
+      own, "lektor(programm?et|studiet|utdann?ing(en|a))|",
+      written_for, "lektorutdann?ing(en|a)?|",
+      "(\\b(jeg|eg|min|mi|mine|mitt|våre|vårt|år)\\b|slutten på|tiden)[^.!?]{0,30} som lektorstudent|", english
+    ),
+    "MGLU 1-7" = paste0(five_years, glu, one_to_seven, "|", ends, primary_teacher, one_to_seven),
+    "MGLU 5-10" = paste0(five_years, glu, five_to_ten, "|", ends, primary_teacher, five_to_ten),
+    "unknown" = paste0(five_years, "((grunnsk[ou]le)?l(æ|ae)r[ea]r?(utdann|stud)|grunnsk[ou]leutdann|M?A?GLU(?![A-Za-z]))|", ends, "grunnsk[ou]le(l(æ|ae)r[ea]r?|utdann)")
   ))
 }
 

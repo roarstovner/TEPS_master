@@ -39,9 +39,10 @@ keys <- dbh_keys_by_institution(institutions, dbh_dir, years = 2021:last_year, s
 aliases <- read_csv("data-raw/nva_course_aliases.csv", col_types = cols(.default = "c"))
 brage <- read_csv("data/brage_programmes.csv", col_types = cols(.default = "c", year = "i")) # from data-raw/brage_programmes.R
 frontpages <- read_csv("data/nva_frontpages.csv", col_types = cols(.default = "c")) # from data-raw/nva_frontpages.R
+held_back <- read_csv("data-raw/nva_exam_held_back.csv", col_types = cols(.default = "c"))$nva_id # only their exam says teacher education; not looked at yet
 
 nva <- nva_prepare(nva, institutions)
-classified <- classify_nva(nva, keys, aliases, brage, frontpages)
+classified <- classify_nva(nva, keys, aliases, brage, frontpages, held_back)
 
 # Deduplication ---------------------------------------------------------------
 
@@ -61,7 +62,7 @@ saveRDS(nva_masters, "data/nva_masters.RDS")
 # 2022-24 the pipeline finds without the Brage signal.
 coverage <- nva_coverage(nva_masters, readRDS(file.path(dbh_dir, "dbh_104.rds")), institutions, years = 2022:last_year)
 agreement <- nva |>
-  classify_nva(keys, aliases, brage[0, ], frontpages) |>
+  classify_nva(keys, aliases, brage[0, ], frontpages, held_back) |>
   nva_brage_agreement(brage)
 
 coverage |>

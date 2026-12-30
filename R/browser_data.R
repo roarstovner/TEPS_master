@@ -37,6 +37,7 @@ browser_signals <- tibble::tribble(
   "brage",     "Brage-samling",
   "tags",      "Emneord",
   "files",     "Filnavn",
+  "description", "Beskrivelse",
   "frontpage", "Forside"
 )
 

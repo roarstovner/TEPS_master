@@ -41,13 +41,14 @@ test_that("programme_from_codes_in_text() finds course codes among the words", {
   text <- c(
     "UTLED4090-25V Masteroppgave.pdf", # a code with a semester
     "SDID4009-Masteroppgave.pdf", # a code at the start of a word
+    "Nordmann--MA-thesis--2024--SDID4009.pdf", # and after a hyphen (UiO)
     "MPED4000.pdf", # a code of another programme counts as nothing
     "Bilde 2024.jpg",
     NA
   )
   expect_equal(
-    programme_from_codes_in_text(text, rep(2024L, 5), keys$x),
-    c("Lektor 8-13", "MGLU 5-10", NA, NA, NA)
+    programme_from_codes_in_text(text, rep(2024L, 6), keys$x),
+    c("Lektor 8-13", "MGLU 5-10", "MGLU 5-10", NA, NA, NA)
   )
 })
 
@@ -65,11 +66,27 @@ test_that("signal_files() reads codes, else programme words, in the file names",
 test_that("signal_tags() reads codes, else programme names, in the tags", {
   nva <- records(tags = c(
     "GEO 3900||geografi",
+    "GEO3900||070||kart", # UiT: the course and the exam number are two tags
     "Lektorutdanning i realfag for trinn 8-13",
     "Grunnskolelærerutdanning 1.-7. trinn",
     "matematikk"
   ))
-  expect_equal(signal_tags(nva, keys), c("Lektor 8-13", "Lektor 8-13", "MGLU 1-7", NA))
+  expect_equal(signal_tags(nva, keys), c("Lektor 8-13", "Lektor 8-13", "Lektor 8-13", "MGLU 1-7", NA))
+})
+
+test_that("signal_description() reads the programme, not a faculty or a supervisor", {
+  nva <- records(description = c(
+    "Master i grunnskolelærerutdanning 5. - 10. trinn, engelsk. Høgskulen på Vestlandet",
+    "Grunnskulelærarutdanning 1-7. Fakultet for lærarutdanning, kultur og idrett",
+    "MGBSP550 Institutt for pedagogikk GLU5-10, HVL campus Stord",
+    "Masteroppgave for lektorutdanning i samfunnsfag - Nord universitet 2022",
+    "Masteroppgave - Lektor i kroppsøving og idrettsfag - 2024",
+    "Master i grunnskolelærerutdanning, norskfaget",
+    "Master i didaktiske praksiser. Fakultet for lærerutdanning, kultur og idrett",
+    "Masteroppgave i teologi. Veileder: Førstelektor i etikk",
+    NA
+  ))
+  expect_equal(signal_description(nva), c("MGLU 5-10", "MGLU 1-7", "MGLU 5-10", "Lektor 8-13", "Lektor 8-13", "unknown", NA, NA, NA))
 })
 
 test_that("signal_exam() gives an exam flow the most common answer of the other signals", {

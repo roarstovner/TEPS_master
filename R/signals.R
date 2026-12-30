@@ -1,5 +1,5 @@
-# The six signals that a record is a teacher-education thesis: course code,
-# file names, tags, Brage handle, front page and exam flow. methods.qmd, "Identifying the
+# The seven signals that a record is a teacher-education thesis: course code,
+# file names, tags, description, Brage handle, front page and exam flow. methods.qmd, "Identifying the
 # theses in NVA". R/classify.R runs them and combines their answers.
 #
 # Each signal_*() function looks at one kind of evidence and returns one value
@@ -86,8 +86,12 @@ programme_from_codes_in_text <- function(text, year, keys, min_len = 4) {
   lead <- tokens |>
     mutate(token = str_extract(token, "^[A-Za-zÆØÅæøå]{2,}-?\\d{2,}[A-Za-z]?(?=$|[-])")) |>
     filter(!is.na(token))
+  # and a code after a hyphen: "MA-thesis--2022--EDID4009", "Masteroppgave-HIS4095L-vedlegg"
+  after_hyphen <- tokens |>
+    mutate(token = str_match(token, "-([A-Za-zÆØÅæøå]{2,}\\d{3,}[A-Za-z]?)(?=$|-)")[, 2]) |>
+    filter(!is.na(token))
 
-  found <- bind_rows(tokens, lead) |>
+  found <- bind_rows(tokens, lead, after_hyphen) |>
     mutate(programme = coalesce(
       programme_from_code(token, year[row], keys),
       # semester in the code: "UTLED4090-25V"
@@ -115,8 +119,9 @@ signal_files <- function(nva, keys) {
 # Tags: course codes (NTNU and UiT tag theses with them), else programme names
 # ("Lektorutdanning i realfag for trinn 8-13, ...").
 signal_tags <- function(nva, keys) {
-  # "GEO 3900" is written as "GEO3900" in the keys
-  tags <- str_remove_all(str_replace_all(nva$tags, "\\|\\|", " "), " (?=\\d)")
+  # "GEO 3900" is written as "GEO3900" in the keys. The tags stay apart, so that
+  # UiT's "HIS-3980||070" (course and exam number) is not read as "HIS-3980070".
+  tags <- str_remove_all(nva$tags, " (?=\\d)")
   from_code <- per_institution(tags, nva$institution_short, nva$year, keys, \(x, y, k) programme_from_codes_in_text(x, y, k, min_len = 3))
   from_words <- programme_from_keywords(nva$tags, c(
     "MGLU 1-7" = "(?i)grunnskolel(æ|ae)rer\\w*\\s*(utdanning)?\\D{0,15}1\\.?\\s*[-–]\\s*7",
@@ -124,6 +129,22 @@ signal_tags <- function(nva, keys) {
     "Lektor 8-13" = "(?i)lektor\\s*(utdanning|program)|masteroppg\\w+ i lektor"
   ))
   coalesce(from_code, from_words)
+}
+
+# Description: a free text the library or the student wrote about the thesis,
+# often with the programme ("Master i grunnskolelærerutdanning 5. - 10. trinn,
+# engelsk. Høgskulen på Vestlandet", "Masteroppgave for lektorutdanning i
+# samfunnsfag"). Only the name of the programme counts, not a faculty
+# ("Fakultet for lærerutdanning, kultur og idrett").
+signal_description <- function(nva) {
+  glu <- "(?i)(grunnsk[ou]lel(æ|ae)r\\w*|(?<![A-Za-z])M?A?GLU)"
+  programme_from_keywords(nva$description, c(
+    "MGLU 1-7" = paste0(glu, "\\D{0,15}", one_to_seven),
+    "MGLU 5-10" = paste0(glu, "\\D{0,15}", five_to_ten),
+    # "lektor" as a word of its own, so that "førstelektor i norsk" does not count
+    "Lektor 8-13" = "(?i)^master[^:.]{0,30}(?<![\\w-])lektor(utdann?ing\\w*|program\\w*)? i ",
+    "unknown" = "(?i)^master\\w* i grunnsk[ou]lel(æ|ae)r"
+  ))
 }
 
 

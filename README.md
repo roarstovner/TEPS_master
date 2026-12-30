@@ -51,7 +51,7 @@ inputs                               step (file in R/)                      outp
 NVA API                         ──▶  1 nva_harvest.R  harvest the records
 DBH tables 208, 347             ──▶  2 dbh_codes.R    which course codes
                                                       are teacher education
-course aliases, Brage table,    ──▶  3 signals.R      six kinds of evidence
+course aliases, Brage table,    ──▶  3 signals.R      seven kinds of evidence
 front pages
                                      4 classify.R     combine the evidence
                                      5 deduplicate.R  merge group theses
@@ -64,7 +64,7 @@ DBH table 104                   ──▶  7 coverage.R     theses vs graduates 
 | `programmes.R` | The four programmes and the words the code uses for them | `combine_programmes()` |
 | `nva_harvest.R` | Harvests `DegreeMaster` records from NVA, one row per record | `nva_harvest()`, `nva_slim_record()` |
 | `dbh_codes.R` | Which course and programme codes are teacher education, per year; shared courses; names of thesis courses | `dbh_keys()`, `mark_shared_courses()`, `programme_from_code()` |
-| `signals.R` | One function per kind of evidence | `signal_course()`, `signal_files()`, `signal_tags()`, `signal_brage()`, `signal_frontpage()`, `signal_exam()` |
+| `signals.R` | One function per kind of evidence | `signal_course()`, `signal_files()`, `signal_tags()`, `signal_description()`, `signal_brage()`, `signal_frontpage()`, `signal_exam()` |
 | `frontpages.R` | For `data-raw/nva_frontpages.R`, outside the pipeline: which front pages to read, reading them, and the programme they name | `frontpage_candidates()`, `read_frontpages()`, `programme_from_frontpage()` |
 | `classify.R` | Gives each record to one institution, runs the signals, combines them | `nva_prepare()`, `classify_nva()` |
 | `deduplicate.R` | Merges the one-record-per-student copies of a group thesis | `nva_deduplicate()` |
@@ -98,7 +98,8 @@ made-up records, so they double as examples of what each rule does.
   `NA` (no evidence).
 - **other**: the DBH lookup's answer for a code it knows that belongs to
   another programme. Such a code counts against the exam signal. A front page
-  that names a two-year master also gives `"other"`, and the thesis is then not
+  that names a two-year master, or a preface that ends further education for
+  teachers, also gives `"other"`, and the thesis is then not
   teacher education whatever the other signals say.
 - **front page**: the first ten pages of the thesis PDF, read as text. Most
   rules only look at the first one or two; the rest is for the preface.
@@ -162,7 +163,8 @@ the scripts take the year of the harvest as the last year.
   `data-raw/nva_frontpages.R`. What counts on a front page:
   `programme_from_frontpage()` in `R/frontpages.R`. A name on the front page
   that means a programme at one institution only (a two-year master, or NIH's
-  name for LUPE): `data-raw/nva_frontpage_names.csv`.
+  name for LUPE): `data-raw/nva_frontpage_names.csv`. A single thesis that no
+  general rule catches: `data-raw/nva_checked_by_hand.csv`, after reading it.
 
 ## Inputs
 
@@ -174,9 +176,18 @@ the scripts take the year of the harvest as the last year.
   share, with the years. They give teacher education, level unknown.
 - `data-raw/nva_frontpage_units.csv`: the institutions and units whose
   front pages are read (no unit = the whole institution), from `from_year`
-  (empty = 2022).
+  (empty = 2022). `courses` limits a row to theses with these course codes, which
+  are then read although DBH has the courses under another programme (UiB).
 - `data-raw/nva_frontpage_names.csv`: names on the front page and the programme
   they mean at one institution; `"other"` for a two-year master.
+- `data-raw/nva_checked_by_hand.csv`: theses whose front pages were read by a person,
+  because they name the programme in a way that no general rule catches (a damaged
+  font, an unusual sentence): NVA id, programme, evidence (a short quote) and date.
+  It outweighs the rule. `"other"` keeps a thesis out. Keep it short: a wording that
+  returns belongs in the rule.
+- `data-raw/nva_exam_held_back.csv`: theses that only their exam says are teacher
+  education, and that nobody has looked at (2026-12-30). The exam does not count for
+  them. Delete a row to let the exam count again.
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
   They are used only to tell which handle belongs to which programme.
 - `data-raw/brage_collections.csv`: the Brage collections and their
