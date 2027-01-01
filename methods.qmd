@@ -1128,7 +1128,7 @@ NTNU. No other thesis changed.
 - **Theses that rest on Brage or their exam alone.** 1 483 of them have an open PDF, and
   their front pages have been read (see the decision log, 2026-12-30). 249 name neither
   a five-year programme nor another one, 203 of them at UiA, whose title page does not
-  give the programme; 9 have no text to read. 684 have no open PDF and cannot be
+  give the programme; 9 have no text to read. 729 have no open PDF and cannot be
   checked. A few two-year masters may remain among these.
 - **Uncertain theses, kept.** "Athen som stormakt" (UiO 2026) names the two-year
   "Profesjonsrettet master med integrert praktisk-pedagogisk utdanning" on the cover, but

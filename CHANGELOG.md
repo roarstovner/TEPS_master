@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- UiS 2022–24: ingen Brage-data, kode først fra 2025 (#16)
 - Judge the 64 held-back theses in full text (#84)
 - Recheck the 11 USN theses removed in #79 on the 'Design, kunst og håndverk' cover, in full text (#83)
 - Judge the nine uncertain theses (known limitations in methods.qmd) (#82)
