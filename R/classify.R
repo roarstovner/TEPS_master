@@ -35,8 +35,8 @@ nva_prepare <- function(nva, institutions) {
 # nva_prepare(). A front page that names a two-year master ("other") outweighs
 # every other signal: the thesis is not teacher education. So does an exam where
 # the front pages name only two-year masters, see two_year_exam().
-# held_back: NVA ids for which the exam does not count, because nobody has looked at
-# them yet (data-raw/nva_exam_held_back.csv).
+# held_back: NVA ids for which the exam does not count, because it is weak evidence
+# for them (data-raw/nva_exam_held_back.csv).
 classify_nva <- function(nva, keys, aliases, brage, frontpages, held_back = character()) {
   course <- signal_course(nva, keys, aliases)
   course_other <- course %in% other_programme # a known code of another programme

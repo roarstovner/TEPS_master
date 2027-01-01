@@ -39,7 +39,7 @@ keys <- dbh_keys_by_institution(institutions, dbh_dir, years = 2021:last_year, s
 aliases <- read_csv("data-raw/nva_course_aliases.csv", col_types = cols(.default = "c"))
 brage <- read_csv("data/brage_programmes.csv", col_types = cols(.default = "c", year = "i")) # from data-raw/brage_programmes.R
 frontpages <- read_csv("data/nva_frontpages.csv", col_types = cols(.default = "c")) # from data-raw/nva_frontpages.R
-held_back <- read_csv("data-raw/nva_exam_held_back.csv", col_types = cols(.default = "c"))$nva_id # only their exam says teacher education; not looked at yet
+held_back <- read_csv("data-raw/nva_exam_held_back.csv", col_types = cols(.default = "c"))$nva_id # only their exam says teacher education, and it is weak evidence
 
 nva <- nva_prepare(nva, institutions)
 classified <- classify_nva(nva, keys, aliases, brage, frontpages, held_back)

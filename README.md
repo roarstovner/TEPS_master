@@ -211,9 +211,10 @@ the scripts take the year of the harvest as the last year.
   font, an unusual sentence): NVA id, programme, evidence (a short quote) and date.
   It outweighs the rule. `"other"` keeps a thesis out. Keep it short: a wording that
   returns belongs in the rule.
-- `data-raw/nva_exam_held_back.csv`: theses that only their exam says are teacher
-  education, and that nobody has looked at (2026-12-30). The exam does not count for
-  them. Delete a row to let the exam count again.
+- `data-raw/nva_exam_held_back.csv`: seven theses that only their exam says are
+  teacher education, where the exam is weak evidence, and one copy of a thesis that is in
+  the data (`methods.qmd`, decision log 2027-01-01). The exam does not count for them.
+  Delete a row to let the exam count again.
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
   They are used only to tell which handle belongs to which programme.
 - `data-raw/brage_collections.csv`: the Brage collections and their

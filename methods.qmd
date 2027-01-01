@@ -216,11 +216,11 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-9 423 theses with 10 906 authors, against 13 621 graduates (coverage
-0.79 in 2022, 0.77 in 2023, 0.77 in 2024, 0.82 in 2025 and 0.86 in 2026). In
+9 479 theses with 10 968 authors, against 13 621 graduates (coverage
+0.80 in 2022, 0.77 in 2023, 0.77 in 2024, 0.83 in 2025 and 0.86 in 2026). In
 2026 coverage is 0.85–1.1 at 10 of the 16 institutions with theses. Without
-using the Brage signal, the pipeline finds 1 832 of the 3 333 Brage theses of
-2022–24 that are in NVA (55 %), 1 759 of them with the same level or in a
+using the Brage signal, the pipeline finds 1 837 of the 3 333 Brage theses of
+2022–24 that are in NVA (55 %), 1 758 of them with the same level or in a
 collection without one (53 %). The share is 95–100 % at HVL, Volda, UiT and Nord
 (where the description names the programme), but 0 % at HiOF and 27 % at INN, which
 have no codes before 2025; the Brage exports are still needed for 2022–24 there.
@@ -1038,9 +1038,59 @@ from the collection, so this counts as one piece of evidence, not two.
 *Consequences.* The data are unchanged (9 423 theses). The 11 have no row in
 `data-raw/nva_checked_by_hand.csv`: the exam rule already leaves them out.
 
-## Known limitations (as of 2026-12-30)
+### 2027-01-01 — The 64 held-back theses judged
 
-- **The MGLU level is unknown for 1 060 theses.** Most are at NTNU (455),
+The 64 theses held back on 2026-12-30 (65 records) have been looked at, and Roar approved
+the list. Only 13 of them have an open PDF. Those were searched in full text for what the
+authors say about themselves. For the other 52 records there is only the NVA record, the
+other theses in the exam, and the prefaces of those.
+
+| Verdict | Theses | Basis |
+|---|---|---|
+| Added | 11 | The author's own words, such as "student på 5. året ved lektorprogrammet" |
+| Added | 4 | No PDF, but a lektor student in the same exam thanks the author as a fellow student (two by first name only) |
+| Added | 41 | No PDF. 4–18 others in the exam are identified, and all we know something about are teacher education |
+| Still held back | 7 | Uncertain, see below |
+| Left out | 1 | NTNU 2023, "Are the Kids Alright?": educated with PPU in 2019, worked as a teacher, and then "tok opp igjen masterstudiet i sosiologi" |
+
+The 11 and the one left out have a row with a quote in `data-raw/nva_checked_by_hand.csv`. The
+other 45 come in through their exam, so they would fall out again if the exam did.
+
+*Can the exam be trusted?* Each thesis at NTNU, UiS, UiA and USN from 2022 that we know
+something about was tested as if it were unknown. 3 483 of them are in exams where at least
+90 % of the others are teacher education. 3 404 are teacher education themselves, 74 have a
+front page that names no programme, and 5 point to another programme. A title about
+something else than school says little: identified lektor students write about elite handball
+and mercury in Arctic sediments.
+
+*The seven uncertain theses.* Four from sociology at NTNU (2023) are in the same exam as the
+thesis that was left out, so that exam is not only for lektor students. One from
+history at UiS (2023, "En historiepreget ungdomskultur") was read in full and never says
+which programme it is from. Two, one at USN and one at NTNU (both 2022), have only one other
+thesis in their exam.
+
+*The copy.* The 65th record is a copy of a thesis that is already in the data. It stays on
+the list too. Without that it would replace the other record, because the oldest
+record of a thesis is kept, and the level MGLU 5-10 would be lost.
+
+9 423 → 9 479 theses: 36 Lektor 8-13, 5 MGLU 1-7, 6 MGLU 5-10 and 9 with unknown level, all at
+NTNU. No other thesis changed.
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| NTNU | 2022 | 351 | 365 | 0.78 | 0.81 |
+| NTNU | 2023 | 321 | 331 | 0.71 | 0.73 |
+| NTNU | 2024 | 373 | 375 | 0.77 | 0.78 |
+| NTNU | 2025 | 433 | 445 | 0.97 | 1.00 |
+| UiA | 2025 | 164 | 166 | 0.92 | 0.93 |
+| UiS | 2022 | 116 | 121 | 0.87 | 0.91 |
+| UiS | 2023 | 134 | 137 | 0.89 | 0.91 |
+| UiS | 2024 | 143 | 149 | 0.91 | 0.94 |
+| UiS | 2025 | 126 | 128 | 0.87 | 0.89 |
+
+## Known limitations (as of 2027-01-01)
+
+- **The MGLU level is unknown for 1 069 theses.** Most are at NTNU (464),
   OsloMet (304), UiT (174) and USN (77), where MGLU 1-7 and 5-10 share a thesis
   course, or at OsloMet in 2024 and UiT from 2022 a Brage collection. For the rest
   at NTNU, UiS, OsloMet and UiT the level comes from the front page (at OsloMet
@@ -1050,8 +1100,8 @@ from the collection, so this counts as one piece of evidence, not two.
   theses without a front page to read are identified by Brage and their exam. The
   exams they belong to have no front page that names a two-year master.
 - **NTNU, UiO, UiB and UiS, 2022–24.** There are no Brage exports and no codes in
-  NVA. Identified authors / graduates: NTNU 1 126 / 1 492, UiO 507 / 592, UiS
-  432 / 484, UiB 67 / 303. All rest on front pages. At NTNU many
+  NVA. Identified authors / graduates: NTNU 1 152 / 1 492, UiO 507 / 592, UiS
+  446 / 484, UiB 67 / 303. All rest on front pages. At NTNU many
   front pages only say "Masteroppgave i norskdidaktikk 5.-10. trinn", which is
   also the name of a two-year master, so most of the missing theses there are
   probably in NVA but not identified.
@@ -1066,8 +1116,8 @@ from the collection, so this counts as one piece of evidence, not two.
   most of them write name the lektor programme on 94 theses in 2022–26, nearly always
   in the preface, against 523 graduates. A thesis without such a preface is not found.
   For the rest UiB would have to give a list, or the programme code from FS.
-- **64 theses are held back.** Only their exam says that they are teacher education,
-  and nobody has looked at them (see the decision log, 2026-12-30).
+- **Seven theses are held back.** Only their exam says that they are teacher education,
+  and the exam is weak evidence for them (see the decision log, 2027-01-01).
 - **2025 is a transition year.** The 2025 theses that came into NVA with
   the Brage migration (records created August–October 2025 and February
   2026) lack course codes. They are mostly exams where no record has a
