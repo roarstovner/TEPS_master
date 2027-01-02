@@ -196,8 +196,8 @@ and it now gives level unknown.
 per student. Records with the same institution, year and normalised
 title are merged: authors are joined (a name written "First Last" or
 "Last, First" counts once), `n_authors` is recomputed, and the other
-fields come from the first record (teacher education first, then the
-oldest). Placeholder titles ("Masteroppgave kliniske kasus", "Klinisk
+fields come from the first record (teacher education first, then a record
+with a known level, then the oldest). Placeholder titles ("Masteroppgave kliniske kasus", "Klinisk
 masteroppgave i odontologi", no title) are never merged. Merging removed
 3 149 of 76 976 records from 2022 on, 280 of them teacher
 education.
@@ -1197,6 +1197,16 @@ list of 90 above. No other thesis changed.
 | UiB | 2024 | 22 | 43 | 0.20 | 0.39 |
 | UiB | 2025 | 20 | 37 | 0.17 | 0.31 |
 | UiB | 2026 | 11 | 18 | 0.12 | 0.19 |
+
+### 2027-01-02 — A copy can no longer take the level away from a thesis
+
+When a thesis is registered more than once, the record with a known level is now kept before
+an older one without it. Before, the oldest teacher-education record always won, and a copy
+without a course code could give the thesis level unknown. One copy was kept in
+`data-raw/nva_exam_held_back.csv` only to prevent that (see "The copy" under 2027-01-01) and has
+left the list. Roar approved the rule.
+
+9 655 theses before and after, and no value changed in any of them.
 
 ## Known limitations (as of 2027-01-02)
 

@@ -37,8 +37,9 @@ union_values <- function(x) {
 # thesis, all with the same title. Merge records with the same institution,
 # year and normalised title into one: all authors, n_authors recomputed, and
 # supervisors (contributors), units and keywords joined without repeats, the
-# other fields from the first record (teacher-ed records first, then the
-# oldest). Placeholder titles never merge.
+# other fields from the first record (teacher-ed records first, then those with a
+# known programme, so that a copy cannot take the level away, then the oldest).
+# Placeholder titles never merge.
 nva_deduplicate <- function(nva) {
   nva <- nva |>
     mutate(
@@ -48,7 +49,7 @@ nva_deduplicate <- function(nva) {
         paste(institution_short, year, title_key)
       )
     ) |>
-    arrange(!teacher_ed, created)
+    arrange(!teacher_ed, !programme %in% programme_labels, created)
 
   authors <- nva |>
     filter(!is.na(authors)) |>
