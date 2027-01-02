@@ -126,12 +126,18 @@ institution that published them, otherwise to the first one in
        på grunnskolelærerutdanningen"), ends primary teacher education now
        ("markerer slutten på grunnskolelærerutdanningen"), or writes of the lektor
        programme as their own ("levert inn under Lektorprogrammet", "min tid som
-       lektorstudent").
+       lektorstudent");
+    7. on any of the ten pages, a name listed for the institution: at NTNU the heading
+       of a section on relevance for teaching ("Relevans for lektoryrket") and the
+       PRANO scheme in the primary teacher education (2027-01-02).
 
   If this gives level unknown, the preface or the subject ("norskdidaktikk
   1.-7. trinn") can add the level. A subject or a department alone is not
   enough, because two-year masters use the same names, and "Master med
   integrert praktisk-pedagogisk utdanning" is a two-year programme.
+
+  At UiO the number of credits counts too: a thesis of 30 credits in biosciences, or until
+  2024 in the didactics of English or mathematics, exists only in the lektor programme.
 
   A front page can also name a two-year master. The names are listed per
   institution in `data-raw/nva_frontpage_names.csv` ("skolerettet
@@ -216,8 +222,8 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-9 479 theses with 10 968 authors, against 13 621 graduates (coverage
-0.80 in 2022, 0.77 in 2023, 0.77 in 2024, 0.83 in 2025 and 0.86 in 2026). In
+9 581 theses with 11 081 authors, against 13 621 graduates (coverage
+0.81 in 2022, 0.78 in 2023, 0.79 in 2024, 0.83 in 2025 and 0.86 in 2026). In
 2026 coverage is 0.85–1.1 at 10 of the 16 institutions with theses. Without
 using the Brage signal, the pipeline finds 1 837 of the 3 333 Brage theses of
 2022–24 that are in NVA (55 %), 1 758 of them with the same level or in a
@@ -1087,6 +1093,76 @@ NTNU. No other thesis changed.
 | UiS | 2023 | 134 | 137 | 0.89 | 0.91 |
 | UiS | 2024 | 143 | 149 | 0.91 | 0.94 |
 | UiS | 2025 | 126 | 128 | 0.87 | 0.89 |
+
+### 2027-01-02 — 90 theses from a search with another AI model judged, and new rules
+
+A search with another AI model in December 2026 listed theses that looked like five-year
+teacher education but were not in the data. 90 of them were left, all with an open PDF. Each
+was searched in full text for what the author says about their own education. AI helpers
+collected the quotes, a script checked that every quote stands in the PDF, and the verdicts
+were made from the quotes. Roar approved the list.
+
+| Verdict | Records | Basis |
+|---|---|---|
+| Added | 52 | The author's own words, such as "student på siste året på grunnskolelærerutdanningen 1-7" |
+| Added | 22 | No sentence names the programme, but a section on relevance for teaching does, or the PRANO scheme together with the author's own practice periods |
+| Added | 9 | A thesis of 30 credits at UiO, which only Lektorprogrammet has (see below) |
+| Uncertain, left out | 3 | One at NTNU (2025), two at UiO (2024 and 2025) |
+| Left out | 2 | Two-year masters at INN and OsloMet |
+| Copies | 2 | The same thesis registered twice at NTNU with slightly different titles |
+
+*Rules instead of reading.* The verdicts were then used as a key to test rules on all 10 067
+stored front pages. The rules, which use no AI, find 49 of the 83. They are in
+`programme_from_preface()` and `data-raw/nva_frontpage_names.csv`, which can now also say that
+a name counts on all ten pages, only with a number of credits, or only up to a year:
+
+- *A section on relevance for teaching* ("Relevans for lektoryrket", "Relevance for the
+  Teaching Profession") at NTNU, which lektor students write ("Som lektorstudent, skal man
+  beskrive oppgavens profesjonsrelevans"). Of the 131 theses with it that were identified in
+  another way, 128 are lektor theses and 3 MGLU. None points to another programme.
+- *PRANO* ("praksisforankrede norskfaglige masteroppgaver") at NTNU, a scheme in the primary
+  teacher education. All 16 theses with it that were known before are primary teacher
+  education.
+- *30 credits at UiO.* In DBH a thesis of 30 credits in biosciences is only in Lektorprogrammet.
+  The same holds for the didactics of English and mathematics until 2024. From 2025 the
+  two-year master with PPU has it too.
+- *Five years and the end of the time as a teacher student* in two sentences next to each other
+  ("slutten på min tid som lærerstudent. De fem årene ...").
+- *"Som lektorstudent ... jeg"* and *"som kommende lektor"*.
+
+Not used, because students of other programmes write it too: thanks to "lektorstudentene" or
+"lektorgjengen", and "fem år" near "lærerutdanning" without the end of the time as a student
+(kindergarten and vocational teachers, and the name of the department). The other 34
+say it further into the text than the ten pages, or in a way of their own. Three of them, at
+UiB, are covered by the next entry, and 31 have a row with a quote in
+`data-raw/nva_checked_by_hand.csv`. A row without a programme in that list now means that a
+person read the thesis and found it uncertain, or that it is a copy.
+
+*More theses than the 83.* 14 at NTNU come in because their exam now reaches the limit of
+90 %. Two of them have an open PDF, and both say that they are lektor students. Two (NTNU
+2023) have no PDF, but are named as "femteårsstudenter ved lærerutdanningen på NTNU" in a
+fellow student's thesis. The new rules find six that were not on the list; their
+sentences were read, and all are about the author.
+
+9 479 → 9 581 theses. No thesis was lost, and no level changed.
+
+| | Year | Theses before | after | Coverage before | after |
+|---|---|---|---|---|---|
+| NIH | 2026 | 21 | 23 | 0.71 | 0.76 |
+| NTNU | 2022 | 365 | 389 | 0.81 | 0.86 |
+| NTNU | 2023 | 331 | 346 | 0.73 | 0.77 |
+| NTNU | 2024 | 375 | 407 | 0.78 | 0.85 |
+| UiA | 2025 | 166 | 167 | 0.93 | 0.94 |
+| UiB | 2022 | 24 | 25 | 0.26 | 0.27 |
+| UiB | 2023 | 20 | 21 | 0.21 | 0.22 |
+| UiB | 2026 | 8 | 11 | 0.09 | 0.12 |
+| UiO | 2022 | 171 | 175 | 0.85 | 0.87 |
+| UiO | 2023 | 166 | 170 | 0.90 | 0.92 |
+| UiO | 2024 | 154 | 162 | 0.82 | 0.86 |
+| UiO | 2025 | 123 | 125 | 0.93 | 0.95 |
+| UiS | 2022 | 121 | 123 | 0.91 | 0.92 |
+| UiT | 2025 | 107 | 109 | 0.86 | 0.87 |
+| USN | 2024 | 172 | 173 | 0.83 | 0.83 |
 
 ## Known limitations (as of 2027-01-01)
 

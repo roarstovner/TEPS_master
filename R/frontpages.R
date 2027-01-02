@@ -80,7 +80,7 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 # feed between them; year, keys (R/dbh_codes.R) and names (dbh_thesis_names())
 # are for the course codes and course names. teacher_ed is TRUE for a thesis
 # another signal has identified, where only the level is missing. listed is the
-# institution's rows in data-raw/nva_frontpage_names.csv (name, programme). In
+# institution's rows in data-raw/nva_frontpage_names.csv. In
 # this order:
 #   1. primary teacher education with a level ("Grunnskolelærerutdanning
 #      5.-10. trinn", "GLU 1-7", OsloMet's class codes "M1GLU21H", "M5GLU");
@@ -100,7 +100,9 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 #      education has ("Masteroppgave i KRLE" at NTNU);
 #   6. on the first page: primary teacher education without a level ("unknown");
 #   7. a preface that says the author ends five years of teacher education, or
-#      belongs to the lektor programme.
+#      belongs to the lektor programme;
+#   8. on any of the pages: a name listed with pages = "all", such as the heading
+#      "Relevans for lektoryrket", a section that lektor students must write.
 # If that gives "unknown", the preface or the subject can add the level.
 # Later pages often only talk about a programme, so 3 to 6 are not read
 # there. A subject that two-year masters use too ("Masteroppgave i
@@ -108,6 +110,7 @@ read_frontpages <- function(ids, cache, wait = 0.5) {
 # praktisk-pedagogisk utdanning" is a two-year programme and counts as nothing.
 programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, teacher_ed = FALSE, listed = no_listed_names) {
   text <- clean_text(text)
+  listed <- bind_rows(no_listed_names, listed) # so that all columns are there
   first_page <- str_squish(str_extract(text, "^[^\\f]*"))
   title_pages <- pages_with_programme(text, always = 1)
   start_pages <- pages_with_programme(text, always = 1:2)
@@ -140,7 +143,7 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
     ),
     "LUPE" = "(?i)l(æ|ae)r[ea]?r?utdann?ing i praktiske og estetiske fag"
   ))
-  from_list <- programme_from_listed_name(title_pages, listed)
+  from_list <- programme_from_listed_name(title_pages, year, filter(listed, !pages %in% "all"))
   two_year <- (from_list %in% other_programme | is_further_education(text)) &
     is.na(programme_from_keywords(title_pages, level_patterns))
   from_name <- programme_from_thesis_name(first_page, year, names)
@@ -156,7 +159,10 @@ programme_from_frontpage <- function(text, year, keys, names = no_thesis_names, 
   preface <- rep(NA_character_, length(text))
   ask_preface <- is.na(first_pages) | first_pages %in% unknown_programme
   preface[ask_preface] <- programme_from_preface(text[ask_preface])
-  programme <- coalesce(first_pages, preface)
+  from_all_pages <- programme_from_listed_name(
+    str_squish(str_replace_all(text, "\\f", " ")), year, filter(listed, pages %in% "all")
+  )
+  programme <- coalesce(first_pages, preface, from_all_pages)
 
   # The level, if it is still missing. "Masteroppgave i norskdidaktikk 1.-7.
   # trinn" counts only for a thesis known to be teacher education: NTNU's
@@ -209,12 +215,23 @@ is_further_education <- function(text) {
 }
 
 # The programme of the first listed name that stands in the text, in small or
-# capital letters. listed: tibble(name, programme).
-no_listed_names <- tibble::tibble(name = character(), programme = character())
+# capital letters. listed: the columns of data-raw/nva_frontpage_names.csv. A row
+# with credits counts only if the text gives that number of credits too ("Credits:
+# 30", "30 studiepoeng"), and a row with to_year only up to that year: at UiO a
+# thesis of 30 credits in biosciences is written only in the lektor programme.
+no_listed_names <- tibble::tibble(
+  name = character(), programme = character(), pages = character(), credits = character(), to_year = character()
+)
 
-programme_from_listed_name <- function(text, listed) {
-  hits <- map2(listed$name, listed$programme, \(name, programme) {
-    if_else(str_detect(str_to_lower(text), fixed(str_to_lower(name))), programme, NA_character_)
+programme_from_listed_name <- function(text, year, listed) {
+  hits <- pmap(select(listed, all_of(names(no_listed_names))), \(name, programme, pages, credits, to_year) {
+    # at the start of a word, so that "PRANO" is not found in "The Sopranos"
+    hit <- str_detect(str_to_lower(text), paste0("(?<![a-zæøå])", str_escape(str_to_lower(name))))
+    if (!is.na(credits)) {
+      hit <- hit & str_detect(text, paste0("(?i)(?<!\\d)", credits, " ?(studiepoeng|sp\\b|ects|credits?)|credits: ?", credits, "(?!\\d)"))
+    }
+    if (!is.na(to_year)) hit <- hit & year <= as.integer(to_year)
+    if_else(hit, programme, NA_character_)
   })
   reduce(hits, coalesce, .init = rep(NA_character_, length(text)))
 }
@@ -233,26 +250,40 @@ five_to_ten <- "5\\.?\\s*[-–]\\s*10"
 # som grunnskolelærer 1-7", but not "da jeg avsluttet ..." (an earlier degree).
 # For lektor education it is enough that the author writes of it as their own:
 # "levert inn under Lektorprogrammet", "mine medstudenter på lektorstudiet",
-# "min tid som lektorstudent", "a Master's degree in Natural Science with
-# Teacher Education" (NTNU).
+# "min tid som lektorstudent", "som lektorstudent er jeg", "som en kommende lektor",
+# "a Master's degree in Natural Science with Teacher Education" (NTNU).
+# The five years and the teacher education can stand in two sentences next to each
+# other, but only if the author ends the time as a teacher student: "slutten på min
+# tid som lærerstudent. De fem årene ...". A student who thanks "lektorstudentene" is
+# not always one of them, so that is not enough.
 programme_from_preface <- function(text) {
-  five_years <- "(?i)(?<![a-zæøå0-9])((fem|5)[ -]?(\\w+,? ){0,4}(studie)?år(ene|ig|ige)?|(five|5)[ -](\\w+ )?years?) [^.!?]{0,45}?(?<![a-zæøå])"
+  five_years <- "(?i)(?<![a-zæøå0-9])((fem|5)[ -]?(\\w+,? ){0,4}(studie)?år(ene|ig|ige|s)?|(five|5)[ -](\\w+ )?years?) [^.!?]{0,45}?(?<![a-zæøå])"
   glu <- "(grunnsk[ou]le(l(æ|ae)r[ea]r?)?(utdann|stud)\\w*|M?A?GLU) (for )?(trinn )?"
   ends <- "(?i)(avslutter|avsluttende|avsluttande|slutten|fullfører|siste arbeid)[^.!?]{0,90} (på|ved|i|av|for|som|til|dette|jeg|eg|vi) (master i )?"
   primary_teacher <- "grunnsk[ou]le(l(æ|ae)r[ea]r?(utdann\\w*|stud\\w*|e)?|utdann\\w*) (for |fra )?(trinn )?"
   own <- "(?i)(takk|medstud|avslut|slutt|marker|levert|gjennomfør|startet|begynte|\\bmin\\b|\\bmi\\b|mine|mitt|vår|tiden|tida|del av|submitted|thank)[^.!?]{0,120}(på|ved|under|fra|i|av|from|at|of|programme) "
   written_for <- "(skrevet|skriven|masteroppg[aå]ve?n?) (på|for|under|ved|som en del av) "
   english <- "(natural sciences?|social sciences?|language studies) (with|for) teach(er|ing) education"
+  lektor_to_be <- "som (en |ein )?(snart )?(kommende|fr[ae]mtidig|ferdigutdann\\w+|nyutdann\\w+) lektor(er)?(?![a-zæøå])"
+  any_five_years <- "(?<![a-zæøå0-9])((fem|5)[ -]?(\\w+,? ){0,7}(studie)?år(ene|ig|ige|a|s)?|(five|5) (\\w+ )?years)(?![a-zæøå])"
+  ends_teacher_student <- paste0(
+    "(?<![a-zæøå])(slutt(en)?|avslutning(en|a)?|punktum|ferdig|kapittele?t|tida?e?n?|culmination|end) [^.!?]{0,60}",
+    "(?<![a-zæøå])(som l(æ|ae)r[ea]rstudent(er)?|l(æ|ae)r[ea]rstudiet|(?<!institutt for )l(æ|ae)r[ea]r ?utdann(ing(en|a)?|elsen?)|teacher student|teacher education)(?![a-zæøå])"
+  )
   programme_from_keywords(str_squish(str_replace_all(text, "\\f", " ")), c(
     "Lektor 8-13" = paste0(
       five_years, "lektor(utdann|program|stud|løp| i )|",
       own, "lektor(programm?et|studiet|utdann?ing(en|a))|",
       written_for, "lektorutdann?ing(en|a)?|",
-      "(\\b(jeg|eg|min|mi|mine|mitt|våre|vårt|år)\\b|slutten på|tiden)[^.!?]{0,30} som lektorstudent|", english
+      "(\\b(jeg|eg|min|mi|mine|mitt|våre|vårt|år)\\b|slutten på|tiden)[^.!?]{0,30} som lektorstudent|",
+      "som lektorstudent[^.!?]{0,80} (jeg|eg|vi)\\b|", lektor_to_be, "|", english
     ),
     "MGLU 1-7" = paste0(five_years, glu, one_to_seven, "|", ends, primary_teacher, one_to_seven),
     "MGLU 5-10" = paste0(five_years, glu, five_to_ten, "|", ends, primary_teacher, five_to_ten),
-    "unknown" = paste0(five_years, "((grunnsk[ou]le)?l(æ|ae)r[ea]r?(utdann|stud)|grunnsk[ou]leutdann|M?A?GLU(?![A-Za-z]))|", ends, "grunnsk[ou]le(l(æ|ae)r[ea]r?|utdann)")
+    "unknown" = paste0(
+      five_years, "((grunnsk[ou]le)?l(æ|ae)r[ea]r?(utdann|stud|skole)|grunnsk[ou]leutdann|M?A?GLU(?![A-Za-z]))|", ends, "grunnsk[ou]le(l(æ|ae)r[ea]r?|utdann)|",
+      ends_teacher_student, ".{0,300}?", any_five_years, "|", any_five_years, ".{0,300}?", ends_teacher_student
+    )
   ))
 }
 

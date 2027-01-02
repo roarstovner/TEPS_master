@@ -1,17 +1,33 @@
-institution_short,name,programme,note
-nih,Masteroppgave i kroppsøving og idrettsfag,LUPE,"The first LUPE theses (2026). Of 23 front pages read 20 have it and one names LUPE itself; NIH had no two-year master with this name before MAIP started in 2026"
-oslomet,skolerettet utdanningsvitenskap,other,"Two-year master"
-oslomet,digital læringsdesign,other,"Two-year master"
-oslomet,utdanningsvitenskap med fordypning,other,"The same two-year master where the PDF text has lost letters (""skolere/et"")"
-oslomet,skuleretta utdanningsvitskap,other,"The same two-year master in Nynorsk"
-oslomet,School-Oriented Educational Science,other,"The same two-year master in English"
-oslomet,digitalt læringsdesign,other,"Two-year master"
-oslomet,Digital Learning Design,other,"Two-year master"
-oslomet,lærerspesialist,other,"Two-year master (lærerspesialist i spesialpedagogikk)"
-inn,Master i tilpasset opplæring,other,"Two-year master; a preface can name the author's earlier teacher education"
-mf,Erfaringsbasert master,other,"Two-year master (kirkelig undervisning), also where the page has the lektor code AVH5055"
-uis,MGLINT,other,"Thesis course in mathematics education for international students, not in the five-year programme (decision 2026-12-17)"
-uit,Fagdidaktikk for lærere,other,"Two-year master for practising teachers (M-FAGDID)"
-usn,Studieprogram: Utdanningsledelse,other,"Two-year master; one preface tells of the new five-year teacher education"
-usn,Master i kroppsøving,other,"Two-year master (Masterstudium i kroppsøving-, idretts- og friluftslivsfag)"
-usn,MAS5030,other,"SA-MAS5030, thesis course of the two-year Master i samfunnsanalyse"
+institution_short,name,programme,pages,credits,to_year,note
+nih,Masteroppgave i kroppsøving og idrettsfag,LUPE,,,,The first LUPE theses (2026). Of 23 front pages read 20 have it and one names LUPE itself; NIH had no two-year master with this name before MAIP started in 2026
+oslomet,skolerettet utdanningsvitenskap,other,,,,Two-year master
+oslomet,digital læringsdesign,other,,,,Two-year master
+oslomet,utdanningsvitenskap med fordypning,other,,,,"The same two-year master where the PDF text has lost letters (""skolere/et"")"
+oslomet,skuleretta utdanningsvitskap,other,,,,The same two-year master in Nynorsk
+oslomet,School-Oriented Educational Science,other,,,,The same two-year master in English
+oslomet,digitalt læringsdesign,other,,,,Two-year master
+oslomet,Digital Learning Design,other,,,,Two-year master
+oslomet,lærerspesialist,other,,,,Two-year master (lærerspesialist i spesialpedagogikk)
+inn,Master i tilpasset opplæring,other,,,,Two-year master; a preface can name the author's earlier teacher education
+mf,Erfaringsbasert master,other,,,,"Two-year master (kirkelig undervisning), also where the page has the lektor code AVH5055"
+uis,MGLINT,other,,,,"Thesis course in mathematics education for international students, not in the five-year programme (decision 2026-12-17)"
+uit,Fagdidaktikk for lærere,other,,,,Two-year master for practising teachers (M-FAGDID)
+usn,Studieprogram: Utdanningsledelse,other,,,,Two-year master; one preface tells of the new five-year teacher education
+usn,Master i kroppsøving,other,,,,"Two-year master (Masterstudium i kroppsøving-, idretts- og friluftslivsfag)"
+usn,MAS5030,other,,,,"SA-MAS5030, thesis course of the two-year Master i samfunnsanalyse"
+ntnu,Relevans for lektoryrket,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Relevans for læreryrket,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Relevans for virket som lektor,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Profesjonsfaglig relevans,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Profesjonsrelevans,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Relevance for the teaching profession,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Relevance for teaching profession,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Relevance for future teaching profession,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,Professional relevance,Lektor 8-13,all,,,"Heading of a section that lektor students write at the end of the thesis, also in the table of contents"
+ntnu,PRANO,unknown,all,,,"Praksisforankrede norskfaglige masteroppgaver: a scheme for students in the primary teacher education, built on their practice periods"
+uio,Department of Biosciences,Lektor 8-13,,30,,Thesis of 30 credits in biosciences: only BIOS5930L and the like in Lektorprogrammet (DBH); the two-year master has 60
+uio,Institutt for biovitenskap,Lektor 8-13,,30,,Thesis of 30 credits in biosciences: only BIOS5930L and the like in Lektorprogrammet (DBH); the two-year master has 60
+uio,English didactics,Lektor 8-13,,30,2024,Thesis of 30 credits: only Lektorprogrammet until 2024 (DBH). From 2025 the two-year master with PPU has it too
+uio,English subject didactics,Lektor 8-13,,30,2024,Thesis of 30 credits: only Lektorprogrammet until 2024 (DBH). From 2025 the two-year master with PPU has it too
+uio,Engelsk fagdidaktikk,Lektor 8-13,,30,2024,Thesis of 30 credits: only Lektorprogrammet until 2024 (DBH). From 2025 the two-year master with PPU has it too
+uio,Matematikkdidaktikk,Lektor 8-13,,30,2024,Thesis of 30 credits: only Lektorprogrammet until 2024 (DBH). From 2025 the two-year master with PPU has it too

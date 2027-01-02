@@ -205,11 +205,14 @@ the scripts take the year of the harvest as the last year.
   (empty = 2022). `courses` limits a row to theses with these course codes, which
   are then read although DBH has the courses under another programme (UiB).
 - `data-raw/nva_frontpage_names.csv`: names on the front page and the programme
-  they mean at one institution; `"other"` for a two-year master.
+  they mean at one institution; `"other"` for a two-year master. `pages` = `all`
+  makes a name count on all ten pages read, `credits` only together with that number
+  of credits, and `to_year` only up to that year.
 - `data-raw/nva_checked_by_hand.csv`: theses whose front pages were read by a person,
   because they name the programme in a way that no general rule catches (a damaged
   font, an unusual sentence): NVA id, programme, evidence (a short quote) and date.
-  It outweighs the rule. `"other"` keeps a thesis out. Keep it short: a wording that
+  It outweighs the rule. `"other"` keeps a thesis out. An empty programme means
+  that the person found the thesis uncertain, or that the record is a copy. Keep it short: a wording that
   returns belongs in the rule.
 - `data-raw/nva_exam_held_back.csv`: seven theses that only their exam says are
   teacher education, where the exam is weak evidence, and one copy of a thesis that is in

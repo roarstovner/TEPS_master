@@ -6,7 +6,9 @@
 #
 # A few front pages name the programme in a way that no rule catches (a damaged
 # font, an unusual sentence). They were read by a person, and their programme is
-# in data-raw/nva_checked_by_hand.csv, which outweighs the rule.
+# in data-raw/nva_checked_by_hand.csv, which outweighs the rule. A row without a
+# programme there means that the person did not find teacher education certain, or
+# that the record is a copy.
 #
 # Which institutions and units are read is listed in
 # data-raw/nva_frontpage_units.csv. Run it after data-raw/nva_masters.R (which
@@ -64,7 +66,7 @@ found <- candidates |>
     ),
     .by = institution_short
   ) |>
-  mutate(programme = coalesce(by_hand$programme[match(nva_id, by_hand$nva_id)], programme))
+  mutate(programme = if_else(nva_id %in% by_hand$nva_id, by_hand$programme[match(nva_id, by_hand$nva_id)], programme))
 cat("\nTheses read, and the programme named on the front page:\n")
 count(found, institution_short, year, programme) |> print(n = Inf)
 

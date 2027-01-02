@@ -367,3 +367,40 @@ test_that("a title page that names MGLU with a level outweighs a sentence about 
     c("MGLU 1-7", "other")
   )
 })
+
+test_that("five years and the end of the time as a teacher student count in two sentences", {
+  year_2023 <- \(text) programme_from_frontpage(text, 2023, no_keys)
+  expect_equal(year_2023("Forord Denne masteroppgaven markerer avslutningen på min tid som lærerstudent. De fem årene ved NTNU har vært fine."), "unknown")
+  expect_equal(year_2023("Forord Fem år har gått fort. Da var masteren levert og vi avslutter det siste kapittelet i lærerutdanninga."), "unknown")
+  expect_equal(year_2023("Forord Da var fem år på lærerskolen tilbakelagt."), "unknown")
+  # the name of the department, other kinds of teachers, and no five years
+  expect_equal(year_2023("Institutt for lærerutdanning Forord Denne masteroppgaven markerer slutten på fem år som student i Trondheim."), NA_character_)
+  expect_equal(year_2023("Forord Masteroppgaven markerer slutten på en reise som startet for fem år siden, da jeg startet på yrkesfaglærerutdanningen."), NA_character_)
+  expect_equal(year_2023("Forord Etter fem år er vi ferdig med barnehagelærerutdanningen og masterstudiet."), NA_character_)
+  expect_equal(year_2023("Forord Oppgaven markerer slutten på min tid som lærerstudent."), NA_character_)
+})
+
+test_that("an author who writes as a lektor student or future lektor counts, but not one who thanks them", {
+  year_2024 <- \(text) programme_from_frontpage(text, 2024, no_keys)
+  expect_equal(year_2024("Forord Som en kommende lektor med et stort hjerte for lingvistikk, har dette vært lærerikt."), "Lektor 8-13")
+  expect_equal(year_2024("Innledning Som lektorstudent med religionsvitenskap som masterfag møter jeg feltet gjennom egne erfaringer."), "Lektor 8-13")
+  expect_equal(year_2024("Forord Av lektorstudentene må jeg gi en takk til Lisa og John."), NA_character_)
+  expect_equal(year_2024("Forord Etter mange år som lektor i skolen ville jeg lære mer."), NA_character_)
+})
+
+test_that("a listed name can count on all pages, with a number of credits, or up to a year", {
+  listed <- tibble(
+    name = c("Relevans for lektoryrket", "PRANO", "English didactics"),
+    programme = c("Lektor 8-13", "unknown", "Lektor 8-13"),
+    pages = c("all", "all", NA), credits = c(NA, NA, "30"), to_year = c(NA, NA, "2024")
+  )
+  from_list <- \(text, year = 2024) programme_from_frontpage(text, year, no_keys, listed = listed)
+  expect_equal(from_list("Masteroppgave i nordisk\fSammendrag\fInnhold 5 Relevans for lektoryrket ..... 56"), "Lektor 8-13")
+  # the level from the first page is added to "unknown"
+  expect_equal(from_list("Masteroppgave i norskdidaktikk 5.-10. trinn\fForord Takk til PRANO-gruppa."), "MGLU 5-10")
+  expect_equal(from_list("Master's thesis in English\fSeries such as The Sopranos"), NA_character_)
+  expect_equal(from_list("English didactics Credits: 30"), "Lektor 8-13")
+  expect_equal(from_list("English didactics 30 credits"), "Lektor 8-13")
+  expect_equal(from_list("English didactics 60 credits"), NA_character_)
+  expect_equal(from_list("English didactics Credits: 30", year = 2025), NA_character_)
+})
