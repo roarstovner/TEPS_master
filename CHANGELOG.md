@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Feil i eksisterende pipeline: USN 1-7 og 5-10 er byttet om i process_usn() (#17)
 
 ### Changed
+- UiO 2022–24: didaktikkoppgaver ved ILS og lektor i fagmiljøene (#14)
+- Merging copies can lose the level of a thesis (#87)
 - UiB: a section on relevance for teaching identifies the lektor theses in NOLISP350 (#89)
 - Judge the 90 remaining theses from the pi search in full text (#85)
 - UiS 2022–24: ingen Brage-data, kode først fra 2025 (#16)
