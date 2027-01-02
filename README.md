@@ -215,8 +215,8 @@ the scripts take the year of the harvest as the last year.
   that the person found the thesis uncertain, or that the record is a copy. Keep it short: a wording that
   returns belongs in the rule.
 - `data-raw/nva_exam_held_back.csv`: seven theses that only their exam says are
-  teacher education, where the exam is weak evidence, and one copy of a thesis that is in
-  the data (`methods.qmd`, decision log 2027-01-01). The exam does not count for them.
+  teacher education, where the exam is weak evidence, and two copies of theses that are
+  in the data (`methods.qmd`, decision log 2027-01-01 and 2027-01-02). The exam does not count for them.
   Delete a row to let the exam count again.
 - `data-raw/2025-03_*`: Brage exports from nine institutions (March 2025).
   They are used only to tell which handle belongs to which programme.
