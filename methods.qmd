@@ -199,7 +199,7 @@ title are merged: authors are joined (a name written "First Last" or
 fields come from the first record (teacher education first, then a record
 with a known level, then the oldest). Placeholder titles ("Masteroppgave kliniske kasus", "Klinisk
 masteroppgave i odontologi", no title) are never merged. Merging removed
-3 149 of 76 976 records from 2022 on, 280 of them teacher
+3 149 of 76 976 records from 2022 on, 281 of them teacher
 education.
 
 **Output.** `data/nva_masters.RDS`: `id` (NVA identifier), `institution`,
@@ -223,8 +223,8 @@ misclassified. It falls below 1 when theses are not published or not
 identified.
 
 The table is `data/nva_coverage.csv`. In 2022–26 the pipeline identifies
-9 655 theses with 11 155 authors, against 13 621 graduates (coverage
-0.82 in 2022, 0.79 in 2023, 0.79 in 2024, 0.84 in 2025 and 0.87 in 2026). In
+9 651 theses with 11 151 authors, against 13 621 graduates (coverage
+0.82 in 2022, 0.79 in 2023, 0.79 in 2024, 0.84 in 2025 and 0.86 in 2026). In
 2026 coverage is 0.85–1.1 at 10 of the 16 institutions with theses. Without
 using the Brage signal, the pipeline finds 1 837 of the 3 333 Brage theses of
 2022–24 that are in NVA (55 %), 1 758 of them with the same level or in a
@@ -1208,6 +1208,32 @@ left the list. Roar approved the rule.
 
 9 655 theses before and after, and no value changed in any of them.
 
+### 2027-01-02 — UiO: the cover counts more than the course code `HIS4095L`
+
+"Athen som stormakt" (UiO 2026) was kept as uncertain, because the cover names the two-year
+"Profesjonsrettet master med integrert praktisk-pedagogisk utdanning" and the course code
+`HIS4095L` is only under the lektor programme in DBH. Roar asked whether the code is really
+only for lektor students. It is not. The covers of the ten theses from 2026 with the code:
+
+| The cover names | Theses |
+|---|---|
+| The two-year master with PPU | 4 |
+| The lektor programme | 4 |
+| No programme | 2 (one gives the course code) |
+
+The two-year master has its own course codes in the other subjects (`NDID4009P`, `NOR4091P`),
+but DBH shows none for history, which is probably why its students use the lektor code. In the
+60-credit course `HIS4090L` (12 theses with open text) and the science courses (`BIOS5930L` and
+the like, 12 with open text) no cover names the two-year master.
+
+Rule, approved by Roar: the front page is read for theses in `HIS4095L` although the code gives the
+level, and if it names the two-year master, the thesis is not teacher education. It is one row in
+`data-raw/nva_frontpage_units.csv` and one in `data-raw/nva_frontpage_names.csv`. The two
+without a programme on the cover stay in on their code.
+
+9 655 → 9 651 theses: the four go out, and no other thesis is lost or changes level. UiO 2026:
+120 → 116 theses, coverage 1.02 → 0.99.
+
 ## Known limitations (as of 2027-01-02)
 
 - **The MGLU level is unknown for 1 087 theses.** Most are at NTNU (480),
@@ -1251,9 +1277,14 @@ left the list. Roar approved the rule.
   a five-year programme nor another one, 203 of them at UiA, whose title page does not
   give the programme; 9 have no text to read. 741 have no open PDF and cannot be
   checked. A few two-year masters may remain among these.
-- **Uncertain theses, kept.** "Athen som stormakt" (UiO 2026) names the two-year
-  "Profesjonsrettet master med integrert praktisk-pedagogisk utdanning" on the cover, but
-  was handed in under `HIS4095L`, which DBH has only under the lektor programme. Two at
+- **A lektor course code can be used by other students.** At UiO, students of the two-year
+  master with PPU hand in under `HIS4095L`, so the covers of that course are read
+  (2027-01-02). Two theses from 2025 in the course have no open text and rest on the code.
+  The covers of `HIS4090L` and the science courses were checked once and name no two-year
+  master. Other institutions have not been checked: elsewhere the front page is not read when
+  the code gives the level.
+- **Uncertain theses, kept.** "Ord som våpen" (UiO 2026) has the course code `HIS4095L`, but
+  its cover names no programme; the author writes of "de siste fem årene". Two at
   USN, "Gjenbruk av tynn aluminium" (2022) and "Formet av fortiden" (2024), rest on the
   library's MGLU collection alone; the text says nothing clear about the programme.
 - **INN 2025: one thesis lost.** "Hjelp trollene" has no PDF and rested on its exam alone.

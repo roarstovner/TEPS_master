@@ -203,7 +203,7 @@ the scripts take the year of the harvest as the last year.
 - `data-raw/nva_frontpage_units.csv`: the institutions and units whose
   front pages are read (no unit = the whole institution), from `from_year`
   (empty = 2022). `courses` limits a row to theses with these course codes, which
-  are then read although DBH has the courses under another programme (UiB).
+  are then read whatever DBH says about the course (UiB; `HIS4095L` at UiO).
 - `data-raw/nva_frontpage_names.csv`: names on the front page and the programme
   they mean at one institution; `"other"` for a two-year master. `pages` = `all`
   makes a name count on all ten pages read, `credits` only together with that number

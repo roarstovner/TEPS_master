@@ -34,7 +34,8 @@ read_frontpage <- function(id, pages = 10) {
 # it; an empty from_year is 2022). A row with courses ("NOLISP350;RELV350") reads
 # only the theses with these course codes, and reads them although DBH has the
 # courses under another programme: at UiB lektor students write in the ordinary
-# master's courses.
+# master's courses. They are read also when the code gives the level: at UiO students
+# of the two-year master with PPU hand in under HIS4095L, a code of the lektor programme.
 # classified comes from classify_nva() without front pages.
 frontpage_candidates <- function(classified, units) {
   units <- units |> mutate(from_year = coalesce(as.integer(from_year), 2022L))
@@ -54,7 +55,7 @@ frontpage_candidates <- function(classified, units) {
     has_level(classified$signal_tags) | has_level(classified$signal_description) |
     has_level(classified$signal_brage)
   classified |>
-    filter(in_units(filter(units, is.na(courses))) & !course_other | in_course, !level_known, year >= 2022, has_open_pdf(files), is.na(embargo_date(abstract)))
+    filter(in_course | in_units(filter(units, is.na(courses))) & !course_other & !level_known, year >= 2022, has_open_pdf(files), is.na(embargo_date(abstract)))
 }
 
 # Read the records in ids that are not in the cache file yet, and those that

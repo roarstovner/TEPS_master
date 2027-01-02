@@ -173,6 +173,27 @@ test_that("where courses are listed, only their theses are read, although DBH ha
   expect_equal(frontpage_candidates(classified, units)$nva_id, c("r1", "r2"))
 })
 
+test_that("a listed course is read also when its code gives the level (HIS4095L at UiO)", {
+  units <- tibble::tibble(institution_short = "uio", unit = c(NA, "185.14.31"), from_year = NA, courses = c("HIS4095L", NA))
+  classified <- tibble::tibble(
+    nva_id = paste0("r", 1:2), institution_short = "uio", year = 2026L, files = "Oppgave.pdf <OpenFile>",
+    course = c("HIS4095L", "HIS4090L"), course_other = FALSE, creator_affiliations = "185.14.31.20=Historie",
+    abstract = NA_character_, signal_course = "Lektor 8-13", signal_files = NA_character_,
+    signal_tags = NA_character_, signal_description = NA_character_, signal_brage = NA_character_
+  )
+  expect_equal(frontpage_candidates(classified, units)$nva_id, "r1")
+})
+
+test_that("the two-year master with PPU on the cover counts more than a lektor course code", {
+  keys <- tibble::tibble(key = "HIS4095L", year = 2026L, programme = "Lektor 8-13")
+  listed <- tibble::tibble(name = "Profesjonsrettet master med integrert praktisk", programme = "other")
+  cover <- c(
+    "HIS4095L – Masteroppgave i historie for lektorprogrammet Profesjonsrettet master med integrert praktisk-pedagogisk utdanning",
+    "HIS4095L – Masteroppgave i historie for lektorprogrammet"
+  )
+  expect_equal(programme_from_frontpage(cover, 2026, keys, listed = listed), c("other", "Lektor 8-13"))
+})
+
 test_that("a programme code without digits counts in capitals, as a word of its own", {
   expect_equal(programme(c("Master’s thesis in MLREAL Supervisor: A", "MLREALFAG", "mlreal")), c("Lektor 8-13", NA, NA))
 })
