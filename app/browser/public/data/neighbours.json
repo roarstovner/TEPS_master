@@ -1,10 +1,10 @@
 {
- "n": 9479,
+ "n": 9655,
  "k": 10,
- "ids_hash": "7c4b5f1ca97c6dd589093da64dabc9ea",
+ "ids_hash": "1a801d783e895e7b40c2f253db1bef21",
  "layout": "neighbours.bin = n*k little-endian Uint16 row numbers (rows of theses.parquet), then n*k Uint8 scores. Row i, neighbour r (0 = most similar) is at i*k+r in both blocks. score/255 = cosine similarity in the language-centred space.",
  "indices_offset": 0,
- "scores_offset": 189580,
+ "scores_offset": 193100,
  "score_scale": 255,
  "centred": true
 }
